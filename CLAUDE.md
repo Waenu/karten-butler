@@ -1,0 +1,47 @@
+# Karten Butler
+
+Eigene Karten-App als Ersatz für Catima. Besitzer: Wänu (Silvan). Sprache: Hochdeutsch mit «ss» (Schweizer Rechtschreibung), nie mit dem Zeichen für scharfes S. Wänu ist technisch versiert (Servicetechniker, Elektrotechnik), lebt in der Schweiz (CHF, Schweizer Verhältnisse), nutzt Windows 11 und ein Android-Handy.
+
+## Ziel
+
+Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumulus usw.) und später ein verschlüsselter Tresor für Mastercard und ID-Kopie. Abgleich mit dem Laptop per Datei. Keine Cloud, kein Server.
+
+## Entscheide (Stand 2026-12-13)
+
+1. PWA, offline, nur lokal. Das Repo ist öffentlich, weil es **keine Daten** enthält.
+2. Kundenkarten: Nummer und Codetyp speichern, der Barcode wird neu gezeichnet (scannt besser als ein Foto). Kein Passwortschutz, damit es an der Kasse schnell geht. Beim Anzeigen Helligkeit hoch (Wake Lock).
+3. Sensible Karten (Mastercard, ID-Kopie): eigener Tresor, mit Passwort verschlüsselt (WebCrypto, AES-GCM, Schlüsselableitung aus langem Passwort). Entsperren per Fingerabdruck oder PIN nur als Komfort. Eine PIN allein ist als Schlüssel nicht sicher.
+4. **Der CVC wird nicht gespeichert** (Entscheid Wänu, 2026-12-13).
+5. Backup und Laptop-Abgleich: vollständig verschlüsselte Datei, Export und Import, Zusammenführen pro Karte (neuere Änderung gewinnt). Das Backup ist Pflicht, weil der Browser-Speicher gelöscht werden kann.
+6. Umfang: etwa 50 Kundenkarten.
+7. Icon: der Butler aus Max Butler (`src/components/Butler.svelte` im Repo Waenu/max-butler), statt der Haube eine rote Kreditkarte auf dem Tablett. Gewählt ist Entwurf C (grosse, schräge Karte mit Glanz), Quelle `design/butler-karte.svg`. Für das App-Symbol braucht es eine quadratische Fassung, die Wänu vorher als Bild sieht.
+
+## Regeln (gelten immer)
+
+- **Keine Daten im Repo.** Keine Karten, Nummern, Passwörter, Zugangscodes, IBAN, Zahlungsdaten, Backup-Dateien, auch nicht verschlüsselt. Testdaten nur erfunden. Das Repo ist öffentlich und die Git-Historie behält alles dauerhaft.
+- **Push nur nach ausdrücklichem «ja» oder «push» von Wänu.** Vorher `git pull --rebase`, nachher prüfen, dass die Version auf `origin/main` liegt. Nie etwas löschen, ohne zu fragen.
+- **Nachfragen vor dem Bauen**, wenn etwas unklar ist (Bildschirm, Verhalten, Screenshot). Icons und Zeichnungen zuerst als Bild zeigen und seine Wahl abwarten.
+- **Versionsschema x.y.z.w:** 1. Stelle Hauptversion, ändert nur auf Wänus Entscheid (die fertige App ist 1.0.0.0). 2. Stelle neue Funktion. 3. Stelle funktionelle Änderung oder Regeländerung. 4. Stelle Layout, Text oder Fehlerkorrektur. Eine höhere Stelle setzt die tieferen auf 0. Start bei 0.1.0.0.
+- **Historie wie beim Tschentomat** (`waenu/tschent-o-mat-180264`): Commit-Text `x.y.z.w: Titel`, Eintrag in `CHANGELOG.md` (neueste oben: Version, Datum JJJJ-MM-TT, Titel, Art, Punkte), Git-Tag `vX.Y.Z.W`. Tags lassen sich von der Cloud-Umgebung bei Max Butler nicht setzen. Dann setzt Wänu sie über GitHub «Releases». Für dieses Repo noch nicht geprüft.
+- **Neue Funktionen zuerst in der Testversion** unter `/test/` zeigen (wie Max Butler: Schalter, Bau mit `VITE_TEST=1`), erst nach Wänus «übernehmen» auf die Hauptseite.
+- **Am Ende jeder Antwort:** welche Version wo aktuell ist (live, Testversion, lokal) und was getestet wurde und was nicht.
+- Antworten detailliert und direkt. Antwort zuerst, dann Begründung. Unsicheres und Vermutungen kennzeichnen. Bei GitHub-Schritten, die Wänu selbst macht: nummerierte Schritt-für-Schritt-Anleitung mit genauen Klickwegen.
+
+## Plan
+
+| Version | Inhalt |
+|---|---|
+| 0.1.0.0 | Gerüst (PWA offline), Kundenkarten anlegen, bearbeiten, löschen, Suche, Barcode zeichnen, Icon |
+| 0.2.0.0 | Verschlüsseltes Backup, Export und Import, Abgleich mit dem Laptop |
+| 0.3.0.0 | Import aus dem Catima-Export |
+| 0.4.0.0 | Tresor: Mastercard (ohne CVC) und ID-Kopie |
+
+Wänu gibt die 50 Karten erst ein, wenn 0.2.0.0 mit dem Backup läuft. Bis dahin bleibt Catima in Betrieb.
+
+## Annahmen und offene Punkte
+
+- Annahme: Technik wie Max Butler (Svelte, TypeScript, Vite, GitHub Pages). Nicht bestätigt, Wänu sagte «alles andere ist egal».
+- Wänu hat den Catima-Export noch nicht gemacht. Das Exportformat ist ungeprüft und wird an seiner echten Datei geprüft, nicht geraten.
+- Ob WebAuthn mit der PRF-Erweiterung auf Wänus Handy einen Schlüssel liefert, ist ungeprüft. Sonst schützt der Fingerabdruck nur die Anzeige.
+- Eine Screenshot-Sperre ist als PWA nicht machbar (nur native Apps).
+- Ob der Abgleich später direkt per WLAN (WebRTC) laufen soll, ist offen. Zuerst Datei.
