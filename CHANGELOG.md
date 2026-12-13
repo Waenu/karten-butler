@@ -2,6 +2,14 @@
 
 Neueste Version oben.
 
+## 0.2.0.1 (2026-12-14): Formular klarer
+
+Art: Layout, Fehler
+
+- Codetyp ist im Formular nur noch eine Textzeile («EAN-13 · automatisch erkannt») mit dem Knopf «Ändern». Die Auswahlliste erscheint erst danach. Vorher sah das Auswahlfeld wie ein Eingabefeld aus und klappte beim Tippen auf, obwohl man die Nummer eingeben wollte (Meldung von Wänu auf dem Handy).
+- «Speichern» zeigt jetzt den Grund, wenn etwas fehlt: rote Meldung über den Knöpfen, rot umrandetes Feld, und die Seite springt zum ersten Feld, das nicht stimmt. Vorher passierte scheinbar nichts.
+- Das Nummernfeld heisst jetzt «Nummer (die Zahl unter dem Strichcode)».
+
 ## 0.2.0.0 (2026-12-14): Verschlüsseltes Backup und Abgleich
 
 Art: Funktion

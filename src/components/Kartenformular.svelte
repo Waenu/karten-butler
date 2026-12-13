@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CODE_TYPEN, bereinige, pruefe, vorschlag, type CodeTyp } from '../lib/codes';
+  import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, type Entwurf, type Karte } from '../lib/db';
   import Barcode from './Barcode.svelte';
 
@@ -19,8 +19,13 @@
   let notiz = $state(start?.notiz ?? '');
   // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon existiert).
   let typGewaehlt = $state(start !== undefined);
+  // Die Auswahlliste für den Codetyp erscheint erst nach «Ändern», damit man sie nicht aus Versehen öffnet.
+  let typAendern = $state(false);
   let versucht = $state(false);
   let laeuft = $state(false);
+  let meldung = $state('');
+  let nameFeld = $state<HTMLInputElement>();
+  let nummerFeld = $state<HTMLInputElement>();
 
   $effect(() => {
     if (!typGewaehlt) typ = vorschlag(nummer);
@@ -32,7 +37,19 @@
   async function speichern(e: SubmitEvent) {
     e.preventDefault();
     versucht = true;
-    if (nameFehlt || fehler || laeuft) return;
+    const probleme: string[] = [];
+    if (nameFehlt) probleme.push('Der Name fehlt.');
+    if (fehler) probleme.push(fehler);
+    if (probleme.length > 0) {
+      meldung = 'Speichern nicht möglich. ' + probleme.join(' ');
+      // Zum ersten Feld springen, das nicht stimmt.
+      const ziel = nameFehlt ? nameFeld : nummerFeld;
+      ziel?.focus();
+      ziel?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    meldung = '';
+    if (laeuft) return;
     laeuft = true;
     try {
       await onSpeichern({ name: name.trim(), nummer: bereinige(typ, nummer), typ, farbe, notiz: notiz.trim() });
@@ -51,34 +68,61 @@
 <form onsubmit={speichern} novalidate>
   <label>
     <span>Name</span>
-    <input type="text" bind:value={name} placeholder="z. B. Migros Cumulus" autocomplete="off" required />
+    <input
+      type="text"
+      bind:this={nameFeld}
+      bind:value={name}
+      class:ungueltig={versucht && nameFehlt}
+      aria-invalid={versucht && nameFehlt}
+      placeholder="z. B. Migros Cumulus"
+      autocomplete="off"
+      required
+    />
     {#if versucht && nameFehlt}<em class="fehler">Name fehlt.</em>{/if}
   </label>
 
   <label>
-    <span>Nummer</span>
-    <input type="text" bind:value={nummer} placeholder="Nummer unter dem Strichcode" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" />
+    <span>Nummer (die Zahl unter dem Strichcode)</span>
+    <input
+      type="text"
+      bind:this={nummerFeld}
+      bind:value={nummer}
+      class:ungueltig={versucht && fehler !== null}
+      aria-invalid={versucht && fehler !== null}
+      placeholder="Nummer unter dem Strichcode"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      inputmode="text"
+    />
+    {#if versucht && !nummer.trim()}<em class="fehler">Nummer fehlt.</em>{/if}
   </label>
 
-  <label>
-    <span>Codetyp{typGewaehlt ? '' : ' (Vorschlag)'}</span>
-    <select
-      bind:value={typ}
-      onchange={() => (typGewaehlt = true)}
-    >
-      {#each CODE_TYPEN as t (t.id)}
-        <option value={t.id}>{t.name}</option>
-      {/each}
-    </select>
-  </label>
+  <div class="typ" role="group" aria-label="Codetyp">
+    <span class="etikett">Codetyp</span>
+    {#if typAendern}
+      <select
+        aria-label="Codetyp wählen"
+        bind:value={typ}
+        onchange={() => (typGewaehlt = true)}
+      >
+        {#each CODE_TYPEN as t (t.id)}
+          <option value={t.id}>{t.name}</option>
+        {/each}
+      </select>
+    {:else}
+      <div class="typzeile">
+        <span class="typtext"><strong>{typInfo(typ).name}</strong>{typGewaehlt ? '' : ' · automatisch erkannt'}</span>
+        <button class="knopf klein" type="button" onclick={() => (typAendern = true)}>Ändern</button>
+      </div>
+    {/if}
+  </div>
 
   {#if nummer.trim()}
     <div class="vorschau">
       <Barcode {typ} {nummer} />
       {#if !fehler}<p class="tipp">Vorschau. Prüfe an der Kasse oder mit einem Scanner, ob der Code gelesen wird.</p>{/if}
     </div>
-  {:else if versucht}
-    <em class="fehler">Nummer fehlt.</em>
   {/if}
 
   <fieldset>
@@ -97,6 +141,8 @@
     <span>Notiz (optional)</span>
     <textarea rows="2" bind:value={notiz} placeholder="z. B. Familienkarte"></textarea>
   </label>
+
+  {#if meldung}<p class="meldung" role="alert">{meldung}</p>{/if}
 
   <div class="aktionen">
     <button class="knopf haupt" type="submit" disabled={laeuft}>Speichern</button>
@@ -121,6 +167,7 @@
     gap: 4px;
   }
   label > span,
+  .etikett,
   legend {
     font-size: 0.9rem;
     color: var(--text-leise);
@@ -134,6 +181,28 @@
     border: 1px solid var(--linie);
     border-radius: 12px;
     background: var(--flaeche);
+  }
+  input.ungueltig {
+    border-color: var(--fehler);
+    border-width: 2px;
+  }
+  .typ {
+    display: grid;
+    gap: 4px;
+  }
+  .typzeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 4px 4px 2px;
+  }
+  .typtext {
+    overflow-wrap: anywhere;
+  }
+  .knopf.klein {
+    min-height: 40px;
+    padding: 6px 14px;
   }
   fieldset {
     margin: 0;
@@ -180,6 +249,14 @@
     color: var(--fehler);
     font-style: normal;
     font-size: 0.9rem;
+  }
+  .meldung {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--fehler-bg);
+    color: var(--fehler);
+    font-weight: 600;
   }
   .tipp {
     margin: 6px 0 0;
