@@ -7,6 +7,10 @@ import {
   STANDARD_RUBRIK_ID,
   alleKarten,
   alleRubrikenRoh,
+  alleKartenRoh,
+  karteGeoeffnet,
+  kartenOrdnen,
+  ungesichert,
   karteLaden,
   karteLoeschen,
   karteSpeichern,
@@ -155,5 +159,59 @@ describe('Umstellung von Version 2 auf 3', () => {
     const k = await neu.karten.get('aaaaaaaa');
     expect(k?.rubrikId).toBe(STANDARD_RUBRIK_ID);
     expect(k?.geaendert).toBe(2);
+  });
+});
+
+describe('Reihenfolge und zuletzt benutzt (0.4.0.0)', () => {
+  const entwurf = (name: string, rubrikId = 'rubrik-einkaufen') => ({ name, nummer: '1', typ: 'code128' as const, farbe: '#D32F36', notiz: '', rubrikId });
+
+  it('neue Karten kommen ans Ende der Rubrik, in jeder Rubrik getrennt', async () => {
+    const d = new KartenDb('pos-' + Math.random());
+    const a = await karteSpeichern(entwurf('A'), undefined, d);
+    const b = await karteSpeichern(entwurf('B'), undefined, d);
+    const x = await karteSpeichern(entwurf('X', 'rubrik-kreditkarten'), undefined, d);
+    expect([a.position, b.position, x.position]).toEqual([0, 1, 0]);
+  });
+
+  it('Rubrikwechsel stellt die Karte ans Ende der neuen Rubrik', async () => {
+    const d = new KartenDb('wechsel-' + Math.random());
+    const a = await karteSpeichern(entwurf('A'), undefined, d);
+    await karteSpeichern(entwurf('X', 'rubrik-kreditkarten'), undefined, d);
+    const neu = await karteSpeichern(entwurf('A', 'rubrik-kreditkarten'), a.id, d);
+    expect(neu.position).toBe(1);
+  });
+
+  it('kartenOrdnen ändert nur Karten mit neuem Platz', async () => {
+    const d = new KartenDb('ordnen-' + Math.random());
+    const a = await karteSpeichern(entwurf('A'), undefined, d);
+    const b = await karteSpeichern(entwurf('B'), undefined, d);
+    const c = await karteSpeichern(entwurf('C'), undefined, d);
+    const vorher = new Map((await alleKartenRoh(d)).map((k) => [k.id, k.geaendert] as const));
+    await new Promise((r) => setTimeout(r, 5));
+    await kartenOrdnen([a.id, c.id, b.id], d);
+    const nachher = new Map((await alleKartenRoh(d)).map((k) => [k.id, k] as const));
+    expect(nachher.get(a.id)?.position).toBe(0);
+    expect(nachher.get(a.id)?.geaendert).toBe(vorher.get(a.id));
+    expect(nachher.get(c.id)?.position).toBe(1);
+    expect(nachher.get(b.id)?.position).toBe(2);
+    expect(nachher.get(b.id)!.geaendert).toBeGreaterThan(vorher.get(b.id)!);
+  });
+
+  it('Öffnen merkt den Zeitpunkt, ohne «geändert» anzufassen (kein Backup-Hinweis)', async () => {
+    const d = new KartenDb('offen-' + Math.random());
+    const a = await karteSpeichern(entwurf('A'), undefined, d);
+    const t = await karteGeoeffnet(a.id, d);
+    const roh = await alleKartenRoh(d);
+    expect(roh[0]!.zuletzt).toBe(t);
+    expect(roh[0]!.geaendert).toBe(a.geaendert);
+    expect(ungesichert(roh, a.geaendert, [])).toBe(0);
+  });
+
+  it('Karten aus älteren Versionen bekommen Platz 0 und «nie geöffnet»', async () => {
+    const d = new KartenDb('alt2-' + Math.random());
+    await d.karten.put({ id: 'aaaaaaaa', name: 'Alt', nummer: '1', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'rubrik-einkaufen', erstellt: 1, geaendert: 2, geloescht: null } as never);
+    const roh = await alleKartenRoh(d);
+    expect(roh[0]!.position).toBe(0);
+    expect(roh[0]!.zuletzt).toBe(0);
   });
 });

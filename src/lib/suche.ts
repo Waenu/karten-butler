@@ -12,9 +12,13 @@ export function sortiere(karten: readonly Karte[]): Karte[] {
   return [...karten].sort((a, b) => a.name.localeCompare(b.name, 'de-CH', { sensitivity: 'base' }));
 }
 
+/** Filtert nach Name oder Notiz, ohne die Reihenfolge zu ändern. Ein leerer Suchbegriff liefert alle Karten. */
+export function treffer(karten: readonly Karte[], begriff: string): Karte[] {
+  const b = normalisiere(begriff.trim());
+  return b ? karten.filter((k) => normalisiere(k.name).includes(b) || normalisiere(k.notiz).includes(b)) : [...karten];
+}
+
 /** Filtert nach Name oder Notiz und sortiert nach Name. Ein leerer Suchbegriff liefert alle Karten. */
 export function filtere(karten: readonly Karte[], begriff: string): Karte[] {
-  const b = normalisiere(begriff.trim());
-  const treffer = b ? karten.filter((k) => normalisiere(k.name).includes(b) || normalisiere(k.notiz).includes(b)) : karten;
-  return sortiere(treffer);
+  return sortiere(treffer(karten, begriff));
 }

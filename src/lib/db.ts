@@ -16,6 +16,10 @@ export interface Karte {
   notiz: string;
   /** Rubrik, in der die Karte liegt (0.3.0.0) */
   rubrikId: string;
+  /** Platz in der Rubrik bei freier Sortierung, kleinere Zahl zuerst (0.4.0.0) */
+  position: number;
+  /** Wann die Karte zuletzt geöffnet wurde (0 = noch nie). Ändert `geaendert` bewusst nicht. */
+  zuletzt: number;
   erstellt: number;
   geaendert: number;
   geloescht: number | null;
@@ -54,6 +58,13 @@ export const STANDARD_RUBRIK_ID = 'rubrik-einkaufen';
 
 export const FARBEN = ['#D32F36', '#E07B1F', '#E2B71F', '#3A9D5D', '#2A9DA8', '#3568C9', '#7A4FC4', '#6B7280'] as const;
 
+/** Einstellungen (0.4.0.0), als Zahlen in der Meta-Tabelle: nur auf diesem Gerät, nicht im Backup. */
+export const META_SORTIERUNG = 'sortierung';
+export const META_ANSICHT = 'ansicht';
+export const META_THEMA = 'thema';
+export const META_SCHRIFT = 'schrift';
+export const META_KNOEPFE = 'knoepfe';
+
 export interface Meta {
   key: string;
   wert: number;
@@ -91,14 +102,19 @@ export class KartenDb extends Dexie {
 /** Testversion und normale App haben getrennte Datenbanken. */
 export const db = new KartenDb(TESTVERSION ? 'karten-butler-test' : 'karten-butler');
 
+/** Karten aus Versionen vor 0.4.0.0 haben noch keinen Platz und keinen Öffnungszeitpunkt. */
+export function normiereKarte(k: Karte): Karte {
+  return { ...k, position: typeof k.position === 'number' ? k.position : 0, zuletzt: typeof k.zuletzt === 'number' ? k.zuletzt : 0 };
+}
+
 export async function alleKarten(d: KartenDb = db): Promise<Karte[]> {
-  const alle = await d.karten.toArray();
+  const alle = await alleKartenRoh(d);
   return alle.filter((k) => k.geloescht === null);
 }
 
 /** Alle Karten, auch die zum Schein gelöschten (für Backup und Abgleich). */
 export async function alleKartenRoh(d: KartenDb = db): Promise<Karte[]> {
-  return d.karten.toArray();
+  return (await d.karten.toArray()).map(normiereKarte);
 }
 
 /** Schreibt Karten unverändert in die Datenbank (für den Abgleich, ohne den Änderungszeitpunkt anzufassen). */
@@ -131,6 +147,13 @@ export async function karteLaden(id: string, d: KartenDb = db): Promise<Karte | 
 export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb = db): Promise<Karte> {
   const jetzt = Date.now();
   const bisher = id ? await d.karten.get(id) : undefined;
+  const rubrikId = entwurf.rubrikId || bisher?.rubrikId || STANDARD_RUBRIK_ID;
+  // Neue Karten und Karten, die in eine andere Rubrik wechseln, kommen ans Ende der Rubrik.
+  let position = bisher?.position ?? 0;
+  if (!bisher || bisher.rubrikId !== rubrikId) {
+    const andere = (await d.karten.toArray()).filter((x) => x.rubrikId === rubrikId && x.geloescht === null);
+    position = andere.reduce((m, x) => Math.max(m, typeof x.position === 'number' ? x.position : 0), -1) + 1;
+  }
   const karte: Karte = {
     id: bisher?.id ?? crypto.randomUUID(),
     name: entwurf.name.trim(),
@@ -138,13 +161,36 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
     typ: entwurf.typ,
     farbe: entwurf.farbe,
     notiz: entwurf.notiz.trim(),
-    rubrikId: entwurf.rubrikId || bisher?.rubrikId || STANDARD_RUBRIK_ID,
+    rubrikId,
+    position,
+    zuletzt: bisher?.zuletzt ?? 0,
     erstellt: bisher?.erstellt ?? jetzt,
     geaendert: jetzt,
     geloescht: null,
   };
   await d.karten.put(karte);
   return karte;
+}
+
+/** Merkt sich das Öffnen für «zuletzt benutzt». Der Änderungszeitpunkt bleibt, damit es weder den Backup-Hinweis noch den Abgleich auslöst. */
+export async function karteGeoeffnet(id: string, d: KartenDb = db): Promise<number | undefined> {
+  const k = await d.karten.get(id);
+  if (!k || k.geloescht !== null) return undefined;
+  const jetzt = Date.now();
+  await d.karten.put({ ...normiereKarte(k), zuletzt: jetzt });
+  return jetzt;
+}
+
+/** Setzt die Plätze einer Rubrik nach der Liste der Kennungen. Nur Karten, deren Platz sich ändert, bekommen einen neuen Zeitpunkt. */
+export async function kartenOrdnen(ids: readonly string[], d: KartenDb = db): Promise<void> {
+  const jetzt = Date.now();
+  const alle = new Map((await d.karten.toArray()).map((k) => [k.id, normiereKarte(k)] as const));
+  const neu: Karte[] = [];
+  ids.forEach((id, i) => {
+    const k = alle.get(id);
+    if (k && k.position !== i) neu.push({ ...k, position: i, geaendert: jetzt });
+  });
+  if (neu.length > 0) await d.karten.bulkPut(neu);
 }
 
 /** Löscht nur zum Schein (Löschzeitpunkt setzen), damit der Abgleich das Löschen weitergeben kann. */

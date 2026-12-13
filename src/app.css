@@ -18,7 +18,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-thema='hell']) {
     --bg: #12151d;
     --flaeche: #1c2130;
     --text: #eef0f5;
@@ -35,6 +35,25 @@
     --ok: #9be0ae;
     color-scheme: dark;
   }
+}
+
+/* Von Hand auf Dunkel gestellt (Einstellungen, 0.4.0.0) */
+:root[data-thema='dunkel'] {
+  --bg: #12151d;
+  --flaeche: #1c2130;
+  --text: #eef0f5;
+  --text-leise: #a4abbb;
+  --linie: #2f3649;
+  --akzent: #e8ebf3;
+  --akzent-text: #12151d;
+  --knopf: #2a3145;
+  --fehler: #ffb3b6;
+  --fehler-bg: #3c1d21;
+  --warn-bg: #3a2f10;
+  --warn: #ffd98a;
+  --ok-bg: #16301d;
+  --ok: #9be0ae;
+  color-scheme: dark;
 }
 
 * {
@@ -62,19 +81,20 @@ textarea {
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .seite {
-  max-width: 640px;
+  max-width: 440px;
   margin: 0 auto;
   padding: 0 16px calc(96px + env(safe-area-inset-bottom));
 }
 
 .knopf {
-  min-height: 48px;
-  padding: 10px 18px;
+  min-height: 52px;
+  padding: 14px 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--knopf);
   font-weight: 600;
 }
@@ -96,4 +116,30 @@ textarea:focus-visible,
 .karte-zeile:focus-visible {
   outline: 3px solid #3568c9;
   outline-offset: 2px;
+}
+
+/* Symbolknopf der Funktionsleiste: 44 x 44, wie in Max Butler */
+.iconknopf {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+}
+.iconknopf:focus-visible {
+  outline: 3px solid #3568c9;
+  outline-offset: 2px;
+}
+.iconknopf svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

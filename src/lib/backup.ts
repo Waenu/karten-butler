@@ -129,6 +129,8 @@ export function pruefeKarte(x: unknown): Karte {
     typeof k.notiz !== 'string' ||
     k.notiz.length > 2000 ||
     !(k.rubrikId === undefined || (typeof k.rubrikId === 'string' && k.rubrikId.length >= 1 && k.rubrikId.length <= 64)) ||
+    !(k.position === undefined || istZahl(k.position)) ||
+    !(k.zuletzt === undefined || istZahl(k.zuletzt)) ||
     !istZahl(k.erstellt) ||
     !istZahl(k.geaendert) ||
     !(k.geloescht === null || istZahl(k.geloescht))
@@ -144,6 +146,9 @@ export function pruefeKarte(x: unknown): Karte {
     notiz: k.notiz,
     // Backups aus Version 0.2 kennen keine Rubriken: Die Karte kommt in die Standardrubrik.
     rubrikId: typeof k.rubrikId === 'string' ? k.rubrikId : STANDARD_RUBRIK_ID,
+    // Backups aus Versionen vor 0.4.0.0 kennen weder Platz noch Öffnungszeitpunkt.
+    position: istZahl(k.position) ? k.position : 0,
+    zuletzt: istZahl(k.zuletzt) ? k.zuletzt : 0,
     erstellt: k.erstellt,
     geaendert: k.geaendert,
     geloescht: k.geloescht,

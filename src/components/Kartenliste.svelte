@@ -12,9 +12,6 @@
     onNeu,
     onInfo,
     onSicherung,
-    titel,
-    onZurueck,
-    onRubrikBearbeiten,
   }: {
     karten: Karte[];
     /** Anzahl Karten, die seit dem letzten Backup neu oder geändert sind (0 = Hinweis ausblenden) */
@@ -24,30 +21,18 @@
     onNeu: () => void;
     onInfo: () => void;
     onSicherung: () => void;
-    /** Innerhalb einer Rubrik: Name der Rubrik als Titel, mit «Zurück» und «Rubrik bearbeiten» statt Info und Backup-Hinweis. */
-    titel?: string;
-    onZurueck?: () => void;
-    onRubrikBearbeiten?: () => void;
   } = $props();
 
   let begriff = $state('');
   const treffer = $derived(filtere(karten, begriff));
 </script>
 
-{#if onZurueck}
-  <header class="kopf">
-    <button class="knopf info" onclick={onZurueck} aria-label="Zurück zu den Rubriken">‹ Zurück</button>
-    {#if onRubrikBearbeiten}<button class="knopf info" onclick={onRubrikBearbeiten}>Rubrik bearbeiten</button>{/if}
-  </header>
-  <h1 class="rubriktitel">{titel}</h1>
-{:else}
-  <header class="kopf">
-    <h1>Karten Butler</h1>
-    <button class="knopf info" onclick={onInfo} aria-label="Info und Einstellungen">Info</button>
-  </header>
-{/if}
+<header class="kopf">
+  <h1>Karten Butler</h1>
+  <button class="knopf info" onclick={onInfo} aria-label="Info und Einstellungen">Info</button>
+</header>
 
-{#if offen > 0 && !onZurueck}
+{#if offen > 0}
   <div class="warnung" role="status">
     <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit dem letzten Backup.' : `${offen} Änderungen seit dem letzten Backup.`}</span>
     <button class="knopf" onclick={onSicherung}>Backup</button>
@@ -70,7 +55,7 @@
   <section class="leer">
     <div class="butler-box"><Butler /></div>
     <p><strong>Noch keine Karten.</strong></p>
-    <p>{onZurueck ? 'Tippe auf «Neue Karte», um hier eine Karte einzutragen.' : 'Tippe auf «Neue Karte», um deine erste Kundenkarte einzutragen.'}</p>
+    <p>Tippe auf «Neue Karte», um deine erste Kundenkarte einzutragen.</p>
   </section>
 {:else if treffer.length === 0}
   <p class="nichts">Keine Karte gefunden für «{begriff}».</p>
@@ -90,9 +75,6 @@
   h1 {
     margin: 0;
     font-size: 1.5rem;
-  }
-  .rubriktitel {
-    margin: 4px 0 8px;
   }
   .info {
     min-height: 40px;

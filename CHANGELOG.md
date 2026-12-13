@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.4.0.0 (2026-12-14): Einstellungen und Funktionsleiste
+
+Art: Funktion (zuerst nur in der Testversion)
+
+- Neu: Einstellungen als Fenster (Knopf oben rechts). Das Reitermenü (Allgemein, Kacheln, Knöpfe, Backup, Info) lässt sich seitlich schieben, mit Pfeilen links und rechts.
+- Allgemein: Darstellung (System, Hell, Dunkel), Schriftgrösse (klein bis sehr gross), Sortierung, Ansicht, Spalten. Ein Tippen auf den Wert schaltet weiter.
+- Kacheln: Rubriken mit Farbpunkt, antippen ändert Name und Farbe, dazu «Neue Rubrik».
+- Funktionsleiste unter dem Titel mit Suche (Lupe), Hell/Dunkel, Sortieren, Ansicht, Schriftgrösse und Haus. Jeder Knopf lässt sich unter Einstellungen → Knöpfe ein- und ausschalten.
+- Sortieren mit einem Knopf, mehrmals tippen: Alphabet, zuletzt benutzt, frei. Bei «Frei» hältst du eine Karte 1 Sekunde und verschiebst sie. Die freie Reihenfolge gilt pro Rubrik.
+- Ansicht mit einem Knopf: Liste oder kleine Karten im Kreditkartenformat (2 oder 3 Spalten). Antippen öffnet die Karte in normaler Grösse.
+- Kacheln sind jetzt quadratisch, Knöpfe und Abstände wie in Max Butler. Die App ist höchstens 440 Pixel breit.
+- Technisch: Karten haben «Platz» und «zuletzt geöffnet». Das Öffnen ändert den Änderungszeitpunkt nicht und löst weder Backup-Hinweis noch Abgleich aus. Backups aus älteren Versionen bleiben lesbar. Die Einstellungen gelten nur für dieses Gerät und stehen nicht im Backup.
+- Die normale App zeigt weiter die einfache Liste, bis Wänu «übernehmen» sagt (gilt dann zusammen mit 0.3.0.0).
+
 ## 0.3.0.0 (2026-12-14): Rubriken und Kachel-Startseite
 
 Art: Funktion (zuerst nur in der Testversion)

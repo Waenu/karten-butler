@@ -28,6 +28,8 @@ const karte = (id: string, geaendert: number, extra: Partial<Karte> = {}): Karte
   farbe: '#D32F36',
   notiz: '',
   rubrikId: 'rubrik-einkaufen',
+  position: 0,
+  zuletzt: 0,
   erstellt: 1000,
   geaendert,
   geloescht: null,

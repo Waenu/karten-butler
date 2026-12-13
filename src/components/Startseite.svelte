@@ -1,9 +1,12 @@
 <script lang="ts">
   import { OHNE_RUBRIK, type Karte, type Rubrik } from '../lib/db';
   import { kachelStil } from '../lib/farben';
+  import { knopfAn, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { filtere } from '../lib/suche';
   import { Ziehen } from '../lib/ziehen.svelte';
+  import Funktionsleiste from './Funktionsleiste.svelte';
   import Kartenzeilen from './Kartenzeilen.svelte';
+  import Symbol from './Symbol.svelte';
 
   const NEU_ID = '__neu';
 
@@ -13,6 +16,11 @@
     zahlen,
     ohneRubrik,
     spalten,
+    knoepfe,
+    sortierung,
+    ansicht,
+    thema,
+    schrift,
     offen,
     nieGesichert,
     onOeffneRubrik,
@@ -21,8 +29,9 @@
     onNeueRubrik,
     onBearbeiteRubrik,
     onOrdnen,
-    onSpalten,
-    onInfo,
+    onEinstellungen,
+    onThema,
+    onSchrift,
     onSicherung,
   }: {
     rubriken: Rubrik[];
@@ -32,6 +41,11 @@
     /** Karten ohne vorhandene Rubrik */
     ohneRubrik: number;
     spalten: 2 | 3;
+    knoepfe: number;
+    sortierung: Sortierung;
+    ansicht: KartenAnsicht;
+    thema: Thema;
+    schrift: Schrift;
     offen: number;
     nieGesichert: boolean;
     onOeffneRubrik: (id: string) => void;
@@ -40,12 +54,15 @@
     onNeueRubrik: () => void;
     onBearbeiteRubrik: (id: string) => void;
     onOrdnen: (ids: string[]) => void;
-    onSpalten: (n: 2 | 3) => void;
-    onInfo: () => void;
+    onEinstellungen: () => void;
+    onThema: () => void;
+    onSchrift: () => void;
     onSicherung: () => void;
   } = $props();
 
   let begriff = $state('');
+  let sucheOffen = $state(false);
+  const feldSichtbar = $derived(karten.length > 0 && (!knopfAn(knoepfe, 'suche') || sucheOffen));
   const treffer = $derived(filtere(karten, begriff));
   const rubrikName = $derived(new Map(rubriken.map((r) => [r.id, r.name] as const)));
 
@@ -79,13 +96,28 @@
 
 <header class="kopf">
   <h1>Karten Butler</h1>
-  <div class="kopfknoepfe">
-    <button class="knopf klein" onclick={() => onSpalten(spalten === 2 ? 3 : 2)} aria-label={spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}>
-      Spalten: {spalten}
-    </button>
-    <button class="knopf klein" onclick={onInfo} aria-label="Info und Einstellungen">Info</button>
-  </div>
+  <button class="iconknopf" onclick={onEinstellungen} aria-label="Einstellungen"><Symbol name="regler" /></button>
 </header>
+
+<Funktionsleiste
+  {knoepfe}
+  {sortierung}
+  {ansicht}
+  {thema}
+  {schrift}
+  {sucheOffen}
+  zeigeHaus={false}
+  zeigeKartenKnoepfe={false}
+  onSuche={() => {
+    sucheOffen = !sucheOffen;
+    if (!sucheOffen) begriff = '';
+  }}
+  {onThema}
+  onSortieren={() => {}}
+  onAnsicht={() => {}}
+  {onSchrift}
+  onHaus={() => {}}
+/>
 
 {#if offen > 0}
   <div class="warnung" role="status">
@@ -94,7 +126,7 @@
   </div>
 {/if}
 
-{#if karten.length > 0}
+{#if feldSichtbar}
   <input class="suche" type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
 {/if}
 
@@ -169,7 +201,7 @@
 <style>
   .neukarte {
     position: fixed;
-    right: max(16px, calc(50% - 304px));
+    right: max(16px, calc(50% - 204px));
     bottom: calc(16px + env(safe-area-inset-bottom));
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
   }
@@ -177,19 +209,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 0 10px;
+    padding: 14px 0 4px;
   }
   h1 {
     margin: 0;
     font-size: 1.5rem;
-  }
-  .kopfknoepfe {
-    display: flex;
-    gap: 8px;
-  }
-  .klein {
-    min-height: 40px;
-    padding: 6px 14px;
   }
   .warnung {
     display: flex;
@@ -211,9 +235,9 @@
     width: 100%;
     min-height: 48px;
     padding: 10px 14px;
-    margin: 6px 0 12px;
+    margin: 8px 0 12px;
     border: 1px solid var(--linie);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--flaeche);
   }
   .nichts {
@@ -240,12 +264,10 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 118px;
     gap: 12px;
   }
   .grid.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 104px;
     gap: 8px;
   }
   .kachel {
@@ -254,9 +276,10 @@
     justify-content: flex-end;
     gap: 2px;
     min-width: 0;
-    padding: 10px 12px;
+    aspect-ratio: 1 / 1;
+    padding: 16px;
     border: 0;
-    border-radius: 18px;
+    border-radius: 22px;
     background: var(--kachel);
     color: var(--kachel-text);
     text-align: left;
@@ -267,7 +290,7 @@
   }
   .kn {
     font-weight: 800;
-    font-size: 1.1rem;
+    font-size: calc(1.45rem * 0.9);
     line-height: 1.15;
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -276,8 +299,12 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .drei .kachel {
+    padding: 10px;
+    border-radius: 16px;
+  }
   .drei .kn {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
   .kz {
     font-size: 0.85rem;

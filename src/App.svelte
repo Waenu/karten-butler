@@ -1,13 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
+    META_ANSICHT,
+    META_KNOEPFE,
     META_LETZTES_BACKUP,
+    META_SCHRIFT,
+    META_SORTIERUNG,
     META_SPALTEN,
+    META_THEMA,
     OHNE_RUBRIK,
     alleKartenRoh,
     alleRubrikenRoh,
+    karteGeoeffnet,
     karteLoeschen,
     karteSpeichern,
+    kartenOrdnen,
     metaLesen,
     metaSchreiben,
     rubrikLoeschen,
@@ -21,12 +28,29 @@
     type Rubrik,
     type RubrikEntwurf,
   } from './lib/db';
+  import {
+    ANSICHTEN,
+    SCHRIFTEN,
+    SORTIERUNGEN,
+    STANDARD_KNOEPFE,
+    THEMEN,
+    knopfSchalten,
+    naechste,
+    waehle,
+    type KartenAnsicht,
+    type KnopfId,
+    type Schrift,
+    type Sortierung,
+    type Thema,
+  } from './lib/einstellungen';
   import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
   import Rubrikformular from './components/Rubrikformular.svelte';
   import Kartendetail from './components/Kartendetail.svelte';
   import Kartenformular from './components/Kartenformular.svelte';
+  import Einstellungen from './components/Einstellungen.svelte';
+  import Rubrikansicht from './components/Rubrikansicht.svelte';
   import Info from './components/Info.svelte';
   import Sicherung from './components/Sicherung.svelte';
 
@@ -38,6 +62,7 @@
     | { art: 'detail'; id: string }
     | { art: 'neu'; rubrikId?: string }
     | { art: 'bearbeiten'; id: string }
+    | { art: 'einstellungen' }
     | { art: 'info' }
     | { art: 'sicherung' };
 
@@ -46,6 +71,13 @@
   let roh = $state<Karte[]>([]);
   let rubrikenRoh = $state<Rubrik[]>([]);
   let spalten = $state<2 | 3>(2);
+  // Einstellungen (0.4.0.0): nur auf diesem Gerät gespeichert
+  let knoepfe = $state(STANDARD_KNOEPFE);
+  let sortierung = $state<Sortierung>(0);
+  let kartenAnsicht = $state<KartenAnsicht>(0);
+  let thema = $state<Thema>(0);
+  let schrift = $state<Schrift>(1);
+  let reiter = $state('allgemein');
   let letztesBackup = $state<number | undefined>(undefined);
   let geladen = $state(false);
   let ladefehler = $state('');
@@ -80,8 +112,22 @@
     roh = await alleKartenRoh();
     rubrikenRoh = await alleRubrikenRoh();
     spalten = (await metaLesen(META_SPALTEN)) === 3 ? 3 : 2;
+    knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
+    sortierung = waehle([0, 1, 2] as const, await metaLesen(META_SORTIERUNG), 0);
+    kartenAnsicht = waehle([0, 1] as const, await metaLesen(META_ANSICHT), 0);
+    thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
+    schrift = waehle([0, 1, 2, 3] as const, await metaLesen(META_SCHRIFT), 1);
     letztesBackup = await metaLesen(META_LETZTES_BACKUP);
   }
+
+  // Hell/Dunkel und Schriftgrösse wirken auf die ganze App.
+  $effect(() => {
+    if (!RUBRIKEN_SICHTBAR) return;
+    const wurzel = document.documentElement;
+    if (thema === 0) delete wurzel.dataset.thema;
+    else wurzel.dataset.thema = thema === 1 ? 'hell' : 'dunkel';
+    wurzel.style.fontSize = `${(17 * SCHRIFTEN[schrift].prozent) / 100}px`;
+  });
 
   // Der Zurück-Knopf von Android soll in der App zurückgehen und nicht die App schliessen: jede Ansicht ist ein Verlaufseintrag.
   function gehe(a: Ansicht) {
@@ -158,6 +204,37 @@
     await metaSchreiben(META_SPALTEN, n);
   }
 
+  async function waehleThema(t: Thema) {
+    thema = t;
+    await metaSchreiben(META_THEMA, t);
+  }
+  async function waehleSchrift(g: Schrift) {
+    schrift = g;
+    await metaSchreiben(META_SCHRIFT, g);
+  }
+  async function waehleSortierung(m: Sortierung) {
+    sortierung = m;
+    await metaSchreiben(META_SORTIERUNG, m);
+  }
+  async function waehleAnsicht(a: KartenAnsicht) {
+    kartenAnsicht = a;
+    await metaSchreiben(META_ANSICHT, a);
+  }
+  async function schalteKnopf(id: KnopfId) {
+    knoepfe = knopfSchalten(knoepfe, id);
+    await metaSchreiben(META_KNOEPFE, knoepfe);
+  }
+  async function ordneKarten(ids: string[]) {
+    await kartenOrdnen(ids);
+    await laden();
+  }
+  // Öffnen merkt sich «zuletzt benutzt», ohne die Liste neu zu laden.
+  async function oeffneKarte(id: string) {
+    gehe({ art: 'detail', id });
+    const t = await karteGeoeffnet(id);
+    if (t !== undefined) roh = roh.map((k) => (k.id === id ? { ...k, zuletzt: t } : k));
+  }
+
   async function loeschen(id: string) {
     await karteLoeschen(id);
     await laden();
@@ -200,17 +277,25 @@
     {/key}
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
-    <Kartenliste
-      karten={karten.filter((k) => rubrikVon(k) === rid)}
-      offen={0}
-      nieGesichert={false}
+    <Rubrikansicht
       titel={aktuelleRubrik.name}
+      karten={karten.filter((k) => rubrikVon(k) === rid)}
+      {knoepfe}
+      {sortierung}
+      ansicht={kartenAnsicht}
+      {thema}
+      {schrift}
+      {spalten}
       onZurueck={zurueck}
       onRubrikBearbeiten={rid === OHNE_RUBRIK ? undefined : () => gehe({ art: 'rubrikBearbeiten', id: rid })}
-      onOeffne={(id) => gehe({ art: 'detail', id })}
+      onOeffne={oeffneKarte}
       onNeu={() => gehe({ art: 'neu', rubrikId: rid })}
-      onInfo={() => gehe({ art: 'info' })}
-      onSicherung={() => gehe({ art: 'sicherung' })}
+      onOrdnen={ordneKarten}
+      onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
+      onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
+      onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
+      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onHaus={() => gehe({ art: 'liste' })}
     />
   {:else if RUBRIKEN_SICHTBAR}
     <Startseite
@@ -219,18 +304,50 @@
       {zahlen}
       ohneRubrik={zahlen[OHNE_RUBRIK] ?? 0}
       {spalten}
+      {knoepfe}
+      {sortierung}
+      ansicht={kartenAnsicht}
+      {thema}
+      {schrift}
       {offen}
       nieGesichert={letztesBackup === undefined}
       onOeffneRubrik={(id) => gehe({ art: 'rubrik', id })}
-      onOeffneKarte={(id) => gehe({ art: 'detail', id })}
+      onOeffneKarte={oeffneKarte}
       onNeueKarte={() => gehe({ art: 'neu' })}
       onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
       onBearbeiteRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
       onOrdnen={ordnen}
-      onSpalten={setzeSpalten}
-      onInfo={() => gehe({ art: 'info' })}
+      onEinstellungen={() => gehe({ art: 'einstellungen' })}
+      onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
+      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
       onSicherung={() => gehe({ art: 'sicherung' })}
     />
+    {#if ansicht.art === 'einstellungen'}
+      <Einstellungen
+        {reiter}
+        {knoepfe}
+        {sortierung}
+        ansicht={kartenAnsicht}
+        {thema}
+        {schrift}
+        {spalten}
+        {rubriken}
+        {offen}
+        {letztesBackup}
+        onReiter={(id) => (reiter = id)}
+        onThema={waehleThema}
+        onSchrift={waehleSchrift}
+        onSortierung={waehleSortierung}
+        onAnsicht={waehleAnsicht}
+        onSpalten={setzeSpalten}
+        onKnopf={schalteKnopf}
+        onRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
+        onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
+        onSicherung={() => gehe({ art: 'sicherung' })}
+        onInfo={() => gehe({ art: 'info' })}
+        onSchliessen={zurueck}
+      />
+    {/if}
   {:else}
     <Kartenliste
       {karten}

@@ -36,7 +36,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.2.0.0 | Verschlüsseltes Backup, Export und Import, Abgleich mit dem Laptop (fertig, zuerst nur in der Testversion) |
 | 0.2.1.0 | Nummer freiwillig (Karten ohne Strichcode) |
 | 0.3.0.0 | Rubriken und Kachel-Startseite (wie Max Butler): Rubriken selbst anlegen, 2 oder 3 Spalten, Seiten mit Wischen und Punkten, Kacheln verschieben und umbenennen, Farbmischer. Startrubriken «Einkaufen», «Kreditkarten», «ID und Pass» |
-| 0.4.0.0 | Einstellungen als Fenster (Hell/Dunkel/System, Sortierung, Spalten, Backup, Info) und Funktionsleiste mit Suche, Hell/Dunkel, Sortieren, Schriftgrösse und Haus-Knopf, jeder Knopf schaltbar (Vorbild: Max Butler) |
+| 0.4.0.0 | Einstellungen als Fenster mit schiebbarem Reitermenü (Allgemein, Kacheln, Knöpfe, Backup, Info), Funktionsleiste (Suche, Hell/Dunkel, Sortieren, Ansicht, Schriftgrösse, Haus), jeder Knopf schaltbar. Sortierknopf: Alphabet, zuletzt benutzt, frei (pro Rubrik verschiebbar). Ansichtsknopf: Liste oder kleine Karten. Kacheln und Knöpfe in Max-Butler-Grösse (fertig, zuerst nur in der Testversion) |
 | 0.5.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
 | 0.6.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 

@@ -87,11 +87,13 @@
   <ol>
     <li><strong>Installieren:</strong> In Chrome das Menü ⋮ öffnen und «App installieren» (oder «Zum Startbildschirm hinzufügen») wählen. Danach läuft sie wie eine App, auch ohne Internet.</li>
     {#if RUBRIKEN_SICHTBAR}
-      <li><strong>Rubriken:</strong> Die Startseite zeigt Kacheln, zum Beispiel «Kreditkarten». Eine Kachel antippen öffnet ihre Karten, «Neue Rubrik» legt eine an. Kachel 1 Sekunde halten: verschieben oder ändern (Name, Farbe mischen, löschen, wenn sie leer ist). «▤ 2» und «▥ 3» schalten zwischen 2 und 3 Spalten. Bei vielen Rubriken seitlich wischen.</li>
+      <li><strong>Rubriken:</strong> Die Startseite zeigt Kacheln, zum Beispiel «Kreditkarten». Eine Kachel antippen öffnet ihre Karten, «Neue Rubrik» legt eine an. Kachel 1 Sekunde halten: verschieben oder ändern (Name, Farbe mischen, löschen, wenn sie leer ist). Bei vielen Rubriken seitlich wischen.</li>
+      <li><strong>Einstellungen:</strong> Der Regler-Knopf oben rechts öffnet das Fenster. Die Reiter (Allgemein, Kacheln, Knöpfe …) lassen sich seitlich schieben. Dort stellst du Hell/Dunkel, Schriftgrösse, Sortierung, Ansicht und Spalten ein. Unter «Knöpfe» schaltest du ein, welche Knöpfe oben auf der Startseite liegen.</li>
+      <li><strong>Reihenfolge und Ansicht:</strong> In einer Rubrik schaltet der Sortierknopf bei jedem Tippen weiter: Alphabet, zuletzt benutzt, frei. Bei «Frei» hältst du eine Karte 1 Sekunde und verschiebst sie. Der Ansichtsknopf wechselt zwischen Liste und kleinen Karten.</li>
     {/if}
     <li><strong>Karte anlegen:</strong> «＋ Neue Karte», Name eingeben. Die Nummer unter dem Strichcode ist freiwillig. Mit Nummer zeichnet die App den Strichcode neu, ohne Nummer zeigt sie nur Name und Notiz. Dann «Speichern».</li>
     <li><strong>Karte zeigen:</strong> In der Liste antippen. Der Code erscheint gross, der Bildschirm bleibt an. Bei schlechtem Lesen die Helligkeit am Handy hochstellen.</li>
-    <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen.</li>
+    <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen (oder erst die Lupe, wenn du sie unter Einstellungen → Knöpfe eingeschaltet hast).</li>
     <li><strong>Ändern oder löschen:</strong> Karte antippen, dann «Bearbeiten» oder «Löschen».</li>
     {#if BACKUP_SICHTBAR}
       <li><strong>Backup:</strong> «Backup» in der Liste (oder unten auf dieser Seite) öffnen, ein langes Passwort wählen und die Datei speichern. Das Passwort kann niemand wiederherstellen. Wird der Browser-Speicher gelöscht oder das Handy ersetzt, holst du die Karten mit der Datei zurück.</li>
