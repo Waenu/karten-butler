@@ -1,0 +1,115 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { Karte } from '../lib/db';
+  import { typInfo } from '../lib/codes';
+  import Barcode from './Barcode.svelte';
+
+  let {
+    karte,
+    onBearbeiten,
+    onLoeschen,
+    onZurueck,
+  }: { karte: Karte; onBearbeiten: () => void; onLoeschen: () => void | Promise<void>; onZurueck: () => void } = $props();
+
+  let sicher = $state(false);
+
+  // Bildschirm anlassen, solange die Karte an der Kasse gezeigt wird (Wake Lock, nicht überall verfügbar).
+  // Die Helligkeit kann eine Web-App nicht steuern: bitte am Handy selbst hochstellen.
+  onMount(() => {
+    let sperre: WakeLockSentinel | null = null;
+    let aktiv = true;
+    async function anfordern() {
+      try {
+        if (aktiv && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+          sperre = await navigator.wakeLock.request('screen');
+        }
+      } catch {
+        // Ohne Wake Lock geht die App trotzdem, der Bildschirm dunkelt dann nach der üblichen Zeit ab.
+      }
+    }
+    const sichtbar = () => void anfordern();
+    document.addEventListener('visibilitychange', sichtbar);
+    void anfordern();
+    return () => {
+      aktiv = false;
+      document.removeEventListener('visibilitychange', sichtbar);
+      void sperre?.release().catch(() => {});
+    };
+  });
+</script>
+
+<header class="kopf">
+  <button class="knopf zurueck" onclick={onZurueck} aria-label="Zurück zur Liste">‹ Zurück</button>
+</header>
+
+<h1 style:--farbe={karte.farbe}><span class="punkt" aria-hidden="true"></span>{karte.name}</h1>
+
+<Barcode typ={karte.typ} nummer={karte.nummer} gross />
+
+<p class="nummer" aria-label="Nummer">{karte.nummer}</p>
+<p class="typ">{typInfo(karte.typ).name}</p>
+{#if karte.notiz}<p class="notiz">{karte.notiz}</p>{/if}
+
+<div class="aktionen">
+  <button class="knopf" onclick={onBearbeiten}>Bearbeiten</button>
+  {#if sicher}
+    <button class="knopf gefahr" onclick={() => void onLoeschen()}>Ja, löschen</button>
+    <button class="knopf" onclick={() => (sicher = false)}>Nein</button>
+  {:else}
+    <button class="knopf gefahr" onclick={() => (sicher = true)}>Löschen</button>
+  {/if}
+</div>
+
+<style>
+  .kopf {
+    padding: 14px 0 6px;
+  }
+  .zurueck {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 14px;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  .punkt {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--farbe);
+  }
+  .nummer {
+    margin: 14px 0 0;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .typ {
+    margin: 2px 0 0;
+    text-align: center;
+    color: var(--text-leise);
+    font-size: 0.9rem;
+  }
+  .notiz {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--flaeche);
+    border: 1px solid var(--linie);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+</style>

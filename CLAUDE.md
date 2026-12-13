@@ -9,7 +9,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 ## Entscheide (Stand 2026-12-13)
 
 1. PWA, offline, nur lokal. Das Repo ist öffentlich, weil es **keine Daten** enthält.
-2. Kundenkarten: Nummer und Codetyp speichern, der Barcode wird neu gezeichnet (scannt besser als ein Foto). Kein Passwortschutz, damit es an der Kasse schnell geht. Beim Anzeigen Helligkeit hoch (Wake Lock).
+2. Kundenkarten: Nummer und Codetyp speichern, der Barcode wird neu gezeichnet (scannt besser als ein Foto). Kein Passwortschutz, damit es an der Kasse schnell geht. Beim Anzeigen bleibt der Bildschirm an (Wake Lock). Die Helligkeit kann eine Web-App nicht steuern, das stellt Wänu am Handy selbst ein.
 3. Sensible Karten (Mastercard, ID-Kopie): eigener Tresor, mit Passwort verschlüsselt (WebCrypto, AES-GCM, Schlüsselableitung aus langem Passwort). Entsperren per Fingerabdruck oder PIN nur als Komfort. Eine PIN allein ist als Schlüssel nicht sicher.
 4. **Der CVC wird nicht gespeichert** (Entscheid Wänu, 2026-12-13).
 5. Backup und Laptop-Abgleich: vollständig verschlüsselte Datei, Export und Import, Zusammenführen pro Karte (neuere Änderung gewinnt). Das Backup ist Pflicht, weil der Browser-Speicher gelöscht werden kann.

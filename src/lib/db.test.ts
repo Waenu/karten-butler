@@ -1,0 +1,72 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { KartenDb, alleKarten, karteLaden, karteLoeschen, karteSpeichern, type Entwurf } from './db';
+import { filtere, normalisiere } from './suche';
+
+// Erfundene Testdaten
+const e = (name: string, nummer = '123456', notiz = ''): Entwurf => ({ name, nummer, typ: 'code128', farbe: '#D32F36', notiz });
+
+let d: KartenDb;
+let zaehler = 0;
+beforeEach(() => {
+  d = new KartenDb(`test-${zaehler++}`);
+});
+
+describe('Datenbank', () => {
+  it('speichert und lädt eine Karte', async () => {
+    const k = await karteSpeichern(e('  Testladen  '), undefined, d);
+    expect(k.name).toBe('Testladen');
+    expect(k.geloescht).toBeNull();
+    expect((await karteLaden(k.id, d))?.nummer).toBe('123456');
+    expect(await alleKarten(d)).toHaveLength(1);
+  });
+
+  it('ändert eine Karte und behält Id und Erstelldatum', async () => {
+    const k1 = await karteSpeichern(e('Alt'), undefined, d);
+    await new Promise((r) => setTimeout(r, 5));
+    const k2 = await karteSpeichern(e('Neu', '999'), k1.id, d);
+    expect(k2.id).toBe(k1.id);
+    expect(k2.erstellt).toBe(k1.erstellt);
+    expect(k2.geaendert).toBeGreaterThan(k1.geaendert);
+    expect(await alleKarten(d)).toHaveLength(1);
+    expect((await karteLaden(k1.id, d))?.name).toBe('Neu');
+  });
+
+  it('löscht zum Schein und versteckt die Karte', async () => {
+    const k = await karteSpeichern(e('Weg'), undefined, d);
+    await karteLoeschen(k.id, d);
+    expect(await alleKarten(d)).toHaveLength(0);
+    expect(await karteLaden(k.id, d)).toBeUndefined();
+    const roh = await d.karten.get(k.id);
+    expect(roh?.geloescht).not.toBeNull();
+  });
+});
+
+describe('Suche', () => {
+  const mk = async (...namen: string[]) => {
+    for (const n of namen) await karteSpeichern(e(n), undefined, d);
+    return alleKarten(d);
+  };
+
+  it('sortiert nach Name ohne Rücksicht auf Gross-/Kleinschreibung', async () => {
+    const liste = filtere(await mk('migros', 'Coop', 'Älplerbeiz', 'Denner'), '');
+    expect(liste.map((k) => k.name)).toEqual(['Älplerbeiz', 'Coop', 'Denner', 'migros']);
+  });
+
+  it('findet ohne Umlaute und Akzente', async () => {
+    const alle = await mk('Käse-Laden', 'Café Test', 'Coop');
+    expect(filtere(alle, 'kase').map((k) => k.name)).toEqual(['Käse-Laden']);
+    expect(filtere(alle, 'CAFE').map((k) => k.name)).toEqual(['Café Test']);
+  });
+
+  it('sucht auch in der Notiz', async () => {
+    await karteSpeichern(e('Karte A', '1', 'Familienkarte'), undefined, d);
+    await karteSpeichern(e('Karte B'), undefined, d);
+    const alle = await alleKarten(d);
+    expect(filtere(alle, 'familie').map((k) => k.name)).toEqual(['Karte A']);
+  });
+
+  it('normalisiert', () => {
+    expect(normalisiere('Älpler Café')).toBe('alpler cafe');
+  });
+});

@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+.env
+.env.*
+
+# Nie ins Repo: Karten, Exporte und Backups (das Repo ist öffentlich)
+*.zip
+*.kbk
+*.backup
+*.csv
+catima*
