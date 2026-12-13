@@ -2,6 +2,12 @@
 
 Neueste Version oben.
 
+## 0.2.0.2 (2026-12-14): Kurzanleitung
+
+Art: Text
+
+- Neu auf der Info-Seite: Kurzanleitung für Android (installieren, Karte anlegen, zeigen, suchen, ändern, Backup) und der deutliche Hinweis, dass alle Daten nur im Handy liegen. Der Backup-Schritt erscheint nur, wo das Backup sichtbar ist.
+
 ## 0.2.0.1 (2026-12-14): Formular klarer
 
 Art: Layout, Fehler

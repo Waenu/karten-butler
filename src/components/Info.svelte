@@ -81,6 +81,21 @@
   </section>
 {/if}
 
+<section class="anleitung">
+  <h2>Kurzanleitung</h2>
+  <p class="daten"><strong>Alle Daten bleiben nur in deinem Handy.</strong> Es gibt kein Konto, keine Cloud und keinen Server. Niemand sonst sieht deine Karten, auch der Entwickler nicht.</p>
+  <ol>
+    <li><strong>Installieren:</strong> In Chrome das Menü ⋮ öffnen und «App installieren» (oder «Zum Startbildschirm hinzufügen») wählen. Danach läuft sie wie eine App, auch ohne Internet.</li>
+    <li><strong>Karte anlegen:</strong> «＋ Neue Karte», Name und die Nummer unter dem Strichcode eingeben, «Speichern». Der Strichcode wird neu gezeichnet.</li>
+    <li><strong>Karte zeigen:</strong> In der Liste antippen. Der Code erscheint gross, der Bildschirm bleibt an. Bei schlechtem Lesen die Helligkeit am Handy hochstellen.</li>
+    <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen.</li>
+    <li><strong>Ändern oder löschen:</strong> Karte antippen, dann «Bearbeiten» oder «Löschen».</li>
+    {#if BACKUP_SICHTBAR}
+      <li><strong>Backup:</strong> «Backup» in der Liste (oder unten auf dieser Seite) öffnen, ein langes Passwort wählen und die Datei speichern. Das Passwort kann niemand wiederherstellen. Wird der Browser-Speicher gelöscht oder das Handy ersetzt, holst du die Karten mit der Datei zurück.</li>
+    {/if}
+  </ol>
+</section>
+
 <section>
   <h2>Hinweis zum Anzeigen</h2>
   <p>
@@ -148,5 +163,21 @@
   }
   section p {
     margin: 0;
+  }
+  .anleitung {
+    margin: 18px 0;
+  }
+  .anleitung .daten {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--ok-bg);
+  }
+  .anleitung ol {
+    margin: 0;
+    padding-left: 1.3em;
+  }
+  .anleitung li {
+    margin: 0 0 6px;
   }
 </style>
