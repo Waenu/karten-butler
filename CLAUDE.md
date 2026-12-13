@@ -19,6 +19,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 ## Regeln (gelten immer)
 
 - **Keine Daten im Repo.** Keine Karten, Nummern, Passwörter, Zugangscodes, IBAN, Zahlungsdaten, Backup-Dateien, auch nicht verschlüsselt. Testdaten nur erfunden. Das Repo ist öffentlich und die Git-Historie behält alles dauerhaft.
+- **Echte Karten, Exporte, Fotos von Karten oder Ausweisen nie in die Cloud-Sitzung hochladen und nie lesen.** Zum Prüfen von Formaten nur erfundene Testdaten. Wänu hat am 2026-12-13 einen echten Catima-Export hochgeladen, er wurde danach gelöscht.
 - **Push nur nach ausdrücklichem «ja» oder «push» von Wänu.** Vorher `git pull --rebase`, nachher prüfen, dass die Version auf `origin/main` liegt. Nie etwas löschen, ohne zu fragen.
 - **Nachfragen vor dem Bauen**, wenn etwas unklar ist (Bildschirm, Verhalten, Screenshot). Icons und Zeichnungen zuerst als Bild zeigen und seine Wahl abwarten.
 - **Versionsschema x.y.z.w:** 1. Stelle Hauptversion, ändert nur auf Wänus Entscheid (die fertige App ist 1.0.0.0). 2. Stelle neue Funktion. 3. Stelle funktionelle Änderung oder Regeländerung. 4. Stelle Layout, Text oder Fehlerkorrektur. Eine höhere Stelle setzt die tieferen auf 0. Start bei 0.1.0.0.
@@ -33,15 +34,14 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 |---|---|
 | 0.1.0.0 | Gerüst (PWA offline), Kundenkarten anlegen, bearbeiten, löschen, Suche, Barcode zeichnen, Icon |
 | 0.2.0.0 | Verschlüsseltes Backup, Export und Import, Abgleich mit dem Laptop |
-| 0.3.0.0 | Import aus dem Catima-Export |
-| 0.4.0.0 | Tresor: Mastercard (ohne CVC) und ID-Kopie |
+| 0.3.0.0 | Tresor: Mastercard (ohne CVC) und ID-Kopie |
 
-Wänu gibt die 50 Karten erst ein, wenn 0.2.0.0 mit dem Backup läuft. Bis dahin bleibt Catima in Betrieb.
+Wänu gibt seine Karten (etwa 10 bis 50) selbst von Hand ein, sobald 0.2.0.0 mit dem Backup läuft. Bis dahin bleibt Catima in Betrieb. Ein Catima-Import ist gestrichen (Entscheid Wänu, 2026-12-13). Er käme nur nachträglich dazu, wenn Wänu ihn später doch will, und dann nur mit einem Test-Export aus erfundenen Karten.
 
 ## Annahmen und offene Punkte
 
 - Annahme: Technik wie Max Butler (Svelte, TypeScript, Vite, GitHub Pages). Nicht bestätigt, Wänu sagte «alles andere ist egal».
-- Wänu hat den Catima-Export noch nicht gemacht. Das Exportformat ist ungeprüft und wird an seiner echten Datei geprüft, nicht geraten.
+- Catima-Import: gestrichen. Falls er später kommt, ist das Exportformat ungeprüft (das ZIP ist AES-verschlüsselt, laut Dateinamen mit `catima.csv` und PNG-Bildern pro Karte).
 - Ob WebAuthn mit der PRF-Erweiterung auf Wänus Handy einen Schlüssel liefert, ist ungeprüft. Sonst schützt der Fingerabdruck nur die Anzeige.
 - Eine Screenshot-Sperre ist als PWA nicht machbar (nur native Apps).
 - Ob der Abgleich später direkt per WLAN (WebRTC) laufen soll, ist offen. Zuerst Datei.
