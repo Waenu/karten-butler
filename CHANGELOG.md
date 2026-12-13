@@ -2,6 +2,15 @@
 
 Neueste Version oben.
 
+## 0.2.1.0 (2026-12-14): Nummer freiwillig
+
+Art: Regeländerung
+
+- Die Nummer ist keine Pflicht mehr. Karten ohne Strichcode und ohne Nummer (zum Beispiel Mitgliederkarten) lassen sich mit Name, Farbe und Notiz speichern.
+- Ohne Nummer fallen Codetyp und Vorschau im Formular weg. In der Detailansicht steht stattdessen «Diese Karte hat keine Nummer und keinen Strichcode.»
+- Mit Nummer prüft die App sie wie bisher (Prüfziffer, Länge).
+- Kurzanleitung auf der Info-Seite angepasst. Alte Karten und alte Backups bleiben unverändert lesbar.
+
 ## 0.2.0.2 (2026-12-14): Kurzanleitung
 
 Art: Text

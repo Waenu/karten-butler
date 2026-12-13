@@ -41,6 +41,11 @@ describe('Passwort', () => {
 });
 
 describe('Verschlüsselung', () => {
+  it('Karte ohne Nummer übersteht Hin und zurück', async () => {
+    const k = [karte('cccccccc', 3, { nummer: '', typ: 'code128' })];
+    const zurueck = await entschluessle(await verschluessle(k, PW, ITER), PW);
+    expect(zurueck.karten).toEqual(k);
+  });
   it('Hin und zurück liefert dieselben Karten', async () => {
     const k = [karte('aaaaaaaa', 5), karte('bbbbbbbb', 7, { geloescht: 9, geaendert: 9 })];
     const datei = await verschluessle(k, PW, ITER, 12345);

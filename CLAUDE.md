@@ -32,9 +32,15 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 
 | Version | Inhalt |
 |---|---|
-| 0.1.0.0 | Gerüst (PWA offline), Kundenkarten anlegen, bearbeiten, löschen, Suche, Barcode zeichnen, Icon |
-| 0.2.0.0 | Verschlüsseltes Backup, Export und Import, Abgleich mit dem Laptop |
-| 0.3.0.0 | Tresor: Mastercard (ohne CVC) und ID-Kopie |
+| 0.1.0.0 | Gerüst (PWA offline), Kundenkarten anlegen, bearbeiten, löschen, Suche, Barcode zeichnen, Icon (fertig) |
+| 0.2.0.0 | Verschlüsseltes Backup, Export und Import, Abgleich mit dem Laptop (fertig, zuerst nur in der Testversion) |
+| 0.2.1.0 | Nummer freiwillig (Karten ohne Strichcode) |
+| 0.3.0.0 | Rubriken und Kachel-Startseite (wie Max Butler): Rubriken selbst anlegen, 2 oder 3 Spalten, Seiten mit Wischen und Punkten, Kacheln verschieben und umbenennen, Farbmischer. Startrubriken «Einkaufen», «Kreditkarten», «ID und Pass» |
+| 0.4.0.0 | Einstellungen als Fenster (Hell/Dunkel/System, Sortierung, Spalten, Backup, Info) und Funktionsleiste mit Suche, Hell/Dunkel, Sortieren, Schriftgrösse und Haus-Knopf, jeder Knopf schaltbar (Vorbild: Max Butler) |
+| 0.5.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
+| 0.6.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
+
+Entscheide vom 2026-12-14: Kachel = Rubrik (Kreditkarten, Einkaufen, ID und Pass …), selbst anlegbar, eine Karte gehört zu genau einer Rubrik. Sperre gilt pro Karte, nicht pro Rubrik. Funktionen lassen sich als Knöpfe auf den Startbildschirm legen. Max Butler (öffentlich, `Waenu/max-butler`) ist die Vorlage für Farbmischer, Ziehen, Einstellungen und Seiten. Zeit Butler ist privat und für mich nicht lesbar.
 
 Wänu gibt seine Karten (etwa 10 bis 50) selbst von Hand ein, sobald 0.2.0.0 mit dem Backup läuft. Bis dahin bleibt Catima in Betrieb. Ein Catima-Import ist gestrichen (Entscheid Wänu, 2026-12-13). Er käme nur nachträglich dazu, wenn Wänu ihn später doch will, und dann nur mit einem Test-Export aus erfundenen Karten.
 

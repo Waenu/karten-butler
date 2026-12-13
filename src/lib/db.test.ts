@@ -21,6 +21,12 @@ describe('Datenbank', () => {
     expect(await alleKarten(d)).toHaveLength(1);
   });
 
+  it('speichert eine Karte ohne Nummer', async () => {
+    const k = await karteSpeichern(e('Mitgliederkarte', ''), undefined, d);
+    expect((await karteLaden(k.id, d))?.nummer).toBe('');
+    expect(filtere(await alleKarten(d), 'mitglieder')).toHaveLength(1);
+  });
+
   it('ändert eine Karte und behält Id und Erstelldatum', async () => {
     const k1 = await karteSpeichern(e('Alt'), undefined, d);
     await new Promise((r) => setTimeout(r, 5));

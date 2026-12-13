@@ -86,7 +86,7 @@
   <p class="daten"><strong>Alle Daten bleiben nur in deinem Handy.</strong> Es gibt kein Konto, keine Cloud und keinen Server. Niemand sonst sieht deine Karten, auch der Entwickler nicht.</p>
   <ol>
     <li><strong>Installieren:</strong> In Chrome das Menü ⋮ öffnen und «App installieren» (oder «Zum Startbildschirm hinzufügen») wählen. Danach läuft sie wie eine App, auch ohne Internet.</li>
-    <li><strong>Karte anlegen:</strong> «＋ Neue Karte», Name und die Nummer unter dem Strichcode eingeben, «Speichern». Der Strichcode wird neu gezeichnet.</li>
+    <li><strong>Karte anlegen:</strong> «＋ Neue Karte», Name eingeben. Die Nummer unter dem Strichcode ist freiwillig. Mit Nummer zeichnet die App den Strichcode neu, ohne Nummer zeigt sie nur Name und Notiz. Dann «Speichern».</li>
     <li><strong>Karte zeigen:</strong> In der Liste antippen. Der Code erscheint gross, der Bildschirm bleibt an. Bei schlechtem Lesen die Helligkeit am Handy hochstellen.</li>
     <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen.</li>
     <li><strong>Ändern oder löschen:</strong> Karte antippen, dann «Bearbeiten» oder «Löschen».</li>

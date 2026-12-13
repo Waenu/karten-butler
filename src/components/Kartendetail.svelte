@@ -44,10 +44,14 @@
 
 <h1 style:--farbe={karte.farbe}><span class="punkt" aria-hidden="true"></span>{karte.name}</h1>
 
-<Barcode typ={karte.typ} nummer={karte.nummer} gross />
+{#if karte.nummer}
+  <Barcode typ={karte.typ} nummer={karte.nummer} gross />
 
-<p class="nummer" aria-label="Nummer">{karte.nummer}</p>
-<p class="typ">{typInfo(karte.typ).name}</p>
+  <p class="nummer" aria-label="Nummer">{karte.nummer}</p>
+  <p class="typ">{typInfo(karte.typ).name}</p>
+{:else}
+  <p class="ohne" role="note">Diese Karte hat keine Nummer und keinen Strichcode.</p>
+{/if}
 {#if karte.notiz}<p class="notiz">{karte.notiz}</p>{/if}
 
 <div class="aktionen">
@@ -82,6 +86,14 @@
     height: 14px;
     border-radius: 50%;
     background: var(--farbe);
+  }
+  .ohne {
+    margin: 8px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--flaeche);
+    border: 1px solid var(--linie);
+    color: var(--text-leise);
   }
   .nummer {
     margin: 14px 0 0;

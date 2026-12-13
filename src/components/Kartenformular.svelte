@@ -17,8 +17,8 @@
   let typ = $state<CodeTyp>(start?.typ ?? 'code128');
   let farbe = $state<string>(start?.farbe ?? FARBEN[0]);
   let notiz = $state(start?.notiz ?? '');
-  // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon existiert).
-  let typGewaehlt = $state(start !== undefined);
+  // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon eine Nummer hat).
+  let typGewaehlt = $state(start !== undefined && start.nummer !== '');
   // Die Auswahlliste für den Codetyp erscheint erst nach «Ändern», damit man sie nicht aus Versehen öffnet.
   let typAendern = $state(false);
   let versucht = $state(false);
@@ -31,7 +31,9 @@
     if (!typGewaehlt) typ = vorschlag(nummer);
   });
 
-  const fehler = $derived(pruefe(typ, nummer));
+  // Die Nummer ist freiwillig. Nur wenn eine da ist, wird sie geprüft.
+  const hatNummer = $derived(nummer.trim() !== '');
+  const fehler = $derived(hatNummer ? pruefe(typ, nummer) : null);
   const nameFehlt = $derived(name.trim() === '');
 
   async function speichern(e: SubmitEvent) {
@@ -52,7 +54,7 @@
     if (laeuft) return;
     laeuft = true;
     try {
-      await onSpeichern({ name: name.trim(), nummer: bereinige(typ, nummer), typ, farbe, notiz: notiz.trim() });
+      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim() });
     } finally {
       laeuft = false;
     }
@@ -82,22 +84,23 @@
   </label>
 
   <label>
-    <span>Nummer (die Zahl unter dem Strichcode)</span>
+    <span>Nummer (freiwillig, die Zahl unter dem Strichcode)</span>
     <input
       type="text"
       bind:this={nummerFeld}
       bind:value={nummer}
       class:ungueltig={versucht && fehler !== null}
       aria-invalid={versucht && fehler !== null}
-      placeholder="Nummer unter dem Strichcode"
+      placeholder="leer lassen, wenn die Karte keine hat"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
       inputmode="text"
     />
-    {#if versucht && !nummer.trim()}<em class="fehler">Nummer fehlt.</em>{/if}
+    {#if versucht && fehler}<em class="fehler">{fehler}</em>{:else if !hatNummer}<em class="tipp">Ohne Nummer zeigt die App keinen Strichcode, nur Name und Notiz.</em>{/if}
   </label>
 
+  {#if hatNummer}
   <div class="typ" role="group" aria-label="Codetyp">
     <span class="etikett">Codetyp</span>
     {#if typAendern}
@@ -117,8 +120,9 @@
       </div>
     {/if}
   </div>
+  {/if}
 
-  {#if nummer.trim()}
+  {#if hatNummer}
     <div class="vorschau">
       <Barcode {typ} {nummer} />
       {#if !fehler}<p class="tipp">Vorschau. Prüfe an der Kasse oder mit einem Scanner, ob der Code gelesen wird.</p>{/if}
