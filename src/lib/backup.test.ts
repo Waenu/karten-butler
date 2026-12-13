@@ -1,0 +1,201 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import {
+  BackupFehler,
+  MIN_PASSWORT,
+  STANDARD_ITER,
+  backupDateiname,
+  entschluessle,
+  plane,
+  pruefeKarte,
+  pruefePasswort,
+  verschluessle,
+} from './backup';
+import { KartenDb, alleKartenRoh, kartenSchreiben, metaLesen, metaSchreiben, ungesichert, type Karte } from './db';
+
+// Alles erfundene Testdaten. Wenige Runden, damit die Tests schnell bleiben (ein Test prüft den echten Standardwert).
+const ITER = 1000;
+const PW = 'test-passwort-123';
+
+const karte = (id: string, geaendert: number, extra: Partial<Karte> = {}): Karte => ({
+  id,
+  name: 'Testladen ' + id,
+  nummer: '4006381333931',
+  typ: 'ean13',
+  farbe: '#D32F36',
+  notiz: '',
+  erstellt: 1000,
+  geaendert,
+  geloescht: null,
+  ...extra,
+});
+
+describe('Passwort', () => {
+  it('verlangt eine Mindestlänge', () => {
+    expect(pruefePasswort('kurz')).toMatch(String(MIN_PASSWORT));
+    expect(pruefePasswort('x'.repeat(MIN_PASSWORT))).toBeNull();
+  });
+  it('verschlüsseln lehnt zu kurzes Passwort ab', async () => {
+    await expect(verschluessle([karte('aaaaaaaa', 1)], 'kurz', ITER)).rejects.toThrow(BackupFehler);
+  });
+});
+
+describe('Verschlüsselung', () => {
+  it('Hin und zurück liefert dieselben Karten', async () => {
+    const k = [karte('aaaaaaaa', 5), karte('bbbbbbbb', 7, { geloescht: 9, geaendert: 9 })];
+    const datei = await verschluessle(k, PW, ITER, 12345);
+    const zurueck = await entschluessle(datei, PW);
+    expect(zurueck.karten).toEqual(k);
+    expect(zurueck.exportiertAm).toBe(12345);
+  });
+
+  it('die Datei enthält keine lesbaren Kartendaten', async () => {
+    const datei = await verschluessle([karte('aaaaaaaa', 5, { name: 'Geheimladen', nummer: 'GEHEIM-98765' })], PW, ITER);
+    expect(datei).not.toContain('Geheimladen');
+    expect(datei).not.toContain('GEHEIM-98765');
+  });
+
+  it('jede Datei ist anders (zufälliges Salz und IV)', async () => {
+    const a = await verschluessle([karte('aaaaaaaa', 1)], PW, ITER);
+    const b = await verschluessle([karte('aaaaaaaa', 1)], PW, ITER);
+    expect(a).not.toBe(b);
+  });
+
+  it('falsches Passwort wird abgelehnt', async () => {
+    const datei = await verschluessle([karte('aaaaaaaa', 1)], PW, ITER);
+    await expect(entschluessle(datei, 'ganz-anderes-passwort')).rejects.toThrow(/Passwort falsch/);
+  });
+
+  it('gleiches Passwort mit anderer Unicode-Schreibweise funktioniert (ä zusammengesetzt oder getrennt)', async () => {
+    const datei = await verschluessle([karte('aaaaaaaa', 1)], 'Käsekuchen-2026', ITER);
+    const getrennt = 'Käsekuchen-2026';
+    const zurueck = await entschluessle(datei, getrennt);
+    expect(zurueck.karten).toHaveLength(1);
+  });
+
+  it('veränderte Daten werden erkannt', async () => {
+    const datei = JSON.parse(await verschluessle([karte('aaaaaaaa', 1)], PW, ITER)) as { daten: string };
+    const roh = atob(datei.daten);
+    const kaputt = roh.slice(0, 5) + String.fromCharCode(roh.charCodeAt(5) ^ 1) + roh.slice(6);
+    datei.daten = btoa(kaputt);
+    await expect(entschluessle(JSON.stringify(datei), PW)).rejects.toThrow(/Passwort falsch oder Datei beschädigt/);
+  });
+
+  it('veränderte Kopfdaten werden erkannt (Runden herabsetzen geht nicht)', async () => {
+    const datei = JSON.parse(await verschluessle([karte('aaaaaaaa', 1)], PW, ITER)) as { iter: number };
+    datei.iter = 1001;
+    await expect(entschluessle(JSON.stringify(datei), PW)).rejects.toThrow(BackupFehler);
+  });
+
+  it('erkennt Dateien, die kein Backup sind', async () => {
+    await expect(entschluessle('hallo', PW)).rejects.toThrow(/keine Backup-Datei/);
+    await expect(entschluessle('{"a":1}', PW)).rejects.toThrow(/keine Backup-Datei/);
+  });
+
+  it('lehnt unsinnige Rundenzahlen ab', async () => {
+    const datei = JSON.parse(await verschluessle([karte('aaaaaaaa', 1)], PW, ITER)) as { iter: number };
+    datei.iter = 999_999_999;
+    await expect(entschluessle(JSON.stringify(datei), PW)).rejects.toThrow(/beschädigt/);
+  });
+
+  it('nimmt für neue Dateien 600000 Runden', async () => {
+    expect(STANDARD_ITER).toBe(600_000);
+    const datei = JSON.parse(await verschluessle([karte('aaaaaaaa', 1)], PW)) as { iter: number };
+    expect(datei.iter).toBe(600_000);
+  });
+});
+
+describe('Prüfung der Karten aus einer Datei', () => {
+  it('lehnt ungültige Karten ab', () => {
+    expect(() => pruefeKarte(null)).toThrow(BackupFehler);
+    expect(() => pruefeKarte({ ...karte('aaaaaaaa', 1), farbe: 'red; background:url(x)' })).toThrow(BackupFehler);
+    expect(() => pruefeKarte({ ...karte('aaaaaaaa', 1), typ: 'gibtsnicht' })).toThrow(BackupFehler);
+    expect(() => pruefeKarte({ ...karte('aaaaaaaa', 1), geaendert: 'gestern' })).toThrow(BackupFehler);
+    expect(() => pruefeKarte({ ...karte('aaaaaaaa', 1), name: 'x'.repeat(201) })).toThrow(BackupFehler);
+  });
+  it('nimmt nur bekannte Felder mit', () => {
+    const k = pruefeKarte({ ...karte('aaaaaaaa', 1), extra: 'weg' }) as unknown as Record<string, unknown>;
+    expect(k.extra).toBeUndefined();
+  });
+});
+
+describe('Abgleich', () => {
+  it('neue Karten kommen dazu', () => {
+    const p = plane([karte('aaaaaaaa', 5)], [karte('aaaaaaaa', 5), karte('bbbbbbbb', 6)]);
+    expect(p.neu.map((k) => k.id)).toEqual(['bbbbbbbb']);
+    expect(p.unveraendert).toBe(1);
+    expect(p.aktualisiert).toHaveLength(0);
+  });
+
+  it('die neuere Änderung gewinnt, die ältere nicht', () => {
+    const lokal = [karte('aaaaaaaa', 10, { name: 'Lokal neu' }), karte('bbbbbbbb', 5, { name: 'Lokal alt' })];
+    const fremd = [karte('aaaaaaaa', 8, { name: 'Datei alt' }), karte('bbbbbbbb', 9, { name: 'Datei neu' })];
+    const p = plane(lokal, fremd);
+    expect(p.aktualisiert.map((k) => k.name)).toEqual(['Datei neu']);
+    expect(p.unveraendert).toBe(1);
+    expect(p.schreiben.map((k) => k.name)).toEqual(['Datei neu']);
+  });
+
+  it('bei Gleichstand bleibt der lokale Stand', () => {
+    const p = plane([karte('aaaaaaaa', 5, { name: 'Lokal' })], [karte('aaaaaaaa', 5, { name: 'Datei' })]);
+    expect(p.schreiben).toHaveLength(0);
+    expect(p.unveraendert).toBe(1);
+  });
+
+  it('Löschungen werden übernommen, wenn sie neuer sind', () => {
+    const p = plane([karte('aaaaaaaa', 5)], [karte('aaaaaaaa', 9, { geloescht: 9 })]);
+    expect(p.geloescht.map((k) => k.id)).toEqual(['aaaaaaaa']);
+  });
+
+  it('eine ältere Löschung überschreibt keine neuere Änderung', () => {
+    const p = plane([karte('aaaaaaaa', 20, { name: 'Danach geändert' })], [karte('aaaaaaaa', 9, { geloescht: 9 })]);
+    expect(p.schreiben).toHaveLength(0);
+  });
+
+  it('eine neuere Karte stellt eine gelöschte wieder her', () => {
+    const p = plane([karte('aaaaaaaa', 9, { geloescht: 9 })], [karte('aaaaaaaa', 15)]);
+    expect(p.aktualisiert).toHaveLength(1);
+    expect(p.schreiben[0]?.geloescht).toBeNull();
+  });
+
+  it('bereits gelöschte, hier unbekannte Karten werden still als gelöscht vermerkt', () => {
+    const p = plane([], [karte('aaaaaaaa', 9, { geloescht: 9 })]);
+    expect(p.neu).toHaveLength(0);
+    expect(p.schreiben).toHaveLength(1);
+  });
+
+  it('zweimal dasselbe Backup einlesen ändert nichts mehr', async () => {
+    const d = new KartenDb('abgleich-test');
+    const lokal = [karte('aaaaaaaa', 5)];
+    const fremd = [karte('aaaaaaaa', 9, { name: 'Neu' }), karte('bbbbbbbb', 3)];
+    await kartenSchreiben(lokal, d);
+    const p1 = plane(await alleKartenRoh(d), fremd);
+    await kartenSchreiben(p1.schreiben, d);
+    const p2 = plane(await alleKartenRoh(d), fremd);
+    expect(p2.schreiben).toHaveLength(0);
+    expect(await alleKartenRoh(d)).toHaveLength(2);
+  });
+});
+
+describe('Hinweis auf ungesicherte Änderungen', () => {
+  it('zählt ohne Backup alle vorhandenen Karten', () => {
+    expect(ungesichert([karte('aaaaaaaa', 5), karte('bbbbbbbb', 6, { geloescht: 6 })], undefined)).toBe(1);
+  });
+  it('zählt nach dem Backup nur neuere Änderungen, auch Löschungen', () => {
+    const roh = [karte('aaaaaaaa', 5), karte('bbbbbbbb', 20), karte('cccccccc', 30, { geloescht: 30 })];
+    expect(ungesichert(roh, 10)).toBe(2);
+    expect(ungesichert(roh, 30)).toBe(0);
+  });
+  it('speichert den Zeitpunkt des letzten Backups', async () => {
+    const d = new KartenDb('meta-test');
+    expect(await metaLesen('letztesBackup', d)).toBeUndefined();
+    await metaSchreiben('letztesBackup', 4242, d);
+    expect(await metaLesen('letztesBackup', d)).toBe(4242);
+  });
+});
+
+describe('Dateiname', () => {
+  it('enthält das Datum', () => {
+    expect(backupDateiname(new Date(2026, 11, 4))).toBe('karten-butler-backup-2026-12-04.kbk');
+  });
+});

@@ -1,18 +1,30 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { alleKarten, karteLoeschen, karteSpeichern, type Entwurf, type Karte } from './lib/db';
-  import { TESTVERSION } from './lib/variante';
+  import { META_LETZTES_BACKUP, alleKartenRoh, karteLoeschen, karteSpeichern, metaLesen, ungesichert, type Entwurf, type Karte } from './lib/db';
+  import { BACKUP_SICHTBAR, TESTVERSION } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
   import Kartendetail from './components/Kartendetail.svelte';
   import Kartenformular from './components/Kartenformular.svelte';
   import Info from './components/Info.svelte';
+  import Sicherung from './components/Sicherung.svelte';
 
-  type Ansicht = { art: 'liste' } | { art: 'detail'; id: string } | { art: 'neu' } | { art: 'bearbeiten'; id: string } | { art: 'info' };
+  type Ansicht =
+    | { art: 'liste' }
+    | { art: 'detail'; id: string }
+    | { art: 'neu' }
+    | { art: 'bearbeiten'; id: string }
+    | { art: 'info' }
+    | { art: 'sicherung' };
 
   let ansicht = $state<Ansicht>({ art: 'liste' });
-  let karten = $state<Karte[]>([]);
+  // Alle Karten inklusive der zum Schein gelöschten (für Backup und Abgleich), angezeigt werden nur die nicht gelöschten.
+  let roh = $state<Karte[]>([]);
+  let letztesBackup = $state<number | undefined>(undefined);
   let geladen = $state(false);
   let ladefehler = $state('');
+
+  const karten = $derived(roh.filter((k) => k.geloescht === null));
+  const offen = $derived(BACKUP_SICHTBAR ? ungesichert(roh, letztesBackup) : 0);
 
   function karteZu(a: Ansicht): Karte | undefined {
     return a.art === 'detail' || a.art === 'bearbeiten' ? karten.find((k) => k.id === a.id) : undefined;
@@ -20,7 +32,8 @@
   const aktuelle = $derived(karteZu(ansicht));
 
   async function laden() {
-    karten = await alleKarten();
+    roh = await alleKartenRoh();
+    letztesBackup = await metaLesen(META_LETZTES_BACKUP);
   }
 
   // Der Zurück-Knopf von Android soll in der App zurückgehen und nicht die App schliessen: jede Ansicht ist ein Verlaufseintrag.
@@ -81,7 +94,7 @@
   }
 </script>
 
-{#if TESTVERSION}<div class="testband" role="note">TESTVERSION · eigene Daten, getrennt von der normalen App</div>{/if}
+{#if TESTVERSION}<div class="testband" role="note">TESTVERSION · eigene Daten</div>{/if}
 
 <main class="seite" class:mitband={TESTVERSION}>
   {#if ladefehler}
@@ -99,9 +112,19 @@
     {@const id = aktuelle.id}
     <Kartendetail karte={aktuelle} onBearbeiten={() => gehe({ art: 'bearbeiten', id })} onLoeschen={() => loeschen(id)} onZurueck={zurueck} />
   {:else if ansicht.art === 'info'}
-    <Info anzahl={karten.length} onZurueck={zurueck} />
+    <Info anzahl={karten.length} {letztesBackup} onSicherung={() => gehe({ art: 'sicherung' })} onZurueck={zurueck} />
+  {:else if ansicht.art === 'sicherung' && BACKUP_SICHTBAR}
+    <Sicherung anzahl={karten.length} {letztesBackup} onAktualisiert={laden} onZurueck={zurueck} />
   {:else}
-    <Kartenliste {karten} onOeffne={(id) => gehe({ art: 'detail', id })} onNeu={() => gehe({ art: 'neu' })} onInfo={() => gehe({ art: 'info' })} />
+    <Kartenliste
+      {karten}
+      {offen}
+      nieGesichert={letztesBackup === undefined}
+      onOeffne={(id) => gehe({ art: 'detail', id })}
+      onNeu={() => gehe({ art: 'neu' })}
+      onInfo={() => gehe({ art: 'info' })}
+      onSicherung={() => gehe({ art: 'sicherung' })}
+    />
   {/if}
 </main>
 

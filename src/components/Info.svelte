@@ -2,9 +2,15 @@
   import { onMount } from 'svelte';
   import { VERSION } from '../lib/version';
   import { TESTVERSION } from '../lib/variante';
+  import { BACKUP_SICHTBAR } from '../lib/variante';
   import Butler from './Butler.svelte';
 
-  let { anzahl, onZurueck }: { anzahl: number; onZurueck: () => void } = $props();
+  let {
+    anzahl,
+    letztesBackup,
+    onSicherung,
+    onZurueck,
+  }: { anzahl: number; letztesBackup: number | undefined; onSicherung: () => void; onZurueck: () => void } = $props();
 
   let dauerhaft = $state<boolean | null>(null);
   let meldung = $state('');
@@ -44,6 +50,10 @@
   <dd>{anzahl}</dd>
   <dt>Speicher dauerhaft geschützt</dt>
   <dd>{dauerhaft === null ? 'unbekannt' : dauerhaft ? 'ja' : 'nein'}</dd>
+  {#if BACKUP_SICHTBAR}
+    <dt>Letztes Backup</dt>
+    <dd>{letztesBackup ? new Date(letztesBackup).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch nie'}</dd>
+  {/if}
 </dl>
 
 {#if dauerhaft === false}
@@ -51,14 +61,25 @@
 {/if}
 {#if meldung}<p class="meldung" role="status">{meldung}</p>{/if}
 
-<section class="warnung" role="note">
-  <h2>Noch kein Backup</h2>
-  <p>
-    Die Karten liegen nur in diesem Browser auf diesem Gerät, nicht in der Cloud und nicht auf GitHub. Wird der Browser-Speicher
-    gelöscht, sind sie weg. Das verschlüsselte Backup und der Abgleich mit dem Laptop folgen in Version 0.2.0.0. Bis dahin Catima
-    weiter benutzen und nur Karten eintragen, die du zum Ausprobieren brauchst.
-  </p>
-</section>
+{#if BACKUP_SICHTBAR}
+  <section class="warnung" role="note">
+    <h2>Backup</h2>
+    <p>
+      Die Karten liegen nur in diesem Browser auf diesem Gerät, nicht in der Cloud und nicht auf GitHub. Wird der Browser-Speicher
+      gelöscht, sind sie weg. Mach regelmässig ein verschlüsseltes Backup. Damit kannst du auch Handy und Laptop abgleichen.
+    </p>
+    <button class="knopf" onclick={onSicherung}>Backup und Abgleich</button>
+  </section>
+{:else}
+  <section class="warnung" role="note">
+    <h2>Noch kein Backup</h2>
+    <p>
+      Die Karten liegen nur in diesem Browser auf diesem Gerät, nicht in der Cloud und nicht auf GitHub. Wird der Browser-Speicher
+      gelöscht, sind sie weg. Das verschlüsselte Backup und der Abgleich mit dem Laptop folgen in Version 0.2.0.0 (zuerst in der
+      Testversion). Bis dahin Catima weiter benutzen und nur Karten eintragen, die du zum Ausprobieren brauchst.
+    </p>
+  </section>
+{/if}
 
 <section>
   <h2>Hinweis zum Anzeigen</h2>
@@ -118,8 +139,12 @@
     color: var(--fehler);
   }
   .warnung p {
-    margin: 0;
+    margin: 0 0 10px;
     color: inherit;
+  }
+  .warnung .knopf {
+    background: var(--bg);
+    color: var(--text);
   }
   section p {
     margin: 0;

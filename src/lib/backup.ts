@@ -1,0 +1,213 @@
+import { CODE_TYPEN } from './codes';
+import type { Karte } from './db';
+
+/**
+ * Verschlüsseltes Backup und Abgleich.
+ *
+ * Datei: ein JSON-Text mit Kopfdaten (Kennung, Version, Schlüsselableitung, Salz, IV) und den verschlüsselten Karten.
+ * Verschlüsselung: AES-256-GCM, Schlüssel aus dem Passwort per PBKDF2-SHA256. Die Kopfdaten sind als «zusätzlich
+ * authentifizierte Daten» geschützt: Wer sie ändert, kann die Datei nicht mehr entschlüsseln.
+ * Das Passwort wird NFKC-normalisiert, damit «ä» auf Handy und Laptop dasselbe ergibt.
+ */
+
+export const MIN_PASSWORT = 10;
+export const STANDARD_ITER = 600_000;
+const MAX_ITER = 5_000_000;
+const KENNUNG = 'Karten Butler Backup';
+
+export class BackupFehler extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BackupFehler';
+  }
+}
+
+interface Kopf {
+  kb: string;
+  v: number;
+  kdf: string;
+  iter: number;
+  salt: string;
+  iv: string;
+}
+interface Datei extends Kopf {
+  daten: string;
+}
+
+export interface Inhalt {
+  exportiertAm: number;
+  karten: Karte[];
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function zuB64(b: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function vonB64(s: string): Uint8Array<ArrayBuffer> {
+  let roh: string;
+  try {
+    roh = atob(s);
+  } catch {
+    throw new BackupFehler('Die Datei ist beschädigt.');
+  }
+  const out = new Uint8Array(roh.length);
+  for (let i = 0; i < roh.length; i++) out[i] = roh.charCodeAt(i);
+  return out;
+}
+
+function aad(h: Kopf): Uint8Array<ArrayBuffer> {
+  return enc.encode([h.kb, h.v, h.kdf, h.iter, h.salt, h.iv].join('|'));
+}
+
+async function schluessel(passwort: string, salt: Uint8Array<ArrayBuffer>, iter: number): Promise<CryptoKey> {
+  const roh = await crypto.subtle.importKey('raw', enc.encode(passwort.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, roh, { name: 'AES-GCM', length: 256 }, false, [
+    'encrypt',
+    'decrypt',
+  ]);
+}
+
+/** Fehlertext, wenn das Passwort zu kurz ist, sonst null. */
+export function pruefePasswort(passwort: string): string | null {
+  return passwort.length >= MIN_PASSWORT ? null : `Das Passwort braucht mindestens ${MIN_PASSWORT} Zeichen.`;
+}
+
+/** Verschlüsselt alle Karten (auch die zum Schein gelöschten, damit der Abgleich Löschungen weitergeben kann). */
+export async function verschluessle(karten: readonly Karte[], passwort: string, iter = STANDARD_ITER, jetzt = Date.now()): Promise<string> {
+  const fehler = pruefePasswort(passwort);
+  if (fehler) throw new BackupFehler(fehler);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const kopf: Kopf = { kb: KENNUNG, v: 1, kdf: 'PBKDF2-SHA256', iter, salt: zuB64(salt), iv: zuB64(iv) };
+  const klar = enc.encode(JSON.stringify({ format: 1, exportiertAm: jetzt, karten }));
+  const key = await schluessel(passwort, salt, iter);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(kopf) }, key, klar));
+  const datei: Datei = { ...kopf, daten: zuB64(ct) };
+  return JSON.stringify(datei);
+}
+
+function istZahl(x: unknown): x is number {
+  return typeof x === 'number' && Number.isFinite(x);
+}
+
+/** Prüft eine Karte aus einer Datei streng, bevor sie in die Datenbank kommt. */
+export function pruefeKarte(x: unknown): Karte {
+  const k = x as Record<string, unknown> | null;
+  const typen = CODE_TYPEN.map((t) => t.id as string);
+  if (
+    !k ||
+    typeof k !== 'object' ||
+    typeof k.id !== 'string' ||
+    k.id.length < 8 ||
+    k.id.length > 64 ||
+    typeof k.name !== 'string' ||
+    k.name.length > 200 ||
+    typeof k.nummer !== 'string' ||
+    k.nummer.length > 2000 ||
+    typeof k.typ !== 'string' ||
+    !typen.includes(k.typ) ||
+    typeof k.farbe !== 'string' ||
+    !/^#[0-9a-fA-F]{6}$/.test(k.farbe) ||
+    typeof k.notiz !== 'string' ||
+    k.notiz.length > 2000 ||
+    !istZahl(k.erstellt) ||
+    !istZahl(k.geaendert) ||
+    !(k.geloescht === null || istZahl(k.geloescht))
+  ) {
+    throw new BackupFehler('Die Datei enthält eine ungültige Karte.');
+  }
+  return {
+    id: k.id,
+    name: k.name,
+    nummer: k.nummer,
+    typ: k.typ as Karte['typ'],
+    farbe: k.farbe,
+    notiz: k.notiz,
+    erstellt: k.erstellt,
+    geaendert: k.geaendert,
+    geloescht: k.geloescht,
+  };
+}
+
+export async function entschluessle(text: string, passwort: string): Promise<Inhalt> {
+  let d: Partial<Datei>;
+  try {
+    d = JSON.parse(text) as Partial<Datei>;
+  } catch {
+    throw new BackupFehler('Das ist keine Backup-Datei von Karten Butler.');
+  }
+  if (!d || d.kb !== KENNUNG) throw new BackupFehler('Das ist keine Backup-Datei von Karten Butler.');
+  if (d.v !== 1) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (d.kdf !== 'PBKDF2-SHA256' || !Number.isInteger(d.iter) || (d.iter as number) < 1000 || (d.iter as number) > MAX_ITER) {
+    throw new BackupFehler('Die Datei ist beschädigt.');
+  }
+  if (typeof d.salt !== 'string' || typeof d.iv !== 'string' || typeof d.daten !== 'string') throw new BackupFehler('Die Datei ist beschädigt.');
+  const kopf: Kopf = { kb: d.kb, v: d.v, kdf: d.kdf, iter: d.iter as number, salt: d.salt, iv: d.iv };
+  const salt = vonB64(kopf.salt);
+  const iv = vonB64(kopf.iv);
+  if (salt.length !== 16 || iv.length !== 12) throw new BackupFehler('Die Datei ist beschädigt.');
+  const key = await schluessel(passwort, salt, kopf.iter);
+  let klar: ArrayBuffer;
+  try {
+    klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad(kopf) }, key, vonB64(d.daten));
+  } catch {
+    throw new BackupFehler('Passwort falsch oder Datei beschädigt.');
+  }
+  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown };
+  try {
+    inhalt = JSON.parse(dec.decode(klar)) as typeof inhalt;
+  } catch {
+    throw new BackupFehler('Die Datei ist beschädigt.');
+  }
+  if (inhalt.format !== 1 || !istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
+  return { exportiertAm: inhalt.exportiertAm, karten: inhalt.karten.map(pruefeKarte) };
+}
+
+export interface Plan {
+  /** Karten, die es hier noch nicht gibt */
+  neu: Karte[];
+  /** Karten, die in der Datei neuer sind (auch wiederhergestellte) */
+  aktualisiert: Karte[];
+  /** Karten, die in der Datei als gelöscht und neuer markiert sind */
+  geloescht: Karte[];
+  /** Anzahl Karten, bei denen sich nichts ändert */
+  unveraendert: number;
+  /** Alles, was in die Datenbank geschrieben werden muss (auch stille Lösch-Markierungen) */
+  schreiben: Karte[];
+}
+
+/** Gleicht pro Karte ab: Die neuere Änderung (Zeitpunkt `geaendert`) gewinnt, bei Gleichstand bleibt der lokale Stand. */
+export function plane(lokal: readonly Karte[], fremd: readonly Karte[]): Plan {
+  const hier = new Map(lokal.map((k) => [k.id, k] as const));
+  const plan: Plan = { neu: [], aktualisiert: [], geloescht: [], unveraendert: 0, schreiben: [] };
+  for (const f of fremd) {
+    const l = hier.get(f.id);
+    if (!l) {
+      plan.schreiben.push(f);
+      if (f.geloescht === null) plan.neu.push(f);
+      else plan.unveraendert++;
+    } else if (f.geaendert > l.geaendert) {
+      plan.schreiben.push(f);
+      if (f.geloescht !== null) {
+        if (l.geloescht === null) plan.geloescht.push(f);
+        else plan.unveraendert++;
+      } else {
+        plan.aktualisiert.push(f);
+      }
+    } else {
+      plan.unveraendert++;
+    }
+  }
+  return plan;
+}
+
+/** Dateiname mit Datum (Ortszeit), z. B. karten-butler-backup-2026-12-14.kbk */
+export function backupDateiname(d = new Date()): string {
+  const z = (n: number) => String(n).padStart(2, '0');
+  return `karten-butler-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.kbk`;
+}

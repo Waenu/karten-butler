@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.2.0.0 (2026-12-14): Verschlüsseltes Backup und Abgleich
+
+Art: Funktion
+
+- Neu: Backup als verschlüsselte Datei (`.kbk`) erstellen und einlesen. AES-256-GCM, Schlüssel aus dem Passwort (mindestens 10 Zeichen, nicht wiederherstellbar) per PBKDF2-SHA256 mit 600'000 Runden. Die Kopfdaten der Datei sind mitgeschützt.
+- Neu: Abgleich Handy und Laptop über diese Datei. Pro Karte gewinnt die neuere Änderung, Löschungen werden mitübertragen. Vor dem Übernehmen zeigt die App, was sich ändert.
+- Neu: Hinweis in der Liste, wenn es noch nie ein Backup gab oder Karten seit dem letzten Backup neu oder geändert sind. Die Info-Seite zeigt das letzte Backup.
+- Speichern als Datei oder direkt teilen (wenn das Handy es unterstützt).
+- Zuerst nur in der Testversion sichtbar (Schalter `BACKUP_SICHTBAR`).
+- Datenbank: neue Tabelle für kleine Angaben (Version 2), die Karten bleiben unverändert.
+
 ## 0.1.0.0 (2026-12-13): Kundenkarten
 
 Art: Funktion

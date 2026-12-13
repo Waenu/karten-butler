@@ -6,10 +6,22 @@
 
   let {
     karten,
+    offen,
+    nieGesichert,
     onOeffne,
     onNeu,
     onInfo,
-  }: { karten: Karte[]; onOeffne: (id: string) => void; onNeu: () => void; onInfo: () => void } = $props();
+    onSicherung,
+  }: {
+    karten: Karte[];
+    /** Anzahl Karten, die seit dem letzten Backup neu oder geändert sind (0 = Hinweis ausblenden) */
+    offen: number;
+    nieGesichert: boolean;
+    onOeffne: (id: string) => void;
+    onNeu: () => void;
+    onInfo: () => void;
+    onSicherung: () => void;
+  } = $props();
 
   let begriff = $state('');
   const treffer = $derived(filtere(karten, begriff));
@@ -19,6 +31,13 @@
   <h1>Karten Butler</h1>
   <button class="knopf info" onclick={onInfo} aria-label="Info und Einstellungen">Info</button>
 </header>
+
+{#if offen > 0}
+  <div class="warnung" role="status">
+    <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit dem letzten Backup.' : `${offen} Änderungen seit dem letzten Backup.`}</span>
+    <button class="knopf" onclick={onSicherung}>Backup</button>
+  </div>
+{/if}
 
 {#if karten.length > 0}
   <input
@@ -70,6 +89,22 @@
     font-size: 1.5rem;
   }
   .info {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+  .warnung {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 0 10px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 12px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .warnung .knopf {
     min-height: 40px;
     padding: 6px 14px;
   }
