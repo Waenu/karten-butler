@@ -1,10 +1,27 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { KartenDb, alleKarten, karteLaden, karteLoeschen, karteSpeichern, type Entwurf } from './db';
+import Dexie from 'dexie';
+import {
+  KartenDb,
+  STANDARD_RUBRIKEN,
+  STANDARD_RUBRIK_ID,
+  alleKarten,
+  alleRubrikenRoh,
+  karteLaden,
+  karteLoeschen,
+  karteSpeichern,
+  kartenInRubrik,
+  rubrikLoeschen,
+  rubrikSpeichern,
+  rubrikenOrdnen,
+  sortiereRubriken,
+  standardRubrikenAnlegen,
+  type Entwurf,
+} from './db';
 import { filtere, normalisiere } from './suche';
 
 // Erfundene Testdaten
-const e = (name: string, nummer = '123456', notiz = ''): Entwurf => ({ name, nummer, typ: 'code128', farbe: '#D32F36', notiz });
+const e = (name: string, nummer = '123456', notiz = ''): Entwurf => ({ name, nummer, typ: 'code128', farbe: '#D32F36', notiz, rubrikId: 'rubrik-einkaufen' });
 
 let d: KartenDb;
 let zaehler = 0;
@@ -74,5 +91,69 @@ describe('Suche', () => {
 
   it('normalisiert', () => {
     expect(normalisiere('Älpler Café')).toBe('alpler cafe');
+  });
+});
+
+describe('Rubriken', () => {
+  it('legt die drei Standardrubriken nur in eine leere Tabelle', async () => {
+    await standardRubrikenAnlegen(d);
+    expect(sortiereRubriken(await alleRubrikenRoh(d)).map((r) => r.name)).toEqual(STANDARD_RUBRIKEN.map((r) => r.name));
+    await standardRubrikenAnlegen(d);
+    expect(await alleRubrikenRoh(d)).toHaveLength(3);
+  });
+  it('legt sie nicht neu an, wenn alle zum Schein gelöscht sind', async () => {
+    await standardRubrikenAnlegen(d);
+    for (const r of await alleRubrikenRoh(d)) await rubrikLoeschen(r.id, d);
+    await standardRubrikenAnlegen(d);
+    expect((await alleRubrikenRoh(d)).filter((r) => r.geloescht === null)).toHaveLength(0);
+  });
+  it('Standardrubriken haben Zeitpunkt 0, damit echte Änderungen im Abgleich gewinnen', async () => {
+    await standardRubrikenAnlegen(d);
+    expect((await alleRubrikenRoh(d)).every((r) => r.geaendert === 0)).toBe(true);
+  });
+  it('neue Rubrik kommt ans Ende, Umbenennen behält Platz und Id', async () => {
+    await standardRubrikenAnlegen(d);
+    const neu = await rubrikSpeichern({ name: '  Reisen ', farbe: '#112233' }, undefined, d);
+    expect(neu.name).toBe('Reisen');
+    expect(neu.position).toBe(3);
+    const umbenannt = await rubrikSpeichern({ name: 'Ferien', farbe: '#112233' }, neu.id, d);
+    expect(umbenannt.id).toBe(neu.id);
+    expect(umbenannt.position).toBe(3);
+    expect(umbenannt.erstellt).toBe(neu.erstellt);
+  });
+  it('Ordnen setzt die Plätze und fasst Unveränderte nicht an', async () => {
+    await standardRubrikenAnlegen(d);
+    const [a, b, c] = sortiereRubriken(await alleRubrikenRoh(d));
+    await rubrikenOrdnen([c!.id, a!.id, b!.id], d);
+    const nach = sortiereRubriken(await alleRubrikenRoh(d));
+    expect(nach.map((r) => r.id)).toEqual([c!.id, a!.id, b!.id]);
+    await rubrikenOrdnen(nach.map((r) => r.id), d);
+    expect((await alleRubrikenRoh(d)).filter((r) => r.geaendert > 0)).toHaveLength(3);
+  });
+  it('eine Rubrik mit Karten lässt sich nicht löschen, eine leere schon', async () => {
+    await standardRubrikenAnlegen(d);
+    await karteSpeichern({ ...e('Visa'), rubrikId: 'rubrik-kreditkarten' }, undefined, d);
+    expect(await kartenInRubrik('rubrik-kreditkarten', d)).toBe(1);
+    await expect(rubrikLoeschen('rubrik-kreditkarten', d)).rejects.toThrow(/noch Karten/);
+    await rubrikLoeschen('rubrik-id-pass', d);
+    expect((await alleRubrikenRoh(d)).find((r) => r.id === 'rubrik-id-pass')?.geloescht).not.toBeNull();
+  });
+  it('Karte ohne Rubrik beim Speichern landet in der Standardrubrik', async () => {
+    const k = await karteSpeichern({ ...e('X'), rubrikId: '' }, undefined, d);
+    expect(k.rubrikId).toBe(STANDARD_RUBRIK_ID);
+  });
+});
+
+describe('Umstellung von Version 2 auf 3', () => {
+  it('bestehende Karten kommen in die Standardrubrik, der Zeitpunkt bleibt', async () => {
+    const name = `alt-${zaehler++}`;
+    const alt = new Dexie(name);
+    alt.version(2).stores({ karten: 'id, geaendert', meta: 'key' });
+    await alt.table('karten').put({ id: 'aaaaaaaa', name: 'Alt', nummer: '1', typ: 'code128', farbe: '#D32F36', notiz: '', erstellt: 1, geaendert: 2, geloescht: null });
+    alt.close();
+    const neu = new KartenDb(name);
+    const k = await neu.karten.get('aaaaaaaa');
+    expect(k?.rubrikId).toBe(STANDARD_RUBRIK_ID);
+    expect(k?.geaendert).toBe(2);
   });
 });

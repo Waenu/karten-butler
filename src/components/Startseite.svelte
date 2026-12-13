@@ -1,0 +1,339 @@
+<script lang="ts">
+  import { OHNE_RUBRIK, type Karte, type Rubrik } from '../lib/db';
+  import { kachelStil } from '../lib/farben';
+  import { filtere } from '../lib/suche';
+  import { Ziehen } from '../lib/ziehen.svelte';
+  import Kartenzeilen from './Kartenzeilen.svelte';
+
+  const NEU_ID = '__neu';
+
+  let {
+    rubriken,
+    karten,
+    zahlen,
+    ohneRubrik,
+    spalten,
+    offen,
+    nieGesichert,
+    onOeffneRubrik,
+    onOeffneKarte,
+    onNeueKarte,
+    onNeueRubrik,
+    onBearbeiteRubrik,
+    onOrdnen,
+    onSpalten,
+    onInfo,
+    onSicherung,
+  }: {
+    rubriken: Rubrik[];
+    /** Alle Karten, nur für die Suche über alle Rubriken */
+    karten: Karte[];
+    zahlen: Record<string, number>;
+    /** Karten ohne vorhandene Rubrik */
+    ohneRubrik: number;
+    spalten: 2 | 3;
+    offen: number;
+    nieGesichert: boolean;
+    onOeffneRubrik: (id: string) => void;
+    onOeffneKarte: (id: string) => void;
+    onNeueKarte: () => void;
+    onNeueRubrik: () => void;
+    onBearbeiteRubrik: (id: string) => void;
+    onOrdnen: (ids: string[]) => void;
+    onSpalten: (n: 2 | 3) => void;
+    onInfo: () => void;
+    onSicherung: () => void;
+  } = $props();
+
+  let begriff = $state('');
+  const treffer = $derived(filtere(karten, begriff));
+  const rubrikName = $derived(new Map(rubriken.map((r) => [r.id, r.name] as const)));
+
+  // Halten und Ziehen wie in Max Butler: 1 Sekunde halten hebt die Kachel an. Loslassen ohne Bewegung öffnet «Rubrik ändern».
+  const ids = $derived(rubriken.map((r) => r.id));
+  const ziehen = new Ziehen({
+    elemente: '.kachel[data-id]',
+    ids: () => ids,
+    onAbsetzen: (neu) => onOrdnen(neu),
+    onHalten: (id) => onBearbeiteRubrik(id),
+  });
+
+  // Seiten mit 3 Zeilen. Die Kachel «Neue Rubrik» steht zuletzt. Verschoben wird innerhalb einer Seite.
+  const proSeite = $derived(spalten * 3);
+  const seitenListe = $derived.by(() => {
+    const alle = [...ids, ...(ohneRubrik > 0 ? [OHNE_RUBRIK] : []), NEU_ID];
+    const aus: string[][] = [];
+    for (let i = 0; i < alle.length; i += proSeite) aus.push(alle.slice(i, i + proSeite));
+    return aus;
+  });
+  let seitenEl: HTMLElement | undefined = $state();
+  let seite = $state(0);
+  function seitenScroll() {
+    if (seitenEl) seite = Math.round(seitenEl.scrollLeft / Math.max(1, seitenEl.clientWidth));
+  }
+  function gehZuSeite(i: number) {
+    seitenEl?.scrollTo({ left: i * (seitenEl?.clientWidth ?? 0), behavior: 'smooth' });
+  }
+  const zahlText = (n: number) => (n === 0 ? 'Noch leer' : n === 1 ? '1 Karte' : `${n} Karten`);
+</script>
+
+<header class="kopf">
+  <h1>Karten Butler</h1>
+  <div class="kopfknoepfe">
+    <button class="knopf klein" onclick={() => onSpalten(spalten === 2 ? 3 : 2)} aria-label={spalten === 2 ? '3 Spalten einschalten' : '2 Spalten einschalten'}>
+      Spalten: {spalten}
+    </button>
+    <button class="knopf klein" onclick={onInfo} aria-label="Info und Einstellungen">Info</button>
+  </div>
+</header>
+
+{#if offen > 0}
+  <div class="warnung" role="status">
+    <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit dem letzten Backup.' : `${offen} Änderungen seit dem letzten Backup.`}</span>
+    <button class="knopf" onclick={onSicherung}>Backup</button>
+  </div>
+{/if}
+
+{#if karten.length > 0}
+  <input class="suche" type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
+{/if}
+
+{#snippet kachel(r: Rubrik, si: number)}
+  {@const n = zahlen[r.id] ?? 0}
+  <button
+    class="kachel"
+    class:gehoben={ziehen.gehobenId === r.id}
+    data-id={r.id}
+    data-gruppe={String(si)}
+    style="{kachelStil(r.farbe)};{ziehen.stil(r.id)}"
+    onclick={() => ziehen.klick(() => onOeffneRubrik(r.id))}
+    onpointerdown={(e) => ziehen.beginn(e, r.id)}
+    onpointermove={ziehen.bewegen}
+    onpointerup={ziehen.ende}
+    onpointercancel={ziehen.abbruch}
+    onpointerleave={ziehen.verlassen}
+    oncontextmenu={(e) => e.preventDefault()}
+    aria-label="{r.name}, {zahlText(n)}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
+  >
+    <span class="kn">{r.name}</span>
+    <span class="kz">{zahlText(n)}</span>
+  </button>
+  {#if ziehen.gehobenId === r.id}
+    <div class="kachel platzhalter" style="order:{ziehen.platz(r.id)}" aria-hidden="true"></div>
+  {/if}
+{/snippet}
+
+{#if begriff.trim() !== ''}
+  {#if treffer.length === 0}
+    <p class="nichts">Keine Karte gefunden für «{begriff}».</p>
+  {:else}
+    <Kartenzeilen karten={treffer} onOeffne={onOeffneKarte} zusatz={(k) => rubrikName.get(k.rubrikId) ?? ''} />
+  {/if}
+{:else}
+  <div class="seiten" bind:this={seitenEl} onscroll={seitenScroll}>
+    {#each seitenListe as seitenIds, si (si)}
+      <div class="seitenblatt">
+        <div class="grid" class:drei={spalten === 3}>
+          {#each seitenIds as id (id)}
+            {#if id === NEU_ID}
+              <button class="kachel neu" style="order:1000" onclick={onNeueRubrik}>
+                <span class="plus" aria-hidden="true">＋</span>
+                <span class="kn">Neue Rubrik</span>
+              </button>
+            {:else if id === OHNE_RUBRIK}
+              <button class="kachel ohne" style="order:999" onclick={() => onOeffneRubrik(OHNE_RUBRIK)}>
+                <span class="kn">Ohne Rubrik</span>
+                <span class="kz">{zahlText(ohneRubrik)}</span>
+              </button>
+            {:else}
+              {@const r = rubriken.find((x) => x.id === id)}
+              {#if r}{@render kachel(r, si)}{/if}
+            {/if}
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+  {#if seitenListe.length > 1}
+    <div class="punkte" role="tablist" aria-label="Seiten">
+      {#each seitenListe as _, si (si)}
+        <button role="tab" class="punkt" class:an={si === seite} aria-selected={si === seite} aria-label="Seite {si + 1} von {seitenListe.length}" onclick={() => gehZuSeite(si)}></button>
+      {/each}
+    </div>
+  {/if}
+  <p class="hinweis">Kachel 1 Sekunde halten: bearbeiten oder verschieben.</p>
+{/if}
+
+<button class="neukarte knopf haupt" onclick={onNeueKarte}>＋ Neue Karte</button>
+
+<style>
+  .neukarte {
+    position: fixed;
+    right: max(16px, calc(50% - 304px));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  }
+  .kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .kopfknoepfe {
+    display: flex;
+    gap: 8px;
+  }
+  .klein {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+  .warnung {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 0 10px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 12px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .warnung .knopf {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+  .suche {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    margin: 6px 0 12px;
+    border: 1px solid var(--linie);
+    border-radius: 12px;
+    background: var(--flaeche);
+  }
+  .nichts {
+    color: var(--text-leise);
+    text-align: center;
+    padding: 24px 0;
+  }
+  .seiten {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin: 0 -2px;
+  }
+  .seiten::-webkit-scrollbar {
+    display: none;
+  }
+  .seitenblatt {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    padding: 2px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 118px;
+    gap: 12px;
+  }
+  .grid.drei {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 104px;
+    gap: 8px;
+  }
+  .kachel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--kachel);
+    color: var(--kachel-text);
+    text-align: left;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .kn {
+    font-weight: 800;
+    font-size: 1.1rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .drei .kn {
+    font-size: 0.95rem;
+  }
+  .kz {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+  .kachel.gehoben {
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
+    transform: scale(1.04);
+    opacity: 0.95;
+  }
+  .kachel.platzhalter {
+    background: transparent;
+    border: 2px dashed var(--linie);
+  }
+  .kachel.neu,
+  .kachel.ohne {
+    background: transparent;
+    color: var(--text-leise);
+    border: 2px dashed var(--linie);
+    align-items: flex-start;
+  }
+  .plus {
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+  .punkte {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .punkt {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .punkt::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--linie);
+  }
+  .punkt.an::after {
+    background: var(--akzent);
+    width: 10px;
+    height: 10px;
+  }
+  .hinweis {
+    margin: 10px 0 0;
+    text-align: center;
+    color: var(--text-leise);
+    font-size: 0.85rem;
+  }
+</style>

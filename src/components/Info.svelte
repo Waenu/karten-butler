@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { VERSION } from '../lib/version';
   import { TESTVERSION } from '../lib/variante';
-  import { BACKUP_SICHTBAR } from '../lib/variante';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR } from '../lib/variante';
   import Butler from './Butler.svelte';
 
   let {
@@ -86,6 +86,9 @@
   <p class="daten"><strong>Alle Daten bleiben nur in deinem Handy.</strong> Es gibt kein Konto, keine Cloud und keinen Server. Niemand sonst sieht deine Karten, auch der Entwickler nicht.</p>
   <ol>
     <li><strong>Installieren:</strong> In Chrome das Menü ⋮ öffnen und «App installieren» (oder «Zum Startbildschirm hinzufügen») wählen. Danach läuft sie wie eine App, auch ohne Internet.</li>
+    {#if RUBRIKEN_SICHTBAR}
+      <li><strong>Rubriken:</strong> Die Startseite zeigt Kacheln, zum Beispiel «Kreditkarten». Eine Kachel antippen öffnet ihre Karten, «Neue Rubrik» legt eine an. Kachel 1 Sekunde halten: verschieben oder ändern (Name, Farbe mischen, löschen, wenn sie leer ist). «▤ 2» und «▥ 3» schalten zwischen 2 und 3 Spalten. Bei vielen Rubriken seitlich wischen.</li>
+    {/if}
     <li><strong>Karte anlegen:</strong> «＋ Neue Karte», Name eingeben. Die Nummer unter dem Strichcode ist freiwillig. Mit Nummer zeichnet die App den Strichcode neu, ohne Nummer zeigt sie nur Name und Notiz. Dann «Speichern».</li>
     <li><strong>Karte zeigen:</strong> In der Liste antippen. Der Code erscheint gross, der Bildschirm bleibt an. Bei schlechtem Lesen die Helligkeit am Handy hochstellen.</li>
     <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen.</li>

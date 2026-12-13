@@ -9,3 +9,9 @@ export const TESTVERSION: boolean = import.meta.env?.VITE_TEST === '1';
  * Verschlüsseltes Backup und Abgleich mit dem Laptop (0.2.0.0).
  */
 export const BACKUP_SICHTBAR: boolean = TESTVERSION;
+
+/**
+ * Rubriken und Kachel-Startseite (0.3.0.0): zuerst nur in der Testversion.
+ * Ohne diesen Schalter bleibt die Startseite eine einfache Liste aller Karten.
+ */
+export const RUBRIKEN_SICHTBAR: boolean = TESTVERSION;

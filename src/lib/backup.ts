@@ -1,5 +1,5 @@
 import { CODE_TYPEN } from './codes';
-import type { Karte } from './db';
+import { STANDARD_RUBRIK_ID, type Karte, type Rubrik } from './db';
 
 /**
  * Verschlüsseltes Backup und Abgleich.
@@ -37,6 +37,8 @@ interface Datei extends Kopf {
 export interface Inhalt {
   exportiertAm: number;
   karten: Karte[];
+  /** Rubriken (ab Format 2, in älteren Dateien leer) */
+  rubriken: Rubrik[];
 }
 
 const enc = new TextEncoder();
@@ -78,13 +80,24 @@ export function pruefePasswort(passwort: string): string | null {
 }
 
 /** Verschlüsselt alle Karten (auch die zum Schein gelöschten, damit der Abgleich Löschungen weitergeben kann). */
-export async function verschluessle(karten: readonly Karte[], passwort: string, iter = STANDARD_ITER, jetzt = Date.now()): Promise<string> {
+export async function verschluessle(
+  karten: readonly Karte[],
+  passwort: string,
+  iter = STANDARD_ITER,
+  jetzt = Date.now(),
+  rubriken: readonly Rubrik[] = [],
+): Promise<string> {
+  return verschluesseleInhalt({ format: 2, exportiertAm: jetzt, karten, rubriken }, passwort, iter);
+}
+
+/** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */
+export async function verschluesseleInhalt(inhalt: object, passwort: string, iter = STANDARD_ITER): Promise<string> {
   const fehler = pruefePasswort(passwort);
   if (fehler) throw new BackupFehler(fehler);
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const kopf: Kopf = { kb: KENNUNG, v: 1, kdf: 'PBKDF2-SHA256', iter, salt: zuB64(salt), iv: zuB64(iv) };
-  const klar = enc.encode(JSON.stringify({ format: 1, exportiertAm: jetzt, karten }));
+  const klar = enc.encode(JSON.stringify(inhalt));
   const key = await schluessel(passwort, salt, iter);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(kopf) }, key, klar));
   const datei: Datei = { ...kopf, daten: zuB64(ct) };
@@ -115,6 +128,7 @@ export function pruefeKarte(x: unknown): Karte {
     !/^#[0-9a-fA-F]{6}$/.test(k.farbe) ||
     typeof k.notiz !== 'string' ||
     k.notiz.length > 2000 ||
+    !(k.rubrikId === undefined || (typeof k.rubrikId === 'string' && k.rubrikId.length >= 1 && k.rubrikId.length <= 64)) ||
     !istZahl(k.erstellt) ||
     !istZahl(k.geaendert) ||
     !(k.geloescht === null || istZahl(k.geloescht))
@@ -128,10 +142,35 @@ export function pruefeKarte(x: unknown): Karte {
     typ: k.typ as Karte['typ'],
     farbe: k.farbe,
     notiz: k.notiz,
+    // Backups aus Version 0.2 kennen keine Rubriken: Die Karte kommt in die Standardrubrik.
+    rubrikId: typeof k.rubrikId === 'string' ? k.rubrikId : STANDARD_RUBRIK_ID,
     erstellt: k.erstellt,
     geaendert: k.geaendert,
     geloescht: k.geloescht,
   };
+}
+
+/** Prüft eine Rubrik aus einer Datei streng, bevor sie in die Datenbank kommt. */
+export function pruefeRubrik(x: unknown): Rubrik {
+  const r = x as Record<string, unknown> | null;
+  if (
+    !r ||
+    typeof r !== 'object' ||
+    typeof r.id !== 'string' ||
+    r.id.length < 8 ||
+    r.id.length > 64 ||
+    typeof r.name !== 'string' ||
+    r.name.length > 200 ||
+    typeof r.farbe !== 'string' ||
+    !/^#[0-9a-fA-F]{6}$/.test(r.farbe) ||
+    !istZahl(r.position) ||
+    !istZahl(r.erstellt) ||
+    !istZahl(r.geaendert) ||
+    !(r.geloescht === null || istZahl(r.geloescht))
+  ) {
+    throw new BackupFehler('Die Datei enthält eine ungültige Rubrik.');
+  }
+  return { id: r.id, name: r.name, farbe: r.farbe, position: r.position, erstellt: r.erstellt, geaendert: r.geaendert, geloescht: r.geloescht };
 }
 
 export async function entschluessle(text: string, passwort: string): Promise<Inhalt> {
@@ -158,14 +197,21 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
   } catch {
     throw new BackupFehler('Passwort falsch oder Datei beschädigt.');
   }
-  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown };
+  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown; rubriken?: unknown };
   try {
     inhalt = JSON.parse(dec.decode(klar)) as typeof inhalt;
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
-  if (inhalt.format !== 1 || !istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
-  return { exportiertAm: inhalt.exportiertAm, karten: inhalt.karten.map(pruefeKarte) };
+  // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie.
+  if (inhalt.format !== 1 && inhalt.format !== 2) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format === 2 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
+  return {
+    exportiertAm: inhalt.exportiertAm,
+    karten: inhalt.karten.map(pruefeKarte),
+    rubriken: Array.isArray(inhalt.rubriken) ? inhalt.rubriken.map(pruefeRubrik) : [],
+  };
 }
 
 export interface Plan {
@@ -201,6 +247,32 @@ export function plane(lokal: readonly Karte[], fremd: readonly Karte[]): Plan {
       }
     } else {
       plan.unveraendert++;
+    }
+  }
+  return plan;
+}
+
+export interface RubrikPlan {
+  /** Alles, was geschrieben werden muss (neuere oder fehlende Rubriken) */
+  schreiben: Rubrik[];
+  /** Davon bisher unbekannt */
+  neu: Rubrik[];
+  /** Davon geändert, umbenannt, umgefärbt, verschoben oder gelöscht */
+  geaendert: Rubrik[];
+}
+
+/** Gleicht Rubriken ab wie die Karten: Die neuere Änderung gewinnt, bei Gleichstand bleibt der lokale Stand. */
+export function planeRubriken(lokal: readonly Rubrik[], fremd: readonly Rubrik[]): RubrikPlan {
+  const hier = new Map(lokal.map((r) => [r.id, r] as const));
+  const plan: RubrikPlan = { schreiben: [], neu: [], geaendert: [] };
+  for (const f of fremd) {
+    const l = hier.get(f.id);
+    if (!l) {
+      plan.schreiben.push(f);
+      if (f.geloescht === null) plan.neu.push(f);
+    } else if (f.geaendert > l.geaendert) {
+      plan.schreiben.push(f);
+      plan.geaendert.push(f);
     }
   }
   return plan;

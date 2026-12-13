@@ -7,11 +7,14 @@ import {
   backupDateiname,
   entschluessle,
   plane,
+  planeRubriken,
   pruefeKarte,
   pruefePasswort,
+  pruefeRubrik,
+  verschluesseleInhalt,
   verschluessle,
 } from './backup';
-import { KartenDb, alleKartenRoh, kartenSchreiben, metaLesen, metaSchreiben, ungesichert, type Karte } from './db';
+import { KartenDb, alleKartenRoh, kartenSchreiben, metaLesen, metaSchreiben, ungesichert, type Karte, type Rubrik } from './db';
 
 // Alles erfundene Testdaten. Wenige Runden, damit die Tests schnell bleiben (ein Test prüft den echten Standardwert).
 const ITER = 1000;
@@ -24,6 +27,7 @@ const karte = (id: string, geaendert: number, extra: Partial<Karte> = {}): Karte
   typ: 'ean13',
   farbe: '#D32F36',
   notiz: '',
+  rubrikId: 'rubrik-einkaufen',
   erstellt: 1000,
   geaendert,
   geloescht: null,
@@ -202,5 +206,61 @@ describe('Hinweis auf ungesicherte Änderungen', () => {
 describe('Dateiname', () => {
   it('enthält das Datum', () => {
     expect(backupDateiname(new Date(2026, 11, 4))).toBe('karten-butler-backup-2026-12-04.kbk');
+  });
+});
+
+const rubrik = (id: string, geaendert: number, extra: Partial<Rubrik> = {}): Rubrik => ({
+  id,
+  name: 'Rubrik ' + id,
+  farbe: '#3A9D5D',
+  position: 0,
+  erstellt: 1000,
+  geaendert,
+  geloescht: null,
+  ...extra,
+});
+
+describe('Rubriken im Backup', () => {
+  it('Rubriken und Karten mit Rubrik überstehen Hin und zurück', async () => {
+    const k = [karte('aaaaaaaa', 5, { rubrikId: 'rubrik-kreditkarten' })];
+    const r = [rubrik('rubrik-kreditkarten', 5, { name: 'Kreditkarten', position: 2 })];
+    const zurueck = await entschluessle(await verschluessle(k, PW, ITER, 1, r), PW);
+    expect(zurueck.karten).toEqual(k);
+    expect(zurueck.rubriken).toEqual(r);
+  });
+  it('ein Backup aus Version 0.2 (Format 1) ist lesbar, die Karten kommen in die Standardrubrik', async () => {
+    const alt: Record<string, unknown> = { ...karte('aaaaaaaa', 5) };
+    delete alt.rubrikId;
+    const datei = await verschluesseleInhalt({ format: 1, exportiertAm: 7, karten: [alt] }, PW, ITER);
+    const zurueck = await entschluessle(datei, PW);
+    expect(zurueck.rubriken).toEqual([]);
+    expect(zurueck.karten[0]!.rubrikId).toBe('rubrik-einkaufen');
+  });
+  it('ein unbekanntes neueres Format wird nicht still geschluckt', async () => {
+    const datei = await verschluesseleInhalt({ format: 9, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
+    await expect(entschluessle(datei, PW)).rejects.toThrow(/neueren Version/);
+  });
+  it('lehnt ungültige Rubriken ab', () => {
+    expect(() => pruefeRubrik({ ...rubrik('rubrik-aaaa', 1), farbe: 'rot' })).toThrow(BackupFehler);
+    expect(() => pruefeRubrik({ ...rubrik('x', 1) })).toThrow(BackupFehler);
+    expect(() => pruefeRubrik(null)).toThrow(BackupFehler);
+    expect(pruefeRubrik({ ...rubrik('rubrik-aaaa', 1), extra: 'weg' })).toEqual(rubrik('rubrik-aaaa', 1));
+  });
+  it('Abgleich der Rubriken: neuere gewinnt, Gleichstand bleibt lokal, neue kommen dazu', () => {
+    const lokal = [rubrik('aaaaaaaa', 5, { name: 'Lokal' }), rubrik('bbbbbbbb', 5, { name: 'Gleich' })];
+    const fremd = [
+      rubrik('aaaaaaaa', 9, { name: 'Neuer' }),
+      rubrik('bbbbbbbb', 5, { name: 'Gleich aber anders' }),
+      rubrik('cccccccc', 1),
+      rubrik('dddddddd', 1, { geloescht: 1 }),
+    ];
+    const p = planeRubriken(lokal, fremd);
+    expect(p.geaendert.map((r) => r.name)).toEqual(['Neuer']);
+    expect(p.neu.map((r) => r.id)).toEqual(['cccccccc']);
+    expect(p.schreiben.map((r) => r.id).sort()).toEqual(['aaaaaaaa', 'cccccccc', 'dddddddd']);
+  });
+  it('Rubrikänderungen zählen für den Backup-Hinweis', () => {
+    expect(ungesichert([karte('aaaaaaaa', 5)], 10, [rubrik('bbbbbbbb', 20)])).toBe(1);
+    expect(ungesichert([karte('aaaaaaaa', 5)], 10, [rubrik('bbbbbbbb', 0)])).toBe(0);
   });
 });

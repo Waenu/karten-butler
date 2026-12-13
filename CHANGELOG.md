@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.3.0.0 (2026-12-14): Rubriken und Kachel-Startseite
+
+Art: Funktion (zuerst nur in der Testversion)
+
+- Neu: Die Startseite zeigt Kacheln für Rubriken statt einer Liste aller Karten. Standardrubriken: «Einkaufen», «Kreditkarten», «ID und Pass». Weitere legst du selbst an.
+- Eine Kachel antippen öffnet die Karten der Rubrik. Die Suche auf der Startseite durchsucht alle Karten und nennt die Rubrik.
+- 2 oder 3 Spalten (Knopf oben rechts, wird gemerkt). Bei vielen Rubriken seitlich wischen, Punkte zeigen die Seite.
+- Kachel 1 Sekunde halten: verschieben (innerhalb der Seite). Loslassen ohne Bewegung öffnet «Rubrik ändern»: Name, Farbe, löschen (nur wenn leer).
+- Farbmischer (Farbton, Sättigung, Helligkeit) mit Vorschau, dazu acht feste Farben. Die Schrift auf der Kachel wird automatisch hell oder dunkel.
+- Jede Karte liegt in genau einer Rubrik, im Formular wählbar. Bestehende Karten kommen in «Einkaufen». Karten, deren Rubrik fehlt, erscheinen auf der Kachel «Ohne Rubrik».
+- Backup (Format 2) enthält die Rubriken, der Abgleich übernimmt sie wie die Karten (neuere Änderung gewinnt). Backups aus 0.2 bleiben lesbar.
+- Die normale App zeigt weiter die einfache Liste, bis Wänu «übernehmen» sagt.
+
 ## 0.2.1.0 (2026-12-14): Nummer freiwillig
 
 Art: Regeländerung

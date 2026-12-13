@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, pruefePasswort, verschluessle, type Plan } from '../lib/backup';
-  import { META_LETZTES_BACKUP, alleKartenRoh, kartenSchreiben, metaSchreiben } from '../lib/db';
+  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, planeRubriken, pruefePasswort, verschluessle, type Plan, type RubrikPlan } from '../lib/backup';
+  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, kartenSchreiben, metaSchreiben, rubrikenSchreiben } from '../lib/db';
 
   let {
     anzahl,
@@ -44,7 +44,7 @@
     sichereLaeuft = true;
     try {
       const roh = await alleKartenRoh();
-      const text = await verschluessle(roh, pw1);
+      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh());
       const name = backupDateiname();
       if (modus === 'datei') {
         const blob = new Blob([text], { type: 'application/octet-stream' });
@@ -88,6 +88,7 @@
   let leseOk = $state('');
   // $state.raw: Der Plan geht unverändert in die Datenbank. Ein Svelte-Proxy liesse sich dort nicht speichern (DataCloneError).
   let plan = $state.raw<Plan | null>(null);
+  let rplan = $state.raw<RubrikPlan | null>(null);
   let backupVom = $state(0);
 
   const MAX_BYTES = 20 * 1024 * 1024;
@@ -96,6 +97,7 @@
     leseFehler = '';
     leseOk = '';
     plan = null;
+    rplan = null;
     if (!datei) {
       leseFehler = 'Bitte zuerst eine Backup-Datei wählen.';
       return;
@@ -112,6 +114,7 @@
     try {
       const inhalt = await entschluessle(await datei.text(), pwI);
       plan = plane(await alleKartenRoh(), inhalt.karten);
+      rplan = planeRubriken(await alleRubrikenRoh(), inhalt.rubriken);
       backupVom = inhalt.exportiertAm;
     } catch (e) {
       leseFehler = e instanceof BackupFehler ? e.message : 'Die Datei konnte nicht gelesen werden: ' + (e instanceof Error ? e.message : String(e));
@@ -126,8 +129,10 @@
     leseFehler = '';
     try {
       await kartenSchreiben(plan.schreiben);
-      leseOk = `Übernommen: ${plan.neu.length} neu, ${plan.aktualisiert.length} geändert, ${plan.geloescht.length} gelöscht.`;
+      if (rplan) await rubrikenSchreiben(rplan.schreiben);
+      leseOk = `Übernommen: ${plan.neu.length} neu, ${plan.aktualisiert.length} geändert, ${plan.geloescht.length} gelöscht.` + (rplan && rplan.schreiben.length > 0 ? ` Rubriken: ${rplan.neu.length} neu, ${rplan.geaendert.length} geändert.` : '');
       plan = null;
+      rplan = null;
       pwI = '';
       datei = null;
       if (eingabe) eingabe.value = '';
@@ -139,7 +144,7 @@
     }
   }
 
-  const keineAenderung = $derived(plan !== null && plan.schreiben.length === 0);
+  const keineAenderung = $derived(plan !== null && plan.schreiben.length === 0 && (rplan?.schreiben.length ?? 0) === 0);
   const namen = (karten: { name: string }[]) => karten.slice(0, 8).map((k) => k.name).join(', ') + (karten.length > 8 ? ' …' : '');
 </script>
 
@@ -194,6 +199,7 @@
       onchange={(e) => {
         datei = e.currentTarget.files?.[0] ?? null;
         plan = null;
+        rplan = null;
         leseOk = '';
       }}
     />
@@ -215,6 +221,9 @@
         <li><strong>{plan.neu.length}</strong> neue Karte(n){plan.neu.length ? ': ' + namen(plan.neu) : ''}</li>
         <li><strong>{plan.aktualisiert.length}</strong> geänderte Karte(n){plan.aktualisiert.length ? ': ' + namen(plan.aktualisiert) : ''}</li>
         <li><strong>{plan.geloescht.length}</strong> gelöschte Karte(n){plan.geloescht.length ? ': ' + namen(plan.geloescht) : ''}</li>
+        {#if rplan && rplan.schreiben.length > 0}
+          <li><strong>{rplan.neu.length}</strong> neue, <strong>{rplan.geaendert.length}</strong> geänderte Rubrik(en){rplan.neu.length + rplan.geaendert.length ? ': ' + namen([...rplan.neu, ...rplan.geaendert]) : ''}</li>
+        {/if}
         <li>{plan.unveraendert} unverändert</li>
       </ul>
       {#if keineAenderung}
@@ -222,7 +231,7 @@
       {:else}
         <div class="aktionen">
           <button class="knopf haupt" type="button" disabled={liestLaeuft} onclick={uebernehmen}>Übernehmen</button>
-          <button class="knopf" type="button" onclick={() => (plan = null)}>Verwerfen</button>
+          <button class="knopf" type="button" onclick={() => { plan = null; rplan = null; }}>Verwerfen</button>
         </div>
       {/if}
     </div>

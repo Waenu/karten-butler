@@ -1,8 +1,30 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { META_LETZTES_BACKUP, alleKartenRoh, karteLoeschen, karteSpeichern, metaLesen, ungesichert, type Entwurf, type Karte } from './lib/db';
-  import { BACKUP_SICHTBAR, TESTVERSION } from './lib/variante';
+  import {
+    META_LETZTES_BACKUP,
+    META_SPALTEN,
+    OHNE_RUBRIK,
+    alleKartenRoh,
+    alleRubrikenRoh,
+    karteLoeschen,
+    karteSpeichern,
+    metaLesen,
+    metaSchreiben,
+    rubrikLoeschen,
+    rubrikSpeichern,
+    rubrikenOrdnen,
+    sortiereRubriken,
+    standardRubrikenAnlegen,
+    ungesichert,
+    type Entwurf,
+    type Karte,
+    type Rubrik,
+    type RubrikEntwurf,
+  } from './lib/db';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
+  import Startseite from './components/Startseite.svelte';
+  import Rubrikformular from './components/Rubrikformular.svelte';
   import Kartendetail from './components/Kartendetail.svelte';
   import Kartenformular from './components/Kartenformular.svelte';
   import Info from './components/Info.svelte';
@@ -10,8 +32,11 @@
 
   type Ansicht =
     | { art: 'liste' }
+    | { art: 'rubrik'; id: string }
+    | { art: 'rubrikNeu' }
+    | { art: 'rubrikBearbeiten'; id: string }
     | { art: 'detail'; id: string }
-    | { art: 'neu' }
+    | { art: 'neu'; rubrikId?: string }
     | { art: 'bearbeiten'; id: string }
     | { art: 'info' }
     | { art: 'sicherung' };
@@ -19,20 +44,42 @@
   let ansicht = $state<Ansicht>({ art: 'liste' });
   // Alle Karten inklusive der zum Schein gelöschten (für Backup und Abgleich), angezeigt werden nur die nicht gelöschten.
   let roh = $state<Karte[]>([]);
+  let rubrikenRoh = $state<Rubrik[]>([]);
+  let spalten = $state<2 | 3>(2);
   let letztesBackup = $state<number | undefined>(undefined);
   let geladen = $state(false);
   let ladefehler = $state('');
 
   const karten = $derived(roh.filter((k) => k.geloescht === null));
-  const offen = $derived(BACKUP_SICHTBAR ? ungesichert(roh, letztesBackup) : 0);
+  const offen = $derived(BACKUP_SICHTBAR ? ungesichert(roh, letztesBackup, rubrikenRoh) : 0);
+  const rubriken = $derived(sortiereRubriken(rubrikenRoh.filter((r) => r.geloescht === null)));
+  // Karten, deren Rubrik es nicht (mehr) gibt, landen auf der Sammelkachel «Ohne Rubrik».
+  const rubrikIds = $derived(new Set(rubriken.map((r) => r.id)));
+  const rubrikVon = (k: Karte): string => (rubrikIds.has(k.rubrikId) ? k.rubrikId : OHNE_RUBRIK);
+  const zahlen = $derived.by(() => {
+    const z: Record<string, number> = {};
+    for (const k of karten) z[rubrikVon(k)] = (z[rubrikVon(k)] ?? 0) + 1;
+    return z;
+  });
+  const startAnsicht: Ansicht = { art: 'liste' };
 
   function karteZu(a: Ansicht): Karte | undefined {
     return a.art === 'detail' || a.art === 'bearbeiten' ? karten.find((k) => k.id === a.id) : undefined;
   }
   const aktuelle = $derived(karteZu(ansicht));
+  const aktuelleRubrik = $derived.by((): Rubrik | undefined => {
+    if (ansicht.art !== 'rubrik' && ansicht.art !== 'rubrikBearbeiten') return undefined;
+    const id = ansicht.id;
+    const echte = rubriken.find((r) => r.id === id);
+    if (echte) return echte;
+    return ansicht.art === 'rubrik' && id === OHNE_RUBRIK ? { id: OHNE_RUBRIK, name: 'Ohne Rubrik', farbe: '#6B7280', position: 0, erstellt: 0, geaendert: 0, geloescht: null } : undefined;
+  });
 
   async function laden() {
+    if (RUBRIKEN_SICHTBAR) await standardRubrikenAnlegen();
     roh = await alleKartenRoh();
+    rubrikenRoh = await alleRubrikenRoh();
+    spalten = (await metaLesen(META_SPALTEN)) === 3 ? 3 : 2;
     letztesBackup = await metaLesen(META_LETZTES_BACKUP);
   }
 
@@ -49,17 +96,17 @@
   }
   function zurueck() {
     if (history.length > 1) history.back();
-    else ersetze({ art: 'liste' });
+    else ersetze(startAnsicht);
   }
 
   onMount(() => {
     const s = history.state as Ansicht | null;
     if (s && typeof s === 'object' && 'art' in s) ansicht = s;
-    else history.replaceState({ art: 'liste' }, '');
+    else history.replaceState(startAnsicht, '');
 
     const beiZurueck = (e: PopStateEvent) => {
       const z = e.state as Ansicht | null;
-      ansicht = z && typeof z === 'object' && 'art' in z ? z : { art: 'liste' };
+      ansicht = z && typeof z === 'object' && 'art' in z ? z : startAnsicht;
       window.scrollTo(0, 0);
     };
     window.addEventListener('popstate', beiZurueck);
@@ -87,6 +134,30 @@
     zurueck();
   }
 
+  async function rubrikNeuSpeichern(e: RubrikEntwurf) {
+    await rubrikSpeichern(e);
+    await laden();
+    zurueck();
+  }
+  async function rubrikAendern(id: string, e: RubrikEntwurf) {
+    await rubrikSpeichern(e, id);
+    await laden();
+    zurueck();
+  }
+  async function rubrikWeg(id: string) {
+    await rubrikLoeschen(id);
+    await laden();
+    zurueck();
+  }
+  async function ordnen(ids: string[]) {
+    await rubrikenOrdnen(ids);
+    await laden();
+  }
+  async function setzeSpalten(n: 2 | 3) {
+    spalten = n;
+    await metaSchreiben(META_SPALTEN, n);
+  }
+
   async function loeschen(id: string) {
     await karteLoeschen(id);
     await laden();
@@ -102,11 +173,16 @@
   {:else if !geladen}
     <p class="laden">Lädt …</p>
   {:else if ansicht.art === 'neu'}
-    <Kartenformular onSpeichern={neuSpeichern} onAbbrechen={zurueck} />
+    <Kartenformular
+      onSpeichern={neuSpeichern}
+      onAbbrechen={zurueck}
+      rubriken={RUBRIKEN_SICHTBAR ? rubriken : []}
+      rubrikId={ansicht.rubrikId && rubrikIds.has(ansicht.rubrikId) ? ansicht.rubrikId : undefined}
+    />
   {:else if ansicht.art === 'bearbeiten' && aktuelle}
     {@const id = aktuelle.id}
     {#key id}
-      <Kartenformular karte={aktuelle} onSpeichern={(e) => aendern(id, e)} onAbbrechen={zurueck} />
+      <Kartenformular karte={aktuelle} onSpeichern={(e) => aendern(id, e)} onAbbrechen={zurueck} rubriken={RUBRIKEN_SICHTBAR ? rubriken : []} />
     {/key}
   {:else if ansicht.art === 'detail' && aktuelle}
     {@const id = aktuelle.id}
@@ -115,6 +191,46 @@
     <Info anzahl={karten.length} {letztesBackup} onSicherung={() => gehe({ art: 'sicherung' })} onZurueck={zurueck} />
   {:else if ansicht.art === 'sicherung' && BACKUP_SICHTBAR}
     <Sicherung anzahl={karten.length} {letztesBackup} onAktualisiert={laden} onZurueck={zurueck} />
+  {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikNeu'}
+    <Rubrikformular onSpeichern={rubrikNeuSpeichern} onAbbrechen={zurueck} />
+  {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikBearbeiten' && aktuelleRubrik}
+    {@const rid = aktuelleRubrik.id}
+    {#key rid}
+      <Rubrikformular rubrik={aktuelleRubrik} anzahlKarten={zahlen[rid] ?? 0} onSpeichern={(e) => rubrikAendern(rid, e)} onLoeschen={() => rubrikWeg(rid)} onAbbrechen={zurueck} />
+    {/key}
+  {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
+    {@const rid = aktuelleRubrik.id}
+    <Kartenliste
+      karten={karten.filter((k) => rubrikVon(k) === rid)}
+      offen={0}
+      nieGesichert={false}
+      titel={aktuelleRubrik.name}
+      onZurueck={zurueck}
+      onRubrikBearbeiten={rid === OHNE_RUBRIK ? undefined : () => gehe({ art: 'rubrikBearbeiten', id: rid })}
+      onOeffne={(id) => gehe({ art: 'detail', id })}
+      onNeu={() => gehe({ art: 'neu', rubrikId: rid })}
+      onInfo={() => gehe({ art: 'info' })}
+      onSicherung={() => gehe({ art: 'sicherung' })}
+    />
+  {:else if RUBRIKEN_SICHTBAR}
+    <Startseite
+      {rubriken}
+      {karten}
+      {zahlen}
+      ohneRubrik={zahlen[OHNE_RUBRIK] ?? 0}
+      {spalten}
+      {offen}
+      nieGesichert={letztesBackup === undefined}
+      onOeffneRubrik={(id) => gehe({ art: 'rubrik', id })}
+      onOeffneKarte={(id) => gehe({ art: 'detail', id })}
+      onNeueKarte={() => gehe({ art: 'neu' })}
+      onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
+      onBearbeiteRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
+      onOrdnen={ordnen}
+      onSpalten={setzeSpalten}
+      onInfo={() => gehe({ art: 'info' })}
+      onSicherung={() => gehe({ art: 'sicherung' })}
+    />
   {:else}
     <Kartenliste
       {karten}

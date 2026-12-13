@@ -1,13 +1,23 @@
 <script lang="ts">
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
-  import { FARBEN, type Entwurf, type Karte } from '../lib/db';
+  import { FARBEN, STANDARD_RUBRIK_ID, type Entwurf, type Karte, type Rubrik } from '../lib/db';
   import Barcode from './Barcode.svelte';
 
   let {
     karte,
     onSpeichern,
     onAbbrechen,
-  }: { karte?: Karte; onSpeichern: (e: Entwurf) => void | Promise<void>; onAbbrechen: () => void } = $props();
+    rubriken = [],
+    rubrikId,
+  }: {
+    karte?: Karte;
+    onSpeichern: (e: Entwurf) => void | Promise<void>;
+    onAbbrechen: () => void;
+    /** Zur Auswahl. Ohne Rubriken (normale App vor 0.3.0.0) fällt die Auswahl weg. */
+    rubriken?: Rubrik[];
+    /** Vorgewählte Rubrik für eine neue Karte (die Rubrik, aus der man kommt) */
+    rubrikId?: string;
+  } = $props();
 
   // Startwerte aus der bestehenden Karte (Bearbeiten) oder leer (Neu). Die Karte ändert sich während des Bearbeitens nicht.
   // svelte-ignore state_referenced_locally
@@ -17,6 +27,8 @@
   let typ = $state<CodeTyp>(start?.typ ?? 'code128');
   let farbe = $state<string>(start?.farbe ?? FARBEN[0]);
   let notiz = $state(start?.notiz ?? '');
+  // svelte-ignore state_referenced_locally
+  let wahlRubrik = $state<string>(start?.rubrikId ?? rubrikId ?? rubriken[0]?.id ?? STANDARD_RUBRIK_ID);
   // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon eine Nummer hat).
   let typGewaehlt = $state(start !== undefined && start.nummer !== '');
   // Die Auswahlliste für den Codetyp erscheint erst nach «Ändern», damit man sie nicht aus Versehen öffnet.
@@ -54,7 +66,7 @@
     if (laeuft) return;
     laeuft = true;
     try {
-      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim() });
+      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik });
     } finally {
       laeuft = false;
     }
@@ -127,6 +139,20 @@
       <Barcode {typ} {nummer} />
       {#if !fehler}<p class="tipp">Vorschau. Prüfe an der Kasse oder mit einem Scanner, ob der Code gelesen wird.</p>{/if}
     </div>
+  {/if}
+
+  {#if rubriken.length > 0}
+    <fieldset>
+      <legend>Rubrik</legend>
+      <div class="rubriken">
+        {#each rubriken as r (r.id)}
+          <label class="rubrik" class:an={wahlRubrik === r.id}>
+            <input type="radio" name="rubrik" value={r.id} bind:group={wahlRubrik} />
+            <span>{r.name}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
   {/if}
 
   <fieldset>
@@ -261,6 +287,40 @@
     background: var(--fehler-bg);
     color: var(--fehler);
     font-weight: 600;
+  }
+  .rubriken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .rubrik {
+    display: block;
+    cursor: pointer;
+  }
+  .rubrik input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rubrik span {
+    display: block;
+    padding: 10px 14px;
+    border: 1px solid var(--linie);
+    border-radius: 999px;
+    background: var(--flaeche);
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .rubrik.an span {
+    background: var(--akzent);
+    border-color: var(--akzent);
+    color: var(--akzent-text);
+    font-weight: 700;
+  }
+  .rubrik input:focus-visible + span {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
   }
   .tipp {
     margin: 6px 0 0;
