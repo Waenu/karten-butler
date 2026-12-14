@@ -2,6 +2,16 @@
 
 Neueste Version oben.
 
+## 0.5.0.0 (2026-12-14): Backup-Erinnerung, Wiederherstellen, Schutz beim Abgleich
+
+Art: Funktion (zuerst nur in der Testversion)
+
+- Neu: Erinnerung auf der Startseite. Sie erscheint, wenn das letzte Backup älter ist als eingestellt (Standard 7 Tage) **und** es seither Änderungen gibt. Ohne Änderungen ist das alte Backup noch aktuell. «Später» blendet sie einen Tag aus. Noch nie gesichert: Hinweis, sobald es Karten gibt. Einstellbar unter Einstellungen → Backup: 3, 7, 14, 30 Tage oder aus.
+- Neu: Knopf «Wiederherstellen (Datei laden)» in Einstellungen → Backup. Er öffnet «Backup und Abgleich» beim Abschnitt zum Einlesen. Auf einem leeren Gerät werden alle Karten der Datei übernommen.
+- Neu: Prüfung vor dem Übernehmen. Würde der Abgleich viele Karten löschen (mindestens 3 und ein Drittel des Bestands), erscheint eine rote Warnung und das Übernehmen braucht eine Bestätigung. Eine Datei mit deutlich weniger Karten als das Gerät bekommt einen Hinweis. Karten, die in der Datei fehlen, bleiben immer erhalten, gelöscht wird nur, was in der Datei als gelöscht markiert und neuer ist.
+- Neu: Vor jedem Abgleich legt die App den bisherigen Stand im Browser ab («3. Zurückholen»). Zurückholen ist selbst umkehrbar. Ein leeres Gerät überschreibt den abgelegten Stand nicht. Der abgelegte Stand ersetzt kein Backup, weil er mit den Browserdaten verloren geht.
+- Technisch: Datenbank Version 4 (neue Tabelle für den abgelegten Stand), Karten und Rubriken bleiben unverändert. Die frühere Meldung «X Änderungen seit dem letzten Backup» nach jeder Änderung entfällt in der Testversion zugunsten der Erinnerung nach Zeit.
+
 ## 0.4.1.0 (2026-12-14): Leiste unten wie in Zeit Butler
 
 Art: Layout (zuerst nur in der Testversion)

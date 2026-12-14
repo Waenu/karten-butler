@@ -64,6 +64,12 @@ export const META_ANSICHT = 'ansicht';
 export const META_THEMA = 'thema';
 export const META_SCHRIFT = 'schrift';
 export const META_KNOEPFE = 'knoepfe';
+/** Nach so vielen Tagen ohne Backup (bei Änderungen) erinnert die App. 0 = nicht erinnern. */
+export const META_BACKUP_TAGE = 'backupTage';
+/** Bis dahin (Millisekunden) ist die Backup-Erinnerung mit «Später» ausgeblendet. */
+export const META_BACKUP_SPAETER = 'backupSpaeter';
+export const BACKUP_TAGE_STANDARD = 7;
+export const TAG_MS = 86_400_000;
 
 export interface Meta {
   key: string;
@@ -75,7 +81,17 @@ export const META_LETZTES_BACKUP = 'letztesBackup';
 /** Spalten der Kacheln auf der Startseite (2 oder 3) */
 export const META_SPALTEN = 'spalten';
 
+/** Der Stand vor dem letzten Abgleich oder Zurückholen. Nur einer, im Browser-Speicher (geht mit diesem verloren). */
+export interface Schnappschuss {
+  id: 'letzter';
+  erstellt: number;
+  grund: string;
+  karten: Karte[];
+  rubriken: Rubrik[];
+}
+
 export class KartenDb extends Dexie {
+  schnappschuss!: Table<Schnappschuss, string>;
   karten!: Table<Karte, string>;
   meta!: Table<Meta, string>;
   rubriken!: Table<Rubrik, string>;
@@ -96,6 +112,8 @@ export class KartenDb extends Dexie {
             if (!k.rubrikId) k.rubrikId = STANDARD_RUBRIK_ID;
           }),
       );
+    // Version 4 (0.5.0.0): Platz für den Stand vor dem letzten Abgleich.
+    this.version(4).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id' });
   }
 }
 
@@ -137,6 +155,20 @@ export async function metaSchreiben(key: string, wert: number, d: KartenDb = db)
 export function ungesichert(roh: readonly Karte[], letztesBackup: number | undefined, rubriken: readonly Rubrik[] = []): number {
   if (letztesBackup === undefined) return roh.filter((k) => k.geloescht === null).length;
   return roh.filter((k) => k.geaendert > letztesBackup).length + rubriken.filter((r) => r.geaendert > letztesBackup).length;
+}
+
+export type BackupHinweis = 'nie' | 'faellig' | null;
+
+/**
+ * Wann die App ans Backup erinnert: nie gesichert (sobald es Karten gibt) oder letztes Backup älter als `tage` Tage UND seither
+ * Änderungen. Ohne Änderungen ist das alte Backup ja noch aktuell. `spaeterBis` blendet die Erinnerung zeitweise aus.
+ */
+export function backupHinweis(p: { karten: number; offen: number; letztesBackup: number | undefined; jetzt: number; tage: number; spaeterBis?: number }): BackupHinweis {
+  if (p.karten === 0) return null;
+  if (p.spaeterBis !== undefined && p.jetzt < p.spaeterBis) return null;
+  if (p.letztesBackup === undefined) return 'nie';
+  if (p.tage <= 0) return null;
+  return p.offen > 0 && p.jetzt - p.letztesBackup >= p.tage * TAG_MS ? 'faellig' : null;
 }
 
 export async function karteLaden(id: string, d: KartenDb = db): Promise<Karte | undefined> {
@@ -270,4 +302,40 @@ export async function rubrikLoeschen(id: string, d: KartenDb = db): Promise<void
   if ((await kartenInRubrik(id, d)) > 0) throw new Error('Die Rubrik enthält noch Karten.');
   const jetzt = Date.now();
   await d.rubriken.put({ ...r, geloescht: jetzt, geaendert: jetzt });
+}
+
+// ---- Stand vor dem Abgleich ----
+
+/**
+ * Legt den jetzigen Stand als «letzten Stand» ab. Ein Gerät ohne Karten wird nicht abgelegt, damit ein früher gesicherter Stand
+ * nicht von einem leeren überschrieben wird. Gibt an, ob etwas abgelegt wurde.
+ */
+export async function schnappschussSpeichern(grund: string, d: KartenDb = db): Promise<boolean> {
+  const karten = await alleKartenRoh(d);
+  if (karten.every((k) => k.geloescht !== null)) return false;
+  await d.schnappschuss.put({ id: 'letzter', erstellt: Date.now(), grund, karten, rubriken: await d.rubriken.toArray() });
+  return true;
+}
+
+export async function schnappschussLesen(d: KartenDb = db): Promise<Schnappschuss | undefined> {
+  return d.schnappschuss.get('letzter');
+}
+
+/**
+ * Holt den abgelegten Stand zurück und legt den jetzigen als neuen «letzten Stand» ab. So lässt sich auch das Zurückholen
+ * rückgängig machen. Gibt es nichts Abgelegtes, passiert nichts.
+ */
+export async function schnappschussZurueck(d: KartenDb = db): Promise<boolean> {
+  return d.transaction('rw', d.karten, d.rubriken, d.schnappschuss, async () => {
+    const alt = await d.schnappschuss.get('letzter');
+    if (!alt) return false;
+    const jetztKarten = (await d.karten.toArray()).map(normiereKarte);
+    const jetztRubriken = await d.rubriken.toArray();
+    await d.karten.clear();
+    await d.rubriken.clear();
+    await d.karten.bulkPut(alt.karten);
+    await d.rubriken.bulkPut(alt.rubriken);
+    await d.schnappschuss.put({ id: 'letzter', erstellt: Date.now(), grund: 'vor dem Zurückholen', karten: jetztKarten, rubriken: jetztRubriken });
+    return true;
+  });
 }

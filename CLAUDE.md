@@ -37,8 +37,11 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.2.1.0 | Nummer freiwillig (Karten ohne Strichcode) |
 | 0.3.0.0 | Rubriken und Kachel-Startseite (wie Max Butler): Rubriken selbst anlegen, 2 oder 3 Spalten, Seiten mit Wischen und Punkten, Kacheln verschieben und umbenennen, Farbmischer. Startrubriken «Einkaufen», «Kreditkarten», «ID und Pass» |
 | 0.4.0.0 | Einstellungen als Fenster mit schiebbarem Reitermenü (Allgemein, Kacheln, Knöpfe, Backup, Info), Funktionsleiste (Suche, Hell/Dunkel, Sortieren, Ansicht, Schriftgrösse, Haus), jeder Knopf schaltbar. Sortierknopf: Alphabet, zuletzt benutzt, frei (pro Rubrik verschiebbar). Ansichtsknopf: Liste oder kleine Karten. Kacheln und Knöpfe in Max-Butler-Grösse (fertig, zuerst nur in der Testversion) |
-| 0.5.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
-| 0.6.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
+| 0.4.1.0 | Leiste unten (vier grosse Knöpfe, Spalten-Knopf), Kacheln mit grösserem Rand, Grössen aus einem Zeit-Butler-Screenshot geschätzt (fertig, Testversion) |
+| 0.5.0.0 | Backup-Erinnerung nach Zeit (7 Tage, bei Änderungen), Wiederherstellen-Knopf in den Einstellungen, Warnung vor Abgleichen mit vielen Löschungen, abgelegter Stand zum Zurückholen (fertig, Testversion) |
+| 0.5.1.0 oder später | Einheitliches Layout für alle Apps (Werte aus Max Butler, Zeit Butler und Tschentomat, Entscheid Wänu) |
+| 0.6.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
+| 0.7.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
 Entscheide vom 2026-12-14: Kachel = Rubrik (Kreditkarten, Einkaufen, ID und Pass …), selbst anlegbar, eine Karte gehört zu genau einer Rubrik. Sperre gilt pro Karte, nicht pro Rubrik. Funktionen lassen sich als Knöpfe auf den Startbildschirm legen. Max Butler (öffentlich, `Waenu/max-butler`) ist die Vorlage für Farbmischer, Ziehen, Einstellungen und Seiten. Zeit Butler ist privat und für mich nicht lesbar.
 

@@ -81,3 +81,6 @@ export function naechste<T extends { id: number }>(liste: readonly T[], aktuell:
   const i = liste.findIndex((x) => x.id === aktuell);
   return liste[(i + 1) % liste.length] as T;
 }
+
+/** Mögliche Abstände der Backup-Erinnerung in Tagen. 0 = aus. */
+export const BACKUP_TAGE_WAHL: readonly number[] = [3, 7, 14, 30, 0];

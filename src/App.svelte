@@ -1,7 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
+    BACKUP_TAGE_STANDARD,
     META_ANSICHT,
+    META_BACKUP_SPAETER,
+    META_BACKUP_TAGE,
+    TAG_MS,
+    backupHinweis,
+    schnappschussLesen,
     META_KNOEPFE,
     META_LETZTES_BACKUP,
     META_SCHRIFT,
@@ -64,7 +70,7 @@
     | { art: 'bearbeiten'; id: string }
     | { art: 'einstellungen' }
     | { art: 'info' }
-    | { art: 'sicherung' };
+    | { art: 'sicherung'; abschnitt?: 'einlesen' };
 
   let ansicht = $state<Ansicht>({ art: 'liste' });
   // Alle Karten inklusive der zum Schein gelöschten (für Backup und Abgleich), angezeigt werden nur die nicht gelöschten.
@@ -78,6 +84,10 @@
   let thema = $state<Thema>(0);
   let schrift = $state<Schrift>(1);
   let reiter = $state('allgemein');
+  let backupTage = $state(BACKUP_TAGE_STANDARD);
+  let spaeterBis = $state<number | undefined>(undefined);
+  let jetzt = $state(Date.now());
+  let letzter = $state<{ erstellt: number; karten: number } | null>(null);
   let letztesBackup = $state<number | undefined>(undefined);
   let geladen = $state(false);
   let ladefehler = $state('');
@@ -93,6 +103,10 @@
     for (const k of karten) z[rubrikVon(k)] = (z[rubrikVon(k)] ?? 0) + 1;
     return z;
   });
+  const hinweis = $derived(
+    BACKUP_SICHTBAR ? backupHinweis({ karten: karten.length, offen, letztesBackup, jetzt, tage: backupTage, spaeterBis }) : null,
+  );
+  const tageSeit = $derived(letztesBackup === undefined ? 0 : Math.floor((jetzt - letztesBackup) / TAG_MS));
   const startAnsicht: Ansicht = { art: 'liste' };
 
   function karteZu(a: Ansicht): Karte | undefined {
@@ -118,6 +132,11 @@
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
     schrift = waehle([0, 1, 2, 3] as const, await metaLesen(META_SCHRIFT), 1);
     letztesBackup = await metaLesen(META_LETZTES_BACKUP);
+    backupTage = (await metaLesen(META_BACKUP_TAGE)) ?? BACKUP_TAGE_STANDARD;
+    spaeterBis = await metaLesen(META_BACKUP_SPAETER);
+    jetzt = Date.now();
+    const sn = await schnappschussLesen();
+    letzter = sn ? { erstellt: sn.erstellt, karten: sn.karten.filter((k) => k.geloescht === null).length } : null;
   }
 
   // Hell/Dunkel und Schriftgrösse wirken auf die ganze App.
@@ -204,6 +223,15 @@
     await metaSchreiben(META_SPALTEN, n);
   }
 
+  async function backupSpaeter() {
+    spaeterBis = Date.now() + TAG_MS;
+    await metaSchreiben(META_BACKUP_SPAETER, spaeterBis);
+  }
+  async function setzeBackupTage(t: number) {
+    backupTage = t;
+    await metaSchreiben(META_BACKUP_TAGE, t);
+  }
+
   async function waehleThema(t: Thema) {
     thema = t;
     await metaSchreiben(META_THEMA, t);
@@ -267,7 +295,7 @@
   {:else if ansicht.art === 'info'}
     <Info anzahl={karten.length} {letztesBackup} onSicherung={() => gehe({ art: 'sicherung' })} onZurueck={zurueck} />
   {:else if ansicht.art === 'sicherung' && BACKUP_SICHTBAR}
-    <Sicherung anzahl={karten.length} {letztesBackup} onAktualisiert={laden} onZurueck={zurueck} />
+    <Sicherung anzahl={karten.length} {letztesBackup} abschnitt={ansicht.abschnitt} onAktualisiert={laden} onZurueck={zurueck} />
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikNeu'}
     <Rubrikformular onSpeichern={rubrikNeuSpeichern} onAbbrechen={zurueck} />
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikBearbeiten' && aktuelleRubrik}
@@ -311,7 +339,9 @@
       {thema}
       {schrift}
       {offen}
-      nieGesichert={letztesBackup === undefined}
+      {hinweis}
+      {tageSeit}
+      onSpaeter={backupSpaeter}
       onOeffneRubrik={(id) => gehe({ art: 'rubrik', id })}
       onOeffneKarte={oeffneKarte}
       onNeueKarte={() => gehe({ art: 'neu' })}
@@ -336,6 +366,10 @@
         {rubriken}
         {offen}
         {letztesBackup}
+        {backupTage}
+        {letzter}
+        onBackupTage={setzeBackupTage}
+        onWiederherstellen={() => gehe({ art: 'sicherung', abschnitt: 'einlesen' })}
         onReiter={(id) => (reiter = id)}
         onThema={waehleThema}
         onSchrift={waehleSchrift}

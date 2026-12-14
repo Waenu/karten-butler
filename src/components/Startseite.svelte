@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { OHNE_RUBRIK, type Karte, type Rubrik } from '../lib/db';
+  import { OHNE_RUBRIK, type BackupHinweis, type Karte, type Rubrik } from '../lib/db';
   import { kachelStil } from '../lib/farben';
   import { knopfAn, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { filtere } from '../lib/suche';
@@ -22,7 +22,8 @@
     thema,
     schrift,
     offen,
-    nieGesichert,
+    hinweis,
+    tageSeit,
     onOeffneRubrik,
     onOeffneKarte,
     onNeueKarte,
@@ -34,6 +35,7 @@
     onSchrift,
     onSpalten,
     onSicherung,
+    onSpaeter,
   }: {
     rubriken: Rubrik[];
     /** Alle Karten, nur für die Suche über alle Rubriken */
@@ -48,7 +50,9 @@
     thema: Thema;
     schrift: Schrift;
     offen: number;
-    nieGesichert: boolean;
+    /** Backup-Erinnerung: nie gesichert, fällig oder keine */
+    hinweis: BackupHinweis;
+    tageSeit: number;
     onOeffneRubrik: (id: string) => void;
     onOeffneKarte: (id: string) => void;
     onNeueKarte: () => void;
@@ -60,6 +64,7 @@
     onSchrift: () => void;
     onSpalten: () => void;
     onSicherung: () => void;
+    onSpaeter: () => void;
   } = $props();
 
   let begriff = $state('');
@@ -127,10 +132,13 @@
   onHaus={() => {}}
 />
 
-{#if offen > 0}
+{#if hinweis}
   <div class="warnung" role="status">
-    <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit dem letzten Backup.' : `${offen} Änderungen seit dem letzten Backup.`}</span>
-    <button class="knopf" onclick={onSicherung}>Backup</button>
+    <span>{hinweis === 'nie' ? 'Noch nie gesichert.' : `Letztes Backup vor ${tageSeit} ${tageSeit === 1 ? 'Tag' : 'Tagen'}, ${offen} ${offen === 1 ? 'Änderung' : 'Änderungen'} seither.`}</span>
+    <span class="aktion">
+      <button class="knopf" onclick={onSicherung}>Backup</button>
+      <button class="knopf" onclick={onSpaeter}>Später</button>
+    </span>
   </div>
 {/if}
 
@@ -253,6 +261,10 @@
     background: var(--warn-bg);
     color: var(--warn);
     font-weight: 600;
+  }
+  .aktion {
+    display: flex;
+    gap: 6px;
   }
   .warnung .knopf {
     min-height: 40px;

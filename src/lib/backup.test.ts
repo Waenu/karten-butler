@@ -7,6 +7,7 @@ import {
   backupDateiname,
   entschluessle,
   plane,
+  pruefeVorUebernahme,
   planeRubriken,
   pruefeKarte,
   pruefePasswort,
@@ -264,5 +265,47 @@ describe('Rubriken im Backup', () => {
   it('Rubrikänderungen zählen für den Backup-Hinweis', () => {
     expect(ungesichert([karte('aaaaaaaa', 5)], 10, [rubrik('bbbbbbbb', 20)])).toBe(1);
     expect(ungesichert([karte('aaaaaaaa', 5)], 10, [rubrik('bbbbbbbb', 0)])).toBe(0);
+  });
+});
+
+describe('Prüfung vor dem Übernehmen', () => {
+  const viele = (n: number, geaendert: number, extra: Partial<Karte> = {}) =>
+    Array.from({ length: n }, (_, i) => karte(`id-${String(i).padStart(8, '0')}`, geaendert, extra));
+
+  it('leeres Gerät: nur ein Hinweis, keine Bestätigung nötig', () => {
+    const fremd = viele(4, 5);
+    const w = pruefeVorUebernahme([], fremd, plane([], fremd));
+    expect(w.map((x) => x.art)).toEqual(['leer']);
+    expect(w[0]!.bestaetigen).toBe(false);
+  });
+
+  it('viele Löschungen: Bestätigung nötig', () => {
+    const lokal = viele(10, 1);
+    const fremd = viele(10, 9, { geloescht: 9 });
+    const w = pruefeVorUebernahme(lokal, fremd, plane(lokal, fremd));
+    expect(w.some((x) => x.art === 'loeschen' && x.bestaetigen)).toBe(true);
+  });
+
+  it('wenige Löschungen: keine Warnung', () => {
+    const lokal = viele(20, 1);
+    const fremd = [...viele(2, 9, { geloescht: 9 }), ...viele(20, 1).slice(2)];
+    expect(pruefeVorUebernahme(lokal, fremd, plane(lokal, fremd))).toEqual([]);
+  });
+
+  it('sehr kleine Datei bei vielen lokalen Karten: Hinweis ohne Bestätigung, nichts wird gelöscht', () => {
+    const lokal = viele(10, 1);
+    const fremd = viele(2, 1);
+    const plan = plane(lokal, fremd);
+    const w = pruefeVorUebernahme(lokal, fremd, plan);
+    expect(w.map((x) => x.art)).toEqual(['klein']);
+    expect(w[0]!.bestaetigen).toBe(false);
+    expect(plan.schreiben).toEqual([]);
+  });
+
+  it('eine leere Datei löscht auf dem Gerät nichts (Abwesenheit ist keine Löschung)', () => {
+    const lokal = viele(10, 1);
+    const plan = plane(lokal, []);
+    expect(plan.schreiben).toEqual([]);
+    expect(plan.geloescht).toEqual([]);
   });
 });

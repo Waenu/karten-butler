@@ -288,3 +288,32 @@ export function backupDateiname(d = new Date()): string {
   const z = (n: number) => String(n).padStart(2, '0');
   return `karten-butler-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.kbk`;
 }
+
+export interface Warnung {
+  art: 'loeschen' | 'klein' | 'leer';
+  text: string;
+  /** Bei true muss der Benutzer das Übernehmen ausdrücklich bestätigen. */
+  bestaetigen: boolean;
+}
+
+/** Prüft vor dem Übernehmen auf Auffälligkeiten (viele Löschungen, sehr kleine Datei, leeres Gerät). */
+export function pruefeVorUebernahme(lokal: readonly Karte[], fremd: readonly Karte[], plan: Plan): Warnung[] {
+  const hier = lokal.filter((k) => k.geloescht === null).length;
+  const dort = fremd.filter((k) => k.geloescht === null).length;
+  const w: Warnung[] = [];
+  if (hier === 0 && dort > 0) {
+    w.push({ art: 'leer', text: `Dieses Gerät hat noch keine Karten. Alle ${dort} Karten aus der Datei werden übernommen.`, bestaetigen: false });
+  }
+  const weg = plan.geloescht.length;
+  if (weg >= 3 && weg >= hier * 0.3) {
+    w.push({ art: 'loeschen', text: `Achtung: Der Abgleich löscht ${weg} von ${hier} Karten auf diesem Gerät, weil sie in der Datei als gelöscht markiert und neuer sind.`, bestaetigen: true });
+  }
+  if (hier >= 5 && dort < hier * 0.5) {
+    w.push({
+      art: 'klein',
+      text: `Die Datei enthält nur ${dort} Karten, dieses Gerät ${hier}. Das ist in Ordnung, wenn die Datei älter ist: Was nicht in der Datei steht, bleibt hier erhalten. Prüfe, ob es die richtige Datei ist.`,
+      bestaetigen: false,
+    });
+  }
+  return w;
+}

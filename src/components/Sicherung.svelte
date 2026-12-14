@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, planeRubriken, pruefePasswort, verschluessle, type Plan, type RubrikPlan } from '../lib/backup';
-  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, kartenSchreiben, metaSchreiben, rubrikenSchreiben } from '../lib/db';
+  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
+  import { onMount } from 'svelte';
+  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, kartenSchreiben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck } from '../lib/db';
 
   let {
     anzahl,
     letztesBackup,
+    abschnitt,
     onAktualisiert,
     onZurueck,
-  }: { anzahl: number; letztesBackup: number | undefined; onAktualisiert: () => Promise<void>; onZurueck: () => void } = $props();
+  }: { anzahl: number; letztesBackup: number | undefined; abschnitt?: 'einlesen'; onAktualisiert: () => Promise<void>; onZurueck: () => void } = $props();
 
   const zeit = (ms: number) => new Date(ms).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -90,6 +92,35 @@
   let plan = $state.raw<Plan | null>(null);
   let rplan = $state.raw<RubrikPlan | null>(null);
   let backupVom = $state(0);
+  let warnungen = $state.raw<Warnung[]>([]);
+  let bestaetigt = $state(false);
+  let einlesenEl = $state<HTMLElement>();
+  const brauchtBestaetigung = $derived(warnungen.some((w) => w.bestaetigen));
+
+  // Der Stand vor dem letzten Abgleich (zum Zurückholen)
+  let letzter = $state<{ erstellt: number; grund: string; karten: number } | null>(null);
+  let zurueckSicher = $state(false);
+  let zurueckMeldung = $state('');
+  async function ladeLetzten() {
+    const sn = await schnappschussLesen();
+    letzter = sn ? { erstellt: sn.erstellt, grund: sn.grund, karten: sn.karten.filter((k) => k.geloescht === null).length } : null;
+  }
+  async function zurueckholen() {
+    zurueckMeldung = '';
+    try {
+      const ok = await schnappschussZurueck();
+      zurueckSicher = false;
+      zurueckMeldung = ok ? 'Der gespeicherte Stand ist zurück. Der Stand davor ist jetzt als «letzter Stand» abgelegt.' : 'Es gibt keinen gespeicherten Stand.';
+      await ladeLetzten();
+      await onAktualisiert();
+    } catch (e) {
+      zurueckMeldung = 'Zurückholen fehlgeschlagen: ' + (e instanceof Error ? e.message : String(e));
+    }
+  }
+  onMount(() => {
+    void ladeLetzten();
+    if (abschnitt === 'einlesen') setTimeout(() => einlesenEl?.scrollIntoView?.({ block: 'start' }), 50);
+  });
 
   const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -113,7 +144,10 @@
     liestLaeuft = true;
     try {
       const inhalt = await entschluessle(await datei.text(), pwI);
-      plan = plane(await alleKartenRoh(), inhalt.karten);
+      const lokal = await alleKartenRoh();
+      plan = plane(lokal, inhalt.karten);
+      warnungen = pruefeVorUebernahme(lokal, inhalt.karten, plan);
+      bestaetigt = false;
       rplan = planeRubriken(await alleRubrikenRoh(), inhalt.rubriken);
       backupVom = inhalt.exportiertAm;
     } catch (e) {
@@ -125,16 +159,22 @@
 
   async function uebernehmen() {
     if (!plan) return;
+    if (brauchtBestaetigung && !bestaetigt) return;
     liestLaeuft = true;
     leseFehler = '';
     try {
+      // Vorher den jetzigen Stand ablegen, damit sich ein falscher Abgleich zurücknehmen lässt.
+      const abgelegt = await schnappschussSpeichern('vor dem Abgleich');
       await kartenSchreiben(plan.schreiben);
       if (rplan) await rubrikenSchreiben(rplan.schreiben);
       leseOk = `Übernommen: ${plan.neu.length} neu, ${plan.aktualisiert.length} geändert, ${plan.geloescht.length} gelöscht.` + (rplan && rplan.schreiben.length > 0 ? ` Rubriken: ${rplan.neu.length} neu, ${rplan.geaendert.length} geändert.` : '');
+      if (abgelegt) leseOk += ' Der Stand davor ist abgelegt: unter «3. Zurückholen» kannst du ihn wiederherstellen.';
       plan = null;
       rplan = null;
+      warnungen = [];
       pwI = '';
       datei = null;
+      await ladeLetzten();
       if (eingabe) eingabe.value = '';
       await onAktualisiert();
     } catch (e) {
@@ -185,11 +225,13 @@
   {#if sichereOk}<p class="ok" role="status">{sichereOk}</p>{/if}
 </section>
 
-<section>
-  <h2>2. Backup einlesen (Abgleich)</h2>
+<section bind:this={einlesenEl} id="einlesen">
+  <h2>2. Backup einlesen (Wiederherstellen und Abgleich)</h2>
   <p class="klein">
-    Gleicht die Karten dieses Geräts mit der Datei ab: Pro Karte gilt die neuere Änderung, Löschungen werden mitübernommen. Vor dem
-    Übernehmen siehst du, was sich ändert. Die Uhren beider Geräte sollten stimmen.
+    Gleicht die Karten dieses Geräts mit der Datei ab: Pro Karte gilt die neuere Änderung, Löschungen werden mitübernommen. Auf einem
+    leeren Gerät werden einfach alle Karten aus der Datei übernommen (Wiederherstellen). Karten, die in der Datei fehlen, bleiben
+    hier erhalten, nur ausdrücklich gelöschte werden gelöscht. Vor dem Übernehmen siehst du, was sich ändert. Die Uhren beider
+    Geräte sollten stimmen.
   </p>
   <label>
     <span>Backup-Datei</span>
@@ -226,16 +268,46 @@
         {/if}
         <li>{plan.unveraendert} unverändert</li>
       </ul>
+      {#each warnungen as w (w.art)}
+        <p class={w.bestaetigen ? 'fehler' : 'hinweisbox'} role={w.bestaetigen ? 'alert' : 'status'}>{w.text}</p>
+      {/each}
       {#if keineAenderung}
         <p>Dein Stand ist schon gleich oder neuer. Es gibt nichts zu übernehmen.</p>
       {:else}
+        {#if brauchtBestaetigung}
+          <label class="reihe"><input type="checkbox" bind:checked={bestaetigt} /> <span>Ich habe die Warnung gelesen und will trotzdem übernehmen.</span></label>
+        {/if}
         <div class="aktionen">
-          <button class="knopf haupt" type="button" disabled={liestLaeuft} onclick={uebernehmen}>Übernehmen</button>
+          <button class="knopf haupt" type="button" disabled={liestLaeuft || (brauchtBestaetigung && !bestaetigt)} onclick={uebernehmen}>{brauchtBestaetigung ? 'Trotzdem übernehmen' : 'Übernehmen'}</button>
           <button class="knopf" type="button" onclick={() => { plan = null; rplan = null; }}>Verwerfen</button>
         </div>
       {/if}
     </div>
   {/if}
+</section>
+
+<section>
+  <h2>3. Zurückholen</h2>
+  <p class="klein">
+    Vor jedem Abgleich legt die App den bisherigen Stand in diesem Browser ab. Falls ein Abgleich nicht gewollt war, holst du ihn
+    hier zurück. Das Zurückholen lässt sich selbst wieder rückgängig machen. Dieser abgelegte Stand ist <strong>kein Ersatz für ein
+    Backup</strong>: Er geht verloren, wenn die Browserdaten gelöscht werden.
+  </p>
+  {#if letzter}
+    <p class="stand">Abgelegt: <strong>{zeit(letzter.erstellt)}</strong> ({letzter.grund}), {letzter.karten} {letzter.karten === 1 ? 'Karte' : 'Karten'}.</p>
+    {#if zurueckSicher}
+      <p class="fehler" role="alert">Dieser Stand ersetzt alle Karten auf diesem Gerät. Der jetzige Stand wird dafür abgelegt.</p>
+      <div class="aktionen">
+        <button class="knopf haupt" type="button" onclick={zurueckholen}>Ja, zurückholen</button>
+        <button class="knopf" type="button" onclick={() => (zurueckSicher = false)}>Abbrechen</button>
+      </div>
+    {:else}
+      <div class="aktionen"><button class="knopf" type="button" onclick={() => (zurueckSicher = true)}>Diesen Stand zurückholen</button></div>
+    {/if}
+  {:else}
+    <p class="stand">Noch kein Stand abgelegt.</p>
+  {/if}
+  {#if zurueckMeldung}<p class="ok" role="status">{zurueckMeldung}</p>{/if}
 </section>
 
 <style>
@@ -317,6 +389,16 @@
     border-radius: 10px;
     background: var(--ok-bg);
     color: var(--ok);
+  }
+  .hinweisbox {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .plan .fehler {
+    margin-bottom: 8px;
   }
   .plan {
     padding: 12px;

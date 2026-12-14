@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/db';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
+  import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
@@ -17,6 +18,10 @@
     rubriken,
     offen,
     letztesBackup,
+    backupTage,
+    letzter,
+    onBackupTage,
+    onWiederherstellen,
     onReiter,
     onThema,
     onSchrift,
@@ -40,6 +45,11 @@
     rubriken: Rubrik[];
     offen: number;
     letztesBackup: number | undefined;
+    backupTage: number;
+    /** Abgelegter Stand vor dem letzten Abgleich */
+    letzter: { erstellt: number; karten: number } | null;
+    onBackupTage: (t: number) => void;
+    onWiederherstellen: () => void;
     onReiter: (id: string) => void;
     onThema: (t: Thema) => void;
     onSchrift: (s: Schrift) => void;
@@ -117,7 +127,20 @@
       {letztesBackup === undefined ? 'Noch nie gesichert.' : `Letztes Backup: ${datum(letztesBackup)}.`}
       {offen > 0 ? (letztesBackup === undefined ? '' : ` ${offen} Änderung${offen === 1 ? '' : 'en'} seither.`) : ' Alles gesichert.'}
     </p>
-    <button class="knopf haupt voll" onclick={onSicherung}>Backup und Abgleich</button>
+    <div class="zeile">
+      <div class="text"><strong>Erinnerung</strong><span>Hinweis auf der Startseite, wenn das letzte Backup so alt ist und es Änderungen gibt. «Später» blendet ihn einen Tag aus.</span></div>
+      <button class="wertknopf" onclick={() => onBackupTage(BACKUP_TAGE_WAHL[(BACKUP_TAGE_WAHL.indexOf(backupTage) + 1) % BACKUP_TAGE_WAHL.length] ?? 7)}>{backupTage > 0 ? `${backupTage} Tage` : 'Aus'}</button>
+    </div>
+    <div class="knoepfe">
+      <button class="knopf haupt voll" onclick={onSicherung}>Backup erstellen</button>
+      <button class="knopf voll" onclick={onWiederherstellen}>Wiederherstellen (Datei laden)</button>
+    </div>
+    <p class="hilfe">
+      {letzter
+        ? `Vor jedem Abgleich legt die App den alten Stand ab (zuletzt ${datum(letzter.erstellt)}, ${letzter.karten} Karten). Zurückholen: unter «Backup und Abgleich».`
+        : 'Vor jedem Abgleich legt die App den alten Stand ab, damit du ihn zurückholen kannst.'}
+      Das ersetzt kein Backup: Löschst du die Websitedaten des Browsers, ist auch dieser Stand weg.
+    </p>
   {:else}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>
     <button class="knopf haupt voll" onclick={onInfo}>Kurzanleitung und Info</button>
@@ -163,6 +186,11 @@
   }
   .voll {
     width: 100%;
+  }
+  .knoepfe {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
   }
   .rubriken {
     list-style: none;

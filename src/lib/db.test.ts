@@ -8,6 +8,11 @@ import {
   alleKarten,
   alleRubrikenRoh,
   alleKartenRoh,
+  TAG_MS,
+  backupHinweis,
+  schnappschussLesen,
+  schnappschussSpeichern,
+  schnappschussZurueck,
   karteGeoeffnet,
   kartenOrdnen,
   ungesichert,
@@ -213,5 +218,66 @@ describe('Reihenfolge und zuletzt benutzt (0.4.0.0)', () => {
     const roh = await alleKartenRoh(d);
     expect(roh[0]!.position).toBe(0);
     expect(roh[0]!.zuletzt).toBe(0);
+  });
+});
+
+describe('Backup-Erinnerung', () => {
+  const T = 1_000_000_000_000;
+  const basis = { karten: 5, offen: 3, letztesBackup: T - 8 * TAG_MS, jetzt: T, tage: 7 };
+  it('erinnert nach 7 Tagen mit Änderungen', () => expect(backupHinweis(basis)).toBe('faellig'));
+  it('erinnert nicht vor Ablauf der Tage', () => expect(backupHinweis({ ...basis, letztesBackup: T - 6 * TAG_MS })).toBeNull());
+  it('erinnert nicht ohne Änderungen: das alte Backup ist noch aktuell', () => expect(backupHinweis({ ...basis, offen: 0 })).toBeNull());
+  it('nie gesichert: Hinweis, sobald es Karten gibt', () => {
+    expect(backupHinweis({ ...basis, letztesBackup: undefined })).toBe('nie');
+    expect(backupHinweis({ ...basis, letztesBackup: undefined, karten: 0 })).toBeNull();
+  });
+  it('«Später» blendet aus, danach kommt der Hinweis wieder', () => {
+    expect(backupHinweis({ ...basis, spaeterBis: T + 1000 })).toBeNull();
+    expect(backupHinweis({ ...basis, spaeterBis: T - 1000 })).toBe('faellig');
+  });
+  it('Tage = 0 schaltet die Erinnerung ab, nie gesichert bleibt', () => {
+    expect(backupHinweis({ ...basis, tage: 0 })).toBeNull();
+    expect(backupHinweis({ ...basis, tage: 0, letztesBackup: undefined })).toBe('nie');
+  });
+});
+
+describe('Stand vor dem Abgleich', () => {
+  const e = (name: string) => ({ name, nummer: '1', typ: 'code128' as const, farbe: '#D32F36', notiz: '', rubrikId: 'rubrik-einkaufen' });
+
+  it('legt nichts ab, wenn das Gerät leer ist', async () => {
+    const d = new KartenDb('sn-leer-' + Math.random());
+    expect(await schnappschussSpeichern('test', d)).toBe(false);
+    expect(await schnappschussLesen(d)).toBeUndefined();
+  });
+
+  it('ein leeres Gerät überschreibt einen früheren Stand nicht', async () => {
+    const d = new KartenDb('sn-keep-' + Math.random());
+    const k = await karteSpeichern(e('A'), undefined, d);
+    await schnappschussSpeichern('eins', d);
+    await karteLoeschen(k.id, d);
+    expect(await schnappschussSpeichern('zwei', d)).toBe(false);
+    expect((await schnappschussLesen(d))?.grund).toBe('eins');
+  });
+
+  it('holt den Stand zurück und lässt das Zurückholen selbst rückgängig machen', async () => {
+    const d = new KartenDb('sn-zurueck-' + Math.random());
+    await karteSpeichern(e('A'), undefined, d);
+    await schnappschussSpeichern('vorher', d);
+    await karteSpeichern(e('B'), undefined, d);
+    await karteSpeichern(e('C'), undefined, d);
+    expect((await alleKarten(d)).length).toBe(3);
+    expect(await schnappschussZurueck(d)).toBe(true);
+    expect((await alleKarten(d)).map((k) => k.name)).toEqual(['A']);
+    // Der Stand mit 3 Karten ist jetzt abgelegt: noch einmal tauschen bringt ihn zurück.
+    expect((await schnappschussLesen(d))?.karten.filter((k) => k.geloescht === null).length).toBe(3);
+    expect(await schnappschussZurueck(d)).toBe(true);
+    expect((await alleKarten(d)).length).toBe(3);
+  });
+
+  it('ohne abgelegten Stand passiert nichts', async () => {
+    const d = new KartenDb('sn-nichts-' + Math.random());
+    await karteSpeichern(e('A'), undefined, d);
+    expect(await schnappschussZurueck(d)).toBe(false);
+    expect((await alleKarten(d)).length).toBe(1);
   });
 });
