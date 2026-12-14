@@ -2,6 +2,16 @@
 
 Neueste Version oben.
 
+## 0.4.1.0 (2026-12-14): Leiste unten wie in Zeit Butler
+
+Art: Layout (zuerst nur in der Testversion)
+
+- Die Funktionsleiste liegt jetzt unten: grosse Knöpfe (etwa 73 x 64, Abstand 14, Radius 18, blaue Symbole), vier nebeneinander. Auf der Startseite drei Funktionen plus Einstellungen, in einer Rubrik vier Funktionen.
+- Neuer Knopf «Spalten» (2 oder 3, das Symbol zeigt die Zahl). Welche Knöpfe in die Leiste kommen, bestimmt Einstellungen → Knöpfe: die eingeschalteten, in der Reihenfolge Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.
+- Kacheln etwa 159 x 159 mit grösserem Seitenrand (40), kleine Karten mit demselben Rand. Kopfzeile mit «Wänus'» und kleinem Butler.
+- Die Grössen sind aus einem Screenshot von Zeit Butler gemessen, nicht aus dessen Code (privates Repo), also Näherungswerte.
+- «Neue Karte» sitzt über der Leiste.
+
 ## 0.4.0.0 (2026-12-14): Einstellungen und Funktionsleiste
 
 Art: Funktion (zuerst nur in der Testversion)

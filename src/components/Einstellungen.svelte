@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/db';
-  import { ANSICHTEN, KNOEPFE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
+  import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
@@ -105,8 +105,8 @@
     </ul>
     <button class="knopf haupt voll" onclick={onNeueRubrik}>＋ Neue Rubrik</button>
   {:else if aktiv === 'knoepfe'}
-    <p class="hilfe">Diese Knöpfe liegen oben auf der Startseite und in jeder Rubrik. Tippen schaltet ein oder aus.</p>
-    {#each KNOEPFE as k (k.id)}
+    <p class="hilfe">Diese Knöpfe liegen als Leiste unten. Es passen vier hinein, auf der Startseite drei plus die Einstellungen. Es zählen die eingeschalteten von oben nach unten in der Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
+    {#each [...KNOEPFE].sort((a, b) => LEISTE_REIHENFOLGE.indexOf(a.id) - LEISTE_REIHENFOLGE.indexOf(b.id)) as k (k.id)}
       <div class="zeile">
         <div class="text"><strong>{k.name}</strong><span>{k.info}</span></div>
         <button class="wertknopf" role="switch" aria-checked={knopfAn(knoepfe, k.id)} onclick={() => onKnopf(k.id)}>{knopfAn(knoepfe, k.id) ? 'Ein' : 'Aus'}</button>

@@ -295,6 +295,7 @@
       onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
       onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
       onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onHaus={() => gehe({ art: 'liste' })}
     />
   {:else if RUBRIKEN_SICHTBAR}
@@ -320,6 +321,7 @@
       onEinstellungen={() => gehe({ art: 'einstellungen' })}
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
       onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onSicherung={() => gehe({ art: 'sicherung' })}
     />
     {#if ansicht.art === 'einstellungen'}

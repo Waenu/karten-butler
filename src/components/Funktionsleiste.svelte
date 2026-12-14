@@ -1,6 +1,19 @@
 <script lang="ts">
   import Symbol, { type SymbolName } from './Symbol.svelte';
-  import { ANSICHTEN, KNOEPFE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
+  import {
+    ANSICHTEN,
+    LEISTE_REIHENFOLGE,
+    MAX_KNOEPFE,
+    SCHRIFTEN,
+    SORTIERUNGEN,
+    THEMEN,
+    knopfAn,
+    type KartenAnsicht,
+    type KnopfId,
+    type Schrift,
+    type Sortierung,
+    type Thema,
+  } from '../lib/einstellungen';
 
   let {
     knoepfe,
@@ -8,14 +21,17 @@
     ansicht,
     thema,
     schrift,
+    spalten,
     sucheOffen,
     zeigeHaus,
     zeigeKartenKnoepfe,
+    onEinstellungen,
     onSuche,
     onThema,
     onSortieren,
     onAnsicht,
     onSchrift,
+    onSpalten,
     onHaus,
   }: {
     knoepfe: number;
@@ -23,72 +39,129 @@
     ansicht: KartenAnsicht;
     thema: Thema;
     schrift: Schrift;
+    spalten: 2 | 3;
     sucheOffen: boolean;
     /** Haus nur ausserhalb der Startseite */
     zeigeHaus: boolean;
     /** Sortieren und Ansicht betreffen Karten und gehören nur in eine Rubrik */
     zeigeKartenKnoepfe: boolean;
+    /** Nur auf der Startseite: der letzte Platz gehört den Einstellungen */
+    onEinstellungen?: () => void;
     onSuche: () => void;
     onThema: () => void;
     onSortieren: () => void;
     onAnsicht: () => void;
     onSchrift: () => void;
+    onSpalten: () => void;
     onHaus: () => void;
   } = $props();
 
-  const themaName = $derived(THEMEN.find((t) => t.id === thema)?.name ?? '');
-  const themaSymbol: SymbolName = $derived(thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond');
-  const sortName = $derived(SORTIERUNGEN.find((s) => s.id === sortierung)?.name ?? '');
-  const ansichtName = $derived(ANSICHTEN.find((a) => a.id === ansicht)?.name ?? '');
-  const schriftName = $derived(SCHRIFTEN.find((s) => s.id === schrift)?.name ?? '');
-  const sortKurz = $derived(SORTIERUNGEN.find((s) => s.id === sortierung)?.kurz ?? '');
-  // KNOEPFE nur zur Sicherheit importiert, damit eine neue Knopf-Kennung hier auffällt.
-  void KNOEPFE;
+  interface Eintrag {
+    id: string;
+    symbol: SymbolName;
+    text?: string;
+    label: string;
+    aktiv?: boolean;
+    tu: () => void;
+  }
+
+  const alle: Record<KnopfId, () => Eintrag | undefined> = {
+    haus: () => (zeigeHaus ? { id: 'haus', symbol: 'haus', label: 'Zur Startseite', tu: onHaus } : undefined),
+    suche: () => ({ id: 'suche', symbol: 'suche', label: `Suche ${sucheOffen ? 'ausblenden' : 'einblenden'}`, aktiv: sucheOffen, tu: onSuche }),
+    sortieren: () => {
+      if (!zeigeKartenKnoepfe) return undefined;
+      const s = SORTIERUNGEN.find((x) => x.id === sortierung);
+      return { id: 'sortieren', symbol: 'sortieren', text: s?.kurz, label: `Sortierung: ${s?.name}. Tippen für die nächste`, tu: onSortieren };
+    },
+    ansicht: () =>
+      zeigeKartenKnoepfe
+        ? { id: 'ansicht', symbol: ansicht === 0 ? 'liste' : 'karten', label: `Ansicht: ${ANSICHTEN.find((x) => x.id === ansicht)?.name}. Tippen zum Wechseln`, tu: onAnsicht }
+        : undefined,
+    schrift: () => ({ id: 'schrift', symbol: 'schrift', label: `Schriftgrösse: ${SCHRIFTEN.find((x) => x.id === schrift)?.name}. Tippen zum Wechseln`, tu: onSchrift }),
+    thema: () => ({
+      id: 'thema',
+      symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond',
+      label: `Darstellung: ${THEMEN.find((x) => x.id === thema)?.name}. Tippen zum Wechseln`,
+      tu: onThema,
+    }),
+    spalten: () => ({ id: 'spalten', symbol: spalten === 2 ? 'spalten2' : 'spalten3', label: `${spalten} Spalten. Tippen zum Wechseln`, tu: onSpalten }),
+  };
+
+  const eintraege = $derived.by(() => {
+    const liste = LEISTE_REIHENFOLGE.filter((id) => knopfAn(knoepfe, id))
+      .map((id) => alle[id]())
+      .filter((e): e is Eintrag => e !== undefined);
+    // Mit Einstellungen-Knopf bleiben drei Plätze für die übrigen.
+    return liste.slice(0, onEinstellungen ? MAX_KNOEPFE - 1 : MAX_KNOEPFE);
+  });
 </script>
 
 <div class="leiste" role="toolbar" aria-label="Funktionen">
-  {#if zeigeHaus && knopfAn(knoepfe, 'haus')}
-    <button class="iconknopf" onclick={onHaus} aria-label="Zur Startseite"><Symbol name="haus" /></button>
-  {/if}
-  {#if knopfAn(knoepfe, 'suche')}
-    <button class="iconknopf" class:aktiv={sucheOffen} onclick={onSuche} aria-label="Suche {sucheOffen ? 'ausblenden' : 'einblenden'}" aria-pressed={sucheOffen}><Symbol name="suche" /></button>
-  {/if}
-  {#if zeigeKartenKnoepfe && knopfAn(knoepfe, 'sortieren')}
-    <button class="iconknopf mitText" onclick={onSortieren} aria-label="Sortierung: {sortName}. Tippen für die nächste">
-      <Symbol name="sortieren" /><span class="kurz">{sortKurz}</span>
-    </button>
-  {/if}
-  {#if zeigeKartenKnoepfe && knopfAn(knoepfe, 'ansicht')}
-    <button class="iconknopf" onclick={onAnsicht} aria-label="Ansicht: {ansichtName}. Tippen zum Wechseln"><Symbol name={ansicht === 0 ? 'liste' : 'karten'} /></button>
-  {/if}
-  {#if knopfAn(knoepfe, 'schrift')}
-    <button class="iconknopf" onclick={onSchrift} aria-label="Schriftgrösse: {schriftName}. Tippen zum Wechseln"><Symbol name="schrift" /></button>
-  {/if}
-  {#if knopfAn(knoepfe, 'thema')}
-    <button class="iconknopf" onclick={onThema} aria-label="Darstellung: {themaName}. Tippen zum Wechseln"><Symbol name={themaSymbol} /></button>
-  {/if}
+  <div class="reihe">
+    {#each eintraege as e (e.id)}
+      <button class="gross" class:aktiv={e.aktiv} onclick={e.tu} aria-label={e.label} aria-pressed={e.aktiv}>
+        <Symbol name={e.symbol} />
+        {#if e.text}<span class="kurz">{e.text}</span>{/if}
+      </button>
+    {/each}
+    {#if onEinstellungen}
+      <button class="gross" onclick={onEinstellungen} aria-label="Einstellungen"><Symbol name="regler" /></button>
+    {/if}
+  </div>
 </div>
 
 <style>
+  /* Grösse wie in Zeit Butler (aus einem Screenshot gemessen): Knopf etwa 73 x 64, Abstand 14, Radius 18 */
   .leiste {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-    margin: 2px 0 10px;
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 0 calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+    pointer-events: none;
   }
-  .aktiv {
+  .reihe {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+  }
+  .gross {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    border: 1px solid var(--linie);
+    border-radius: 18px;
+    background: var(--flaeche);
+    color: var(--symbol);
+  }
+  .gross.aktiv {
     background: var(--knopf);
   }
-  .mitText {
-    width: auto;
-    min-width: 44px;
-    padding: 0 8px 0 4px;
-    gap: 2px;
-    grid-auto-flow: column;
+  .gross :global(svg) {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .gross:focus-visible {
+    outline: 3px solid #3568c9;
+    outline-offset: 2px;
   }
   .kurz {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
   }
 </style>

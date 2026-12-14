@@ -6,7 +6,7 @@
   import { Ziehen } from '../lib/ziehen.svelte';
   import Funktionsleiste from './Funktionsleiste.svelte';
   import Kartenzeilen from './Kartenzeilen.svelte';
-  import Symbol from './Symbol.svelte';
+  import Butler from './Butler.svelte';
 
   const NEU_ID = '__neu';
 
@@ -32,6 +32,7 @@
     onEinstellungen,
     onThema,
     onSchrift,
+    onSpalten,
     onSicherung,
   }: {
     rubriken: Rubrik[];
@@ -57,6 +58,7 @@
     onEinstellungen: () => void;
     onThema: () => void;
     onSchrift: () => void;
+    onSpalten: () => void;
     onSicherung: () => void;
   } = $props();
 
@@ -95,8 +97,11 @@
 </script>
 
 <header class="kopf">
-  <h1>Karten Butler</h1>
-  <button class="iconknopf" onclick={onEinstellungen} aria-label="Einstellungen"><Symbol name="regler" /></button>
+  <div class="titel">
+    <span class="klein">Wänus'</span>
+    <h1>Karten Butler</h1>
+  </div>
+  <div class="butler" aria-hidden="true"><Butler /></div>
 </header>
 
 <Funktionsleiste
@@ -105,9 +110,11 @@
   {ansicht}
   {thema}
   {schrift}
+  {spalten}
   {sucheOffen}
   zeigeHaus={false}
   zeigeKartenKnoepfe={false}
+  {onEinstellungen}
   onSuche={() => {
     sucheOffen = !sucheOffen;
     if (!sucheOffen) begriff = '';
@@ -116,6 +123,7 @@
   onSortieren={() => {}}
   onAnsicht={() => {}}
   {onSchrift}
+  {onSpalten}
   onHaus={() => {}}
 />
 
@@ -202,18 +210,37 @@
   .neukarte {
     position: fixed;
     right: max(16px, calc(50% - 204px));
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(100px + env(safe-area-inset-bottom));
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
   }
   .kopf {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 0 4px;
+    padding: 18px 8px 10px;
+  }
+  .titel {
+    display: grid;
+  }
+  .klein {
+    color: var(--text-leise);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.1;
   }
   h1 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+  .butler {
+    width: 104px;
+    flex: 0 0 auto;
+  }
+  .butler :global(.butler) {
+    width: 100%;
+    height: auto;
+    display: block;
   }
   .warnung {
     display: flex;
@@ -259,12 +286,12 @@
   .seitenblatt {
     flex: 0 0 100%;
     scroll-snap-align: start;
-    padding: 2px;
+    padding: 2px 24px;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
   .grid.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -290,9 +317,10 @@
   }
   .kn {
     font-weight: 800;
-    font-size: calc(1.45rem * 0.9);
+    font-size: 1.05rem;
     line-height: 1.15;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;

@@ -24,6 +24,7 @@
     onSortieren,
     onAnsicht,
     onSchrift,
+    onSpalten,
     onHaus,
   }: {
     titel: string;
@@ -44,6 +45,7 @@
     onSortieren: () => void;
     onAnsicht: () => void;
     onSchrift: () => void;
+    onSpalten: () => void;
     onHaus: () => void;
   } = $props();
 
@@ -68,6 +70,7 @@
   {ansicht}
   {thema}
   {schrift}
+  {spalten}
   {sucheOffen}
   zeigeHaus={true}
   zeigeKartenKnoepfe={true}
@@ -79,6 +82,7 @@
   {onSortieren}
   {onAnsicht}
   {onSchrift}
+  {onSpalten}
   {onHaus}
 />
 
@@ -153,7 +157,7 @@
   .neu {
     position: fixed;
     right: max(16px, calc(50% - 204px));
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(100px + env(safe-area-inset-bottom));
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
   }
 </style>

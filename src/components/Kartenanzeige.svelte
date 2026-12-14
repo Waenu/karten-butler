@@ -76,14 +76,17 @@
     padding: 0;
     display: grid;
     gap: 8px;
+    margin-top: 12px;
   }
   .anzeige.karten {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
+    padding: 0 24px;
   }
   .anzeige.karten.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+    padding: 0 8px;
   }
   .eintrag {
     min-width: 0;

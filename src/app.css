@@ -14,6 +14,7 @@
   --warn: #6b4a00;
   --ok-bg: #e2f4e6;
   --ok: #17602b;
+  --symbol: #3568c9;
   color-scheme: light;
 }
 
@@ -33,6 +34,7 @@
     --warn: #ffd98a;
     --ok-bg: #16301d;
     --ok: #9be0ae;
+    --symbol: #7aa2f7;
     color-scheme: dark;
   }
 }
@@ -53,6 +55,7 @@
   --warn: #ffd98a;
   --ok-bg: #16301d;
   --ok: #9be0ae;
+  --symbol: #7aa2f7;
   color-scheme: dark;
 }
 
@@ -87,7 +90,7 @@ button {
 .seite {
   max-width: 440px;
   margin: 0 auto;
-  padding: 0 16px calc(96px + env(safe-area-inset-bottom));
+  padding: 0 16px calc(150px + env(safe-area-inset-bottom));
 }
 
 .knopf {
