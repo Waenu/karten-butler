@@ -129,7 +129,7 @@
     </p>
     <div class="zeile">
       <div class="text"><strong>Erinnerung</strong><span>Hinweis auf der Startseite, wenn das letzte Backup so alt ist und es Änderungen gibt. «Später» blendet ihn einen Tag aus.</span></div>
-      <button class="wertknopf" onclick={() => onBackupTage(BACKUP_TAGE_WAHL[(BACKUP_TAGE_WAHL.indexOf(backupTage) + 1) % BACKUP_TAGE_WAHL.length] ?? 7)}>{backupTage > 0 ? `${backupTage} Tage` : 'Aus'}</button>
+      <button class="wertknopf" onclick={() => onBackupTage(BACKUP_TAGE_WAHL[(BACKUP_TAGE_WAHL.indexOf(backupTage) + 1) % BACKUP_TAGE_WAHL.length] ?? 30)}>{backupTage > 0 ? `${backupTage} Tage` : 'Aus'}</button>
     </div>
     <div class="knoepfe">
       <button class="knopf haupt voll" onclick={onSicherung}>Backup erstellen</button>

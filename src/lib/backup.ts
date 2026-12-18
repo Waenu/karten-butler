@@ -14,6 +14,8 @@ export const MIN_PASSWORT = 10;
 export const STANDARD_ITER = 600_000;
 const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
+/** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
+export const BACKUP_SCHEMA = 2;
 
 export class BackupFehler extends Error {
   constructor(message: string) {
@@ -87,7 +89,7 @@ export async function verschluessle(
   jetzt = Date.now(),
   rubriken: readonly Rubrik[] = [],
 ): Promise<string> {
-  return verschluesseleInhalt({ format: 2, exportiertAm: jetzt, karten, rubriken }, passwort, iter);
+  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken }, passwort, iter);
 }
 
 /** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */

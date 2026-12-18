@@ -2,6 +2,26 @@
 
 Neueste Version oben.
 
+## 0.6.0.0 (2026-12-18): In Drive sichern (Backup-Hub)
+
+Art: Funktion (zuerst nur in der Testversion)
+
+- Neu: Knopf «In Drive sichern» neben «Datei» und «Teilen» (Einstellungen → Backup → Backup erstellen). Du tippst das Passwort wie bisher, die App verschlüsselt wie bisher und schickt **denselben verschlüsselten Text** ans gemeinsame Backup-Hub (Standard v1) in deinem Drive. Mitgeschickt werden die Zahl der Karten (ohne gelöschte), App-Version und Schema-Nummer 2. Kein Passwort und kein Schlüssel für die Verschlüsselung liegt auf dem Gerät.
+- Nur auf Knopfdruck: kein Senden im Hintergrund, kein Lebenszeichen, kein «ungesichert seit». Darum erinnert das Hub nicht selbst, es erinnert die App.
+- Neu: Abschnitt «4. Drive-Hub» auf «Backup und Abgleich»: Adresse und Schlüssel des Hubs einmal eingeben (nur Gerätespeicher unter eigenem Namen, nie im Backup, nie in der Datenbank), «Verbindung prüfen» (sendet keine Daten) und «Von diesem Gerät entfernen». Die Testversion sendet unter «Karten Butler Test» und hat eigene Schlüssel im Gerätespeicher.
+- Meldung nach dem Senden: gesichert (mit Uhrzeit und Kartenzahl), nicht gesichert mit Grund (keine Verbindung, Zeitüberschreitung, Schlüssel falsch, App-Name unbekannt, Antwort nicht lesbar, über 10 MB) oder vom Hub nicht übernommen (verdächtig, die Kartenzahl ist stark gefallen). Bei «verdächtig» gibt es «Trotzdem sichern …» mit Rückfrage. Der Text bleibt bis dahin nur im Arbeitsspeicher. Nur ein erfolgreiches Senden zählt als «Letztes Backup».
+- Erinnerung: Vorgabe jetzt 30 Tage statt 7 (einmal im Monat), weiterhin nur bei Änderungen seit dem letzten Backup. Wer den Wert schon eingestellt hat, behält ihn.
+- Technisch: `src/lib/hub/hubClient.ts` unverändert aus dem Backup-Hub-Paket 0.3.1.1. `BACKUP_SCHEMA = 2` als benannte Konstante, das Format bleibt unverändert, Format 1 und 2 sind weiter lesbar.
+
+Geprüft:
+- Typprüfung und Unit-Tests mit einer Nachbildung des Hubs und erfundenen Karten: gesendeter Text ist byte-gleich mit dem Dateitext, Kartenzahl ohne gelöschte, Schema und App-Name, kein Passwort in der Anfrage, Text lässt sich mit dem Passwort wie eine Datei einlesen, unveränderter Stand, Quarantäne und «Trotzdem» (force), falscher Schlüssel, keine Verbindung, Zeitüberschreitung, unlesbare Antwort, Verbindungsprüfung ohne Daten, Adressprüfung, Gerätespeicher.
+
+Nicht geprüft:
+- Das echte Hub und das echte Drive (nur die Nachbildung nach STANDARD.md). Ob Google die Weiterleitung aus Samsung Internet so beantwortet, wie der Standard es beschreibt.
+- Samsung Internet auf dem Handy (Eingabe, Tastatur, Passwortfelder).
+- Das Verhalten des Hubs bei einem Backup, das nur aus verschlüsseltem Text besteht, ausser Grösse und Kartenzahl (wie viel Rückgang es genau als verdächtig wertet, ist aus dem Standard übernommen, nicht am echten Hub geprüft).
+- Dunkelmodus der neuen Abschnitte.
+
 ## 0.5.0.0 (2026-12-14): Backup-Erinnerung, Wiederherstellen, Schutz beim Abgleich
 
 Art: Funktion (zuerst nur in der Testversion)

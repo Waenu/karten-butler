@@ -1,6 +1,9 @@
 <script lang="ts">
   import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
   import { onMount } from 'svelte';
+  import { VERSION } from '../lib/version';
+  import { HUB_APP_NAME, ladeHubEinstellung, loescheHubEinstellung, normalisiereHubUrl, speichereHubEinstellung, type HubEinstellung } from '../lib/hub/hubEinstellung';
+  import { pruefeVerbindung, sendeAnHub, zaehleKarten } from '../lib/hub/hubSicherung';
   import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, kartenSchreiben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck } from '../lib/db';
 
   let {
@@ -31,9 +34,16 @@
   let sichereFehler = $state('');
   let sichereOk = $state('');
 
-  async function sichern(modus: 'datei' | 'teilen') {
+  // Hub (Drive): der verschlüsselte Text, den das Hub nicht übernommen hat. Nur im Speicher, bis du entscheidest.
+  let hub = $state<HubEinstellung | null>(ladeHubEinstellung());
+  let gehalten = $state<{ text: string; anzahl: number; grund: string } | null>(null);
+  let trotzdemSicher = $state(false);
+
+  async function sichern(modus: 'datei' | 'teilen' | 'drive') {
     sichereFehler = '';
     sichereOk = '';
+    gehalten = null;
+    trotzdemSicher = false;
     const f = pruefePasswort(pw1);
     if (f) {
       sichereFehler = f;
@@ -48,6 +58,22 @@
       const roh = await alleKartenRoh();
       const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh());
       const name = backupDateiname();
+      if (modus === 'drive') {
+        if (!hub) {
+          sichereFehler = 'Das Hub ist nicht eingerichtet (Abschnitt 4).';
+          return;
+        }
+        const anzahlKarten = zaehleKarten(roh);
+        const r = await sendeAnHub(text, anzahlKarten, hub, VERSION);
+        if (r.art === 'gesichert') {
+          await hubErfolg(anzahlKarten, r.unveraendert);
+        } else if (r.art === 'verdaechtig') {
+          gehalten = { text, anzahl: anzahlKarten, grund: r.grund };
+        } else {
+          sichereFehler = `Nicht gesichert: ${r.text} Es wurde kein Backup vermerkt.`;
+        }
+        return;
+      }
       if (modus === 'datei') {
         const blob = new Blob([text], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
@@ -79,6 +105,84 @@
     } finally {
       sichereLaeuft = false;
     }
+  }
+
+  async function hubErfolg(anzahlKarten: number, unveraendert: boolean) {
+    await metaSchreiben(META_LETZTES_BACKUP, Date.now());
+    pw1 = '';
+    pw2 = '';
+    gehalten = null;
+    trotzdemSicher = false;
+    sichereOk = `Im Drive gesichert (${HUB_APP_NAME}): ${anzahlKarten} ${anzahlKarten === 1 ? 'Karte' : 'Karten'}, ${new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })} Uhr.${unveraendert ? ' Das Hub hatte genau diesen Stand schon.' : ''}`;
+    await onAktualisiert();
+  }
+
+  async function trotzdemSichern() {
+    if (!gehalten || !hub) return;
+    sichereFehler = '';
+    sichereLaeuft = true;
+    try {
+      const r = await sendeAnHub(gehalten.text, gehalten.anzahl, hub, VERSION, { force: true });
+      if (r.art === 'gesichert') await hubErfolg(gehalten.anzahl, r.unveraendert);
+      else if (r.art === 'verdaechtig') sichereFehler = 'Das Hub hat den Stand auch mit «Trotzdem sichern» nicht als guten Stand übernommen.';
+      else sichereFehler = `Nicht gesichert: ${r.text} Es wurde kein Backup vermerkt.`;
+    } finally {
+      sichereLaeuft = false;
+    }
+  }
+
+  // ---- Hub einrichten ----
+  let urlEin = $state('');
+  let tokenEin = $state('');
+  let hubFehler = $state('');
+  let hubOk = $state('');
+  let hubPruefLaeuft = $state(false);
+  let hubEntfernenSicher = $state(false);
+
+  function hubSpeichern() {
+    hubFehler = '';
+    hubOk = '';
+    const url = normalisiereHubUrl(urlEin);
+    if (!url) {
+      hubFehler = 'Die Adresse muss mit https://script.google.com/ beginnen und auf /exec enden.';
+      return;
+    }
+    const token = tokenEin.trim();
+    if (!token) {
+      hubFehler = 'Bitte den Schlüssel eintragen.';
+      return;
+    }
+    try {
+      speichereHubEinstellung({ url, token });
+    } catch {
+      hubFehler = 'Der Gerätespeicher lässt sich nicht beschreiben (privates Fenster?). Nichts gespeichert.';
+      return;
+    }
+    hub = { url, token };
+    urlEin = '';
+    tokenEin = '';
+    hubOk = 'Gespeichert, nur auf diesem Gerät. «Verbindung prüfen» zeigt, ob es klappt.';
+  }
+  async function hubPruefen() {
+    if (!hub) return;
+    hubFehler = '';
+    hubOk = '';
+    hubPruefLaeuft = true;
+    try {
+      const r = await pruefeVerbindung(hub);
+      if (r.ok) hubOk = `Verbindung steht, Hub Version ${r.version}. Es wurden keine Daten gesendet.`;
+      else hubFehler = r.text;
+    } finally {
+      hubPruefLaeuft = false;
+    }
+  }
+  function hubEntfernen() {
+    loescheHubEinstellung();
+    hub = null;
+    hubEntfernenSicher = false;
+    gehalten = null;
+    hubFehler = '';
+    hubOk = 'Adresse und Schlüssel sind von diesem Gerät entfernt. Die Sicherungen im Drive bleiben.';
   }
 
   // ---- Backup einlesen ----
@@ -219,8 +323,28 @@
       {#if kannTeilen}
         <button class="knopf" type="button" disabled={sichereLaeuft} onclick={() => sichern('teilen')}>Teilen</button>
       {/if}
+      {#if hub}
+        <button class="knopf" type="button" disabled={sichereLaeuft} onclick={() => sichern('drive')}>In Drive sichern</button>
+      {/if}
     </div>
   </form>
+  {#if gehalten}
+    <div class="fehler" role="alert">
+      <p>Das Hub hat den Stand <strong>nicht übernommen</strong> (verdächtig): {gehalten.grund} Es wurde kein Backup vermerkt.</p>
+      <p>Prüfe, ob wirklich so viele Karten fehlen sollen. Stimmt alles, kannst du den Stand trotzdem sichern. Er wird dann der neue gute Stand.</p>
+      {#if trotzdemSicher}
+        <div class="aktionen">
+          <button class="knopf haupt" type="button" disabled={sichereLaeuft} onclick={trotzdemSichern}>Ja, trotzdem sichern ({gehalten.anzahl} Karten)</button>
+          <button class="knopf" type="button" onclick={() => { trotzdemSicher = false; gehalten = null; }}>Verwerfen</button>
+        </div>
+      {:else}
+        <div class="aktionen">
+          <button class="knopf" type="button" onclick={() => (trotzdemSicher = true)}>Trotzdem sichern …</button>
+          <button class="knopf" type="button" onclick={() => (gehalten = null)}>Verwerfen</button>
+        </div>
+      {/if}
+    </div>
+  {/if}
   {#if sichereFehler}<p class="fehler" role="alert">{sichereFehler}</p>{/if}
   {#if sichereOk}<p class="ok" role="status">{sichereOk}</p>{/if}
 </section>
@@ -308,6 +432,41 @@
     <p class="stand">Noch kein Stand abgelegt.</p>
   {/if}
   {#if zurueckMeldung}<p class="ok" role="status">{zurueckMeldung}</p>{/if}
+</section>
+
+<section>
+  <h2>4. Drive-Hub</h2>
+  <p class="klein">
+    Schickt das verschlüsselte Backup (derselbe Text wie die Datei, mit deinem Passwort) auf Knopfdruck ans gemeinsame Backup-Hub in
+    deinem Google Drive. Es wird nie von selbst gesendet. Adresse und Schlüssel bleiben nur auf diesem Gerät, nie im Backup. Löschst du
+    die Websitedaten, trägst du sie neu ein. Ordner im Drive: «{HUB_APP_NAME}».
+  </p>
+  {#if hub}
+    <p class="stand">Eingerichtet. Der Knopf «In Drive sichern» steht in Abschnitt 1.</p>
+    <div class="aktionen">
+      <button class="knopf" type="button" disabled={hubPruefLaeuft} onclick={hubPruefen}>{hubPruefLaeuft ? 'Prüft …' : 'Verbindung prüfen'}</button>
+      {#if hubEntfernenSicher}
+        <button class="knopf haupt" type="button" onclick={hubEntfernen}>Ja, entfernen</button>
+        <button class="knopf" type="button" onclick={() => (hubEntfernenSicher = false)}>Abbrechen</button>
+      {:else}
+        <button class="knopf" type="button" onclick={() => (hubEntfernenSicher = true)}>Von diesem Gerät entfernen</button>
+      {/if}
+    </div>
+  {:else}
+    <form onsubmit={(e) => { e.preventDefault(); hubSpeichern(); }}>
+      <label>
+        <span>Adresse des Hubs (endet auf /exec)</span>
+        <input type="text" bind:value={urlEin} autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </label>
+      <label>
+        <span>Schlüssel</span>
+        <input type="password" bind:value={tokenEin} autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </label>
+      <div class="aktionen"><button class="knopf haupt" type="submit">Speichern</button></div>
+    </form>
+  {/if}
+  {#if hubFehler}<p class="fehler" role="alert">{hubFehler}</p>{/if}
+  {#if hubOk}<p class="ok" role="status">{hubOk}</p>{/if}
 </section>
 
 <style>

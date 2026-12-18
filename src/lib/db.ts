@@ -68,7 +68,7 @@ export const META_KNOEPFE = 'knoepfe';
 export const META_BACKUP_TAGE = 'backupTage';
 /** Bis dahin (Millisekunden) ist die Backup-Erinnerung mit «Später» ausgeblendet. */
 export const META_BACKUP_SPAETER = 'backupSpaeter';
-export const BACKUP_TAGE_STANDARD = 7;
+export const BACKUP_TAGE_STANDARD = 30;
 export const TAG_MS = 86_400_000;
 
 export interface Meta {
