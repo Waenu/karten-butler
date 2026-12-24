@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.9.0.0 (2026-12-24): Einstellungen wie Zeit Butler
+
+Art: neue Funktion (zuerst nur in der Testversion)
+
+- Die Einstellungen sind keine Schublade mehr, sondern eine eigene Seite: oben links Haus (zur Startseite), in der Mitte der Bereich, rechts die Suche. Darunter die Reiter mit Pfeilen, dann die Zeilen «Bezeichnung links, Knopf rechts».
+- Unten «‹ Alle Bereiche»: eine Übersicht mit einem Knopf pro Bereich (Allgemein, Kacheln, Knöpfe, Sicherung, Info).
+- Suche über alle Einstellungen: tippst du ein Wort, bleiben nur die passenden Zeilen stehen. Ohne Treffer steht «Keine Einstellung gefunden».
+- Unten steht die Version. «Standard speichern/Wiederherstellen» aus Zeit Butler habe ich bewusst nicht übernommen.
+- Die Bereiche und ihr Inhalt sind unverändert, nur die Hülle ist neu.
+
+Geprüft: Typprüfung, Unit-Tests, Browser (Pixel-7-Fenster): Seite füllt den Bildschirm, Titel, Reiter, Übersicht, Suche mit und ohne Treffer, Haus schliesst, keine Konsolenfehler, dazu alle älteren Browser-Tests.
+
+Nicht geprüft: Samsung Internet auf dem Handy, Querformat, Schrift «Sehr gross» in der Übersicht.
+
 ## 0.8.1.0 (2026-12-24): «Sichern» und Dateiname mit Zeit und Text
 
 Art: funktionelle Änderung und Text (zuerst nur in der Testversion)

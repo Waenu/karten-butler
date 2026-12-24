@@ -5,7 +5,8 @@
   import { BACKUP_SICHTBAR } from '../lib/variante';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
-  import Sheet from './Sheet.svelte';
+  import Symbol from './Symbol.svelte';
+  import { tick } from 'svelte';
 
   let {
     reiter,
@@ -77,14 +78,46 @@
   ]);
   const aktiv = $derived(alleReiter.some((r) => r.id === reiter) ? reiter : 'allgemein');
 
+  // Übersicht aller Bereiche (wie «Alle Bereiche» in Zeit Butler) und Suche über alle Einstellungen
+  let uebersicht = $state(false);
+  let suche = $state(false);
+  let begriff = $state('');
+  let sucheFeld = $state<HTMLInputElement>();
+  let liste = $state<HTMLElement>();
+  let keinTreffer = $state(false);
+  function schliesseSuche() {
+    suche = false;
+    begriff = '';
+  }
+  $effect(() => {
+    if (suche) void tick().then(() => sucheFeld?.focus());
+  });
+  // Zeilen ausblenden, die nicht zum Suchtext passen; leere Gruppen mit
+  $effect(() => {
+    if (!suche || !liste) return;
+    const q = begriff.trim().toLocaleLowerCase('de-CH');
+    void tick().then(() => {
+      let treffer = 0;
+      for (const g of liste!.querySelectorAll<HTMLElement>('.gruppe')) {
+        let hier = 0;
+        for (const z of g.querySelectorAll<HTMLElement>('.zeile')) {
+          const passt = q === '' || (z.textContent ?? '').toLocaleLowerCase('de-CH').includes(q);
+          z.hidden = !passt;
+          if (passt) hier++;
+        }
+        for (const x of g.querySelectorAll<HTMLElement>('.hilfe, .rubriken, .knoepfe, .voll')) x.hidden = q !== '';
+        g.hidden = q !== '' && hier === 0;
+        treffer += hier;
+      }
+      keinTreffer = q !== '' && treffer === 0;
+    });
+  });
+
   const weiter = (liste: readonly { id: number }[], id: number): number => naechste(liste, id).id;
   const datum = (t: number) => new Date(t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
 </script>
 
-<Sheet titel="Einstellungen" {onSchliessen}>
-  <ReiterLeiste reiter={alleReiter} {aktiv} onWaehle={onReiter} />
-
-  {#if aktiv === 'allgemein'}
+{#snippet inhaltAllgemein()}
     <div class="zeile">
       <div class="text"><strong>Darstellung</strong><span>Hell, Dunkel oder wie das Handy.</span></div>
       <button class="wertknopf" onclick={() => onThema(weiter(THEMEN, thema) as Thema)}>{THEMEN[thema].name}</button>
@@ -105,7 +138,8 @@
       <div class="text"><strong>Spalten</strong><span>Für Kacheln und kleine Karten.</span></div>
       <button class="wertknopf" onclick={() => onSpalten(spalten === 2 ? 3 : 2)}>{spalten} Spalten</button>
     </div>
-  {:else if aktiv === 'kacheln'}
+  {/snippet}
+{#snippet inhaltKacheln()}
     <p class="hilfe">Tippen: Name und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>
     <ul class="rubriken">
       {#each rubriken as r (r.id)}
@@ -118,7 +152,8 @@
       {/each}
     </ul>
     <button class="knopf haupt voll" onclick={onNeueRubrik}>＋ Neue Rubrik</button>
-  {:else if aktiv === 'knoepfe'}
+  {/snippet}
+{#snippet inhaltKnoepfe()}
     <p class="hilfe">Auf der Startseite hat die Leiste acht Plätze in zwei Reihen. Einen Knopf 1 Sekunde halten und auf einen anderen Platz oder in eine Lücke ziehen. «Neue Karte» ist immer da. Der Knopf «Einstellungen» ist nur auf Wunsch in der Leiste (unten). Sonst öffnest du die Einstellungen in einer Rubrik oben rechts. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
     <div class="zeile">
       <div class="text"><strong>Leiste auf der Startseite</strong><span>Unten fest oder oben unter dem Kopf.</span></div>
@@ -130,7 +165,8 @@
         <button class="wertknopf" role="switch" aria-checked={knopfAn(knoepfe, k.id)} onclick={() => onKnopf(k.id)}>{knopfAn(knoepfe, k.id) ? 'Ein' : 'Aus'}</button>
       </div>
     {/each}
-  {:else if aktiv === 'backup'}
+  {/snippet}
+{#snippet inhaltSicherung()}
     <p class="hilfe">
       {letztesBackup === undefined ? 'Noch nie gesichert.' : `Letzte Sicherung: ${datum(letztesBackup)}.`}
       {offen > 0 ? (letztesBackup === undefined ? '' : ` ${offen} Änderung${offen === 1 ? '' : 'en'} seither.`) : ' Alles gesichert.'}
@@ -149,13 +185,137 @@
         : 'Vor jedem Abgleich legt die App den alten Stand ab, damit du ihn zurückholen kannst.'}
       Das ersetzt keine Sicherung: Löschst du die Websitedaten des Browsers, ist auch dieser Stand weg.
     </p>
-  {:else}
+  {/snippet}
+{#snippet inhaltInfo()}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>
     <button class="knopf haupt voll" onclick={onInfo}>Kurzanleitung und Info</button>
+  {/snippet}
+
+{#snippet bereich(id: string)}
+  {#if id === 'allgemein'}{@render inhaltAllgemein()}
+  {:else if id === 'kacheln'}{@render inhaltKacheln()}
+  {:else if id === 'knoepfe'}{@render inhaltKnoepfe()}
+  {:else if id === 'backup'}{@render inhaltSicherung()}
+  {:else}{@render inhaltInfo()}
   {/if}
-</Sheet>
+{/snippet}
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (suche ? schliesseSuche() : onSchliessen())} />
+
+<div class="seite-einst" role="dialog" aria-modal="true" aria-label="Einstellungen">
+  <header class="kopfzeile">
+    <button class="iconknopf" onclick={onSchliessen} aria-label="Zur Startseite"><Symbol name="haus" /></button>
+    <h2>{suche ? 'Suche' : uebersicht ? 'Einstellungen' : alleReiter.find((r) => r.id === aktiv)?.name}</h2>
+    <button class="iconknopf" onclick={() => (suche ? schliesseSuche() : (suche = true))} aria-label={suche ? 'Suche schliessen' : 'Suchen'}><Symbol name={suche ? 'schliessen' : 'suche'} /></button>
+  </header>
+
+  {#if suche}
+    <input class="sucheingabe" type="search" placeholder="Einstellung suchen" aria-label="Einstellung suchen" autocomplete="off" bind:value={begriff} bind:this={sucheFeld} />
+  {:else if !uebersicht}
+    <ReiterLeiste reiter={alleReiter} {aktiv} onWaehle={(id) => { uebersicht = false; onReiter(id); }} />
+  {/if}
+
+  <div class="liste" bind:this={liste}>
+    {#if suche}
+      {#each alleReiter as r (r.id)}
+        <section class="gruppe" data-gruppe={r.id}>
+          <h3>{r.name}</h3>
+          {@render bereich(r.id)}
+        </section>
+      {/each}
+      <p class="hilfe nichts" hidden={!keinTreffer}>Keine Einstellung gefunden.</p>
+    {:else if uebersicht}
+      <div class="alle">
+        {#each alleReiter as r (r.id)}
+          <button class="knopf bereichknopf" onclick={() => { uebersicht = false; onReiter(r.id); }}>{r.name}</button>
+        {/each}
+      </div>
+    {:else}
+      {@render bereich(aktiv)}
+    {/if}
+  </div>
+
+  {#if !suche && !uebersicht}
+    <button class="knopf voll alle-bereiche" onclick={() => (uebersicht = true)}>‹  Alle Bereiche</button>
+  {/if}
+  <p class="version">Karten Butler · Version {VERSION}</p>
+</div>
 
 <style>
+  /* Eigene Seite wie in Zeit Butler: Kopf mit Haus links und Suche rechts, Reiter, Zeilen, unten «Alle Bereiche» */
+  .seite-einst {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 28px 12px calc(8px + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+  .kopfzeile {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 4px;
+  }
+  .kopfzeile h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--text-leise);
+  }
+  /* Die Suche blendet Zeilen per Attribut aus, das Svelte nicht sieht */
+  .seite-einst :global([hidden]) {
+    display: none !important;
+  }
+  .liste {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 2px;
+  }
+  .sucheingabe {
+    width: 100%;
+    min-height: 48px;
+    margin: 8px 0 4px;
+    padding: 10px 14px;
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+  }
+  .gruppe h3 {
+    margin: 14px 0 0;
+    font-size: 0.95rem;
+    color: var(--akzent);
+  }
+  .nichts {
+    text-align: center;
+    padding: 24px 0;
+  }
+  .alle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .bereichknopf {
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+  .alle-bereiche {
+    margin: 8px 0 4px;
+  }
+  .version {
+    margin: 4px 0 0;
+    text-align: center;
+    color: var(--text-leise);
+    font-size: 0.85rem;
+  }
   .zeile {
     display: flex;
     align-items: center;

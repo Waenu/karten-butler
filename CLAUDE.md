@@ -43,7 +43,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.6.0.1 | Layout wie in Zeit Butler (Werte aus dessen Quelltext: Farben, Knöpfe mit Goldrand, Kacheln, Leiste, Fenster; fertig, Testversion). Max Butler und Tschentomat folgen später |
 | 0.7.0.0 | Meine Farben: selbst gemischte Kachelfarben merken (bis 12), im Backup (Format 3) (fertig, Testversion) |
 | 0.8.0.0 | Startseite wie Zeit Butler: Kacheln auf Seiten ohne Scrollen (Rest nach rechts), Leiste mit acht Plätzen, Knöpfe verschiebbar mit Lücken, Leiste oben oder unten, kein Spruch, keine Kachel «Neue Rubrik», Einstellungen-Knopf nur auf Wunsch, sonst in der Rubrik oben rechts (fertig, Testversion) |
-| 0.9.0.0 | Einstellungen wie Zeit Butler (Übersicht der Bereiche, Reiter, Zeilen «Bezeichnung links, Knopf rechts», Suche, «‹ Alle Bereiche») |
+| 0.9.0.0 | Einstellungen wie Zeit Butler (Übersicht der Bereiche, Reiter, Zeilen «Bezeichnung links, Knopf rechts», Suche, «‹ Alle Bereiche»; fertig, Testversion) |
 | 0.10.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
 | 0.11.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
