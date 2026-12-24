@@ -64,6 +64,10 @@ export const META_ANSICHT = 'ansicht';
 export const META_THEMA = 'thema';
 export const META_SCHRIFT = 'schrift';
 export const META_KNOEPFE = 'knoepfe';
+/** Plätze der Leiste auf der Startseite (0.8.0.0), siehe startleiste.ts. Fehlt der Eintrag, gilt die Standardordnung. */
+export const META_LEISTE_LAYOUT = 'leisteLayout';
+/** 1 = Leiste oben unter dem Kopf, sonst unten */
+export const META_LEISTE_OBEN = 'leisteOben';
 /** Nach so vielen Tagen ohne Backup (bei Änderungen) erinnert die App. 0 = nicht erinnern. */
 export const META_BACKUP_TAGE = 'backupTage';
 /** Bis dahin (Millisekunden) ist die Backup-Erinnerung mit «Später» ausgeblendet. */

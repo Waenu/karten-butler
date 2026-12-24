@@ -30,7 +30,7 @@ export const SCHRIFTEN = [
 ] as const;
 export type Schrift = 0 | 1 | 2 | 3;
 
-export type KnopfId = 'suche' | 'thema' | 'sortieren' | 'ansicht' | 'schrift' | 'haus' | 'spalten';
+export type KnopfId = 'suche' | 'thema' | 'sortieren' | 'ansicht' | 'schrift' | 'haus' | 'spalten' | 'einstellungen';
 
 /** Knöpfe der Funktionsleiste: jeder lässt sich in den Einstellungen ein- und ausschalten. */
 export const KNOEPFE = [
@@ -41,12 +41,13 @@ export const KNOEPFE = [
   { id: 'schrift', bit: 16, name: 'Schriftgrösse', info: 'Wechselt zwischen klein, mittel, gross und sehr gross.', standard: true },
   { id: 'haus', bit: 32, name: 'Haus', info: 'Springt von jeder Rubrik zurück auf die Startseite.', standard: true },
   { id: 'spalten', bit: 64, name: 'Spalten', info: 'Wechselt zwischen 2 und 3 Spalten.', standard: true },
+  { id: 'einstellungen', bit: 128, name: 'Einstellungen', info: 'Knopf in der Leiste der Startseite. Aus: Die Einstellungen öffnest du in einer Rubrik oben rechts.', standard: false },
 ] as const;
 
 /** So viele Knöpfe passen in die Leiste unten. Es zählen die eingeschalteten, in dieser Reihenfolge. */
 export const MAX_KNOEPFE = 4;
 /** Reihenfolge in der Leiste unten (links nach rechts). */
-export const LEISTE_REIHENFOLGE: readonly KnopfId[] = ['haus', 'suche', 'sortieren', 'ansicht', 'schrift', 'thema', 'spalten'];
+export const LEISTE_REIHENFOLGE: readonly KnopfId[] = ['haus', 'suche', 'sortieren', 'ansicht', 'schrift', 'thema', 'spalten', 'einstellungen'];
 
 export const STANDARD_KNOEPFE: number = KNOEPFE.reduce((m, k) => (k.standard ? m | k.bit : m), 0);
 

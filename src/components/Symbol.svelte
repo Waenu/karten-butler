@@ -1,5 +1,5 @@
 <script lang="ts">
-  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3';
+  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus';
   let { name }: { name: SymbolName } = $props();
 </script>
 
@@ -30,6 +30,8 @@
     <rect x="4" y="4" width="6.5" height="16" rx="2" /><rect x="13.5" y="4" width="6.5" height="16" rx="2" />
   {:else if name === 'spalten3'}
     <rect x="2.5" y="4" width="5" height="16" rx="1.8" /><rect x="9.5" y="4" width="5" height="16" rx="1.8" /><rect x="16.5" y="4" width="5" height="16" rx="1.8" />
+  {:else if name === 'plus'}
+    <path d="M12 5v14M5 12h14" />
   {:else if name === 'links'}
     <path d="M15 5l-7 7 7 7" />
   {:else if name === 'rechts'}

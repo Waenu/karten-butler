@@ -84,6 +84,8 @@
       label: `Darstellung: ${THEMEN.find((x) => x.id === thema)?.name}. Tippen zum Wechseln`,
       tu: onThema,
     }),
+    // Der Knopf «Einstellungen» gehört nur in die Leiste der Startseite.
+    einstellungen: () => undefined,
     spalten: () => ({ id: 'spalten', symbol: spalten === 2 ? 'spalten2' : 'spalten3', label: `${spalten} Spalten. Tippen zum Wechseln`, tu: onSpalten }),
   };
 

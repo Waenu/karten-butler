@@ -9,6 +9,8 @@
     backupHinweis,
     schnappschussLesen,
     META_KNOEPFE,
+    META_LEISTE_LAYOUT,
+    META_LEISTE_OBEN,
     META_LETZTES_BACKUP,
     META_SCHRIFT,
     META_SORTIERUNG,
@@ -52,6 +54,7 @@
     type Sortierung,
     type Thema,
   } from './lib/einstellungen';
+  import { kodiere, plaetze } from './lib/startleiste';
   import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
@@ -80,6 +83,8 @@
   let roh = $state<Karte[]>([]);
   let rubrikenRoh = $state<Rubrik[]>([]);
   let farbenListe = $state<string[]>([]);
+  let leisteGespeichert = $state<number | undefined>(undefined);
+  let leisteOben = $state(false);
   let spalten = $state<2 | 3>(2);
   // Einstellungen (0.4.0.0): nur auf diesem Gerät gespeichert
   let knoepfe = $state(STANDARD_KNOEPFE);
@@ -141,6 +146,8 @@
     farbenListe = await meineFarben();
     spalten = (await metaLesen(META_SPALTEN)) === 3 ? 3 : 2;
     knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
+    leisteGespeichert = await metaLesen(META_LEISTE_LAYOUT);
+    leisteOben = (await metaLesen(META_LEISTE_OBEN)) === 1;
     sortierung = waehle([0, 1, 2] as const, await metaLesen(META_SORTIERUNG), 0);
     kartenAnsicht = waehle([0, 1] as const, await metaLesen(META_ANSICHT), 0);
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
@@ -232,6 +239,15 @@
     await rubrikenOrdnen(ids);
     await laden();
   }
+  const leistePlaetze = $derived(plaetze(knoepfe, leisteGespeichert, rubriken.length === 0));
+  async function setzeLeisteLayout(neu: number[]) {
+    leisteGespeichert = kodiere(neu);
+    await metaSchreiben(META_LEISTE_LAYOUT, leisteGespeichert);
+  }
+  async function setzeLeisteOben(oben: boolean) {
+    leisteOben = oben;
+    await metaSchreiben(META_LEISTE_OBEN, oben ? 1 : 0);
+  }
   async function setzeSpalten(n: 2 | 3) {
     spalten = n;
     await metaSchreiben(META_SPALTEN, n);
@@ -286,7 +302,7 @@
 
 {#if TESTVERSION}<div class="testband" role="note">TESTVERSION · eigene Daten</div>{/if}
 
-<main class="seite" class:mitband={TESTVERSION}>
+<main class="seite" class:mitband={TESTVERSION} class:start={RUBRIKEN_SICHTBAR && (ansicht.art === 'liste' || ansicht.art === 'einstellungen')}>
   {#if ladefehler}
     <p class="fehlerbox" role="alert">{ladefehler}</p>
   {:else if !geladen}
@@ -329,7 +345,10 @@
       {schrift}
       {spalten}
       onZurueck={zurueck}
-      onRubrikBearbeiten={rid === OHNE_RUBRIK ? undefined : () => gehe({ art: 'rubrikBearbeiten', id: rid })}
+      onEinstellungen={() => {
+        reiter = 'kacheln';
+        gehe({ art: 'einstellungen' });
+      }}
       onOeffne={oeffneKarte}
       onNeu={() => gehe({ art: 'neu', rubrikId: rid })}
       onOrdnen={ordneKarten}
@@ -348,6 +367,9 @@
       ohneRubrik={zahlen[OHNE_RUBRIK] ?? 0}
       {spalten}
       {knoepfe}
+      {leistePlaetze}
+      {leisteOben}
+      onLeisteLayout={setzeLeisteLayout}
       {sortierung}
       ansicht={kartenAnsicht}
       {thema}
@@ -359,7 +381,6 @@
       onOeffneRubrik={(id) => gehe({ art: 'rubrik', id })}
       onOeffneKarte={oeffneKarte}
       onNeueKarte={() => gehe({ art: 'neu' })}
-      onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
       onBearbeiteRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
       onOrdnen={ordnen}
       onEinstellungen={() => gehe({ art: 'einstellungen' })}
@@ -391,6 +412,8 @@
         onAnsicht={waehleAnsicht}
         onSpalten={setzeSpalten}
         onKnopf={schalteKnopf}
+        {leisteOben}
+        onLeisteOben={setzeLeisteOben}
         onRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
         onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
         onSicherung={() => gehe({ art: 'sicherung' })}
@@ -425,6 +448,10 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     text-align: center;
+  }
+  /* Die Startseite scrollt nie: Die Leiste ist fest, darunter braucht es keinen Platz */
+  .start {
+    padding-bottom: 0;
   }
   .mitband {
     padding-top: 28px;

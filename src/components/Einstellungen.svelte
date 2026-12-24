@@ -10,6 +10,8 @@
   let {
     reiter,
     knoepfe,
+    leisteOben,
+    onLeisteOben,
     sortierung,
     ansicht,
     thema,
@@ -37,6 +39,8 @@
   }: {
     reiter: string;
     knoepfe: number;
+    leisteOben: boolean;
+    onLeisteOben: (oben: boolean) => void;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -115,7 +119,11 @@
     </ul>
     <button class="knopf haupt voll" onclick={onNeueRubrik}>＋ Neue Rubrik</button>
   {:else if aktiv === 'knoepfe'}
-    <p class="hilfe">Diese Knöpfe liegen als Leiste unten. Es passen vier hinein, auf der Startseite drei plus die Einstellungen. Es zählen die eingeschalteten von oben nach unten in der Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
+    <p class="hilfe">Auf der Startseite hat die Leiste acht Plätze in zwei Reihen. Einen Knopf 1 Sekunde halten und auf einen anderen Platz oder in eine Lücke ziehen. «Neue Karte» ist immer da. Der Knopf «Einstellungen» ist nur auf Wunsch in der Leiste (unten). Sonst öffnest du die Einstellungen in einer Rubrik oben rechts. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
+    <div class="zeile">
+      <div class="text"><strong>Leiste auf der Startseite</strong><span>Unten fest oder oben unter dem Kopf.</span></div>
+      <button class="wertknopf" onclick={() => onLeisteOben(!leisteOben)}>{leisteOben ? 'Oben' : 'Unten'}</button>
+    </div>
     {#each [...KNOEPFE].sort((a, b) => LEISTE_REIHENFOLGE.indexOf(a.id) - LEISTE_REIHENFOLGE.indexOf(b.id)) as k (k.id)}
       <div class="zeile">
         <div class="text"><strong>{k.name}</strong><span>{k.info}</span></div>

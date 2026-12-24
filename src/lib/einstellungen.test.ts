@@ -42,9 +42,10 @@ describe('Sortierung', () => {
 });
 
 describe('Knöpfe und Werte', () => {
-  it('Standard: alle ausser Suche', () => {
+  it('Standard: alle ausser Suche und Einstellungen', () => {
     expect(knopfAn(STANDARD_KNOEPFE, 'suche')).toBe(false);
-    for (const x of KNOEPFE) if (x.id !== 'suche') expect(knopfAn(STANDARD_KNOEPFE, x.id)).toBe(true);
+    expect(knopfAn(STANDARD_KNOEPFE, 'einstellungen')).toBe(false);
+    for (const x of KNOEPFE) if (x.id !== 'suche' && x.id !== 'einstellungen') expect(knopfAn(STANDARD_KNOEPFE, x.id)).toBe(true);
   });
   it('schalten ist umkehrbar und ändert nur einen Knopf', () => {
     const an = knopfSchalten(STANDARD_KNOEPFE, 'suche');

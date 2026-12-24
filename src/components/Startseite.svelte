@@ -4,11 +4,11 @@
   import { knopfAn, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { filtere } from '../lib/suche';
   import { Ziehen } from '../lib/ziehen.svelte';
-  import Funktionsleiste from './Funktionsleiste.svelte';
+  import { onMount, tick } from 'svelte';
+  import { reihen, reihenProSeite } from '../lib/startleiste';
+  import Startleiste from './Startleiste.svelte';
   import Kartenzeilen from './Kartenzeilen.svelte';
   import Butler from './Butler.svelte';
-
-  const NEU_ID = '__neu';
 
   let {
     rubriken,
@@ -17,6 +17,8 @@
     ohneRubrik,
     spalten,
     knoepfe,
+    leistePlaetze,
+    leisteOben,
     sortierung,
     ansicht,
     thema,
@@ -27,7 +29,6 @@
     onOeffneRubrik,
     onOeffneKarte,
     onNeueKarte,
-    onNeueRubrik,
     onBearbeiteRubrik,
     onOrdnen,
     onEinstellungen,
@@ -36,6 +37,7 @@
     onSpalten,
     onSicherung,
     onSpaeter,
+    onLeisteLayout,
   }: {
     rubriken: Rubrik[];
     /** Alle Karten, nur für die Suche über alle Rubriken */
@@ -45,6 +47,9 @@
     ohneRubrik: number;
     spalten: 2 | 3;
     knoepfe: number;
+    /** Die acht Plätze der Leiste (Knopfnummern, 0 = Lücke) */
+    leistePlaetze: number[];
+    leisteOben: boolean;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -56,7 +61,6 @@
     onOeffneRubrik: (id: string) => void;
     onOeffneKarte: (id: string) => void;
     onNeueKarte: () => void;
-    onNeueRubrik: () => void;
     onBearbeiteRubrik: (id: string) => void;
     onOrdnen: (ids: string[]) => void;
     onEinstellungen: () => void;
@@ -65,6 +69,7 @@
     onSpalten: () => void;
     onSicherung: () => void;
     onSpaeter: () => void;
+    onLeisteLayout: (plaetze: number[]) => void;
   } = $props();
 
   let begriff = $state('');
@@ -82,10 +87,12 @@
     onHalten: (id) => onBearbeiteRubrik(id),
   });
 
-  // Seiten mit 3 Zeilen. Die Kachel «Neue Rubrik» steht zuletzt. Verschoben wird innerhalb einer Seite.
-  const proSeite = $derived(spalten * 3);
+  // Seiten ohne Scrollen: Wie viele Reihen auf eine Seite passen, wird nach der Höhe gemessen. Der Rest kommt auf die nächste Seite.
+  // Neue Rubriken legt man in den Einstellungen an (Entscheid Wänu), nicht auf der Startseite. Verschoben wird innerhalb einer Seite.
+  let reihenSeite = $state(3);
+  const proSeite = $derived(spalten * reihenSeite);
   const seitenListe = $derived.by(() => {
-    const alle = [...ids, ...(ohneRubrik > 0 ? [OHNE_RUBRIK] : []), NEU_ID];
+    const alle = [...ids, ...(ohneRubrik > 0 ? [OHNE_RUBRIK] : [])];
     const aus: string[][] = [];
     for (let i = 0; i < alle.length; i += proSeite) aus.push(alle.slice(i, i + proSeite));
     return aus;
@@ -98,6 +105,24 @@
   function gehZuSeite(i: number) {
     seitenEl?.scrollTo({ left: i * (seitenEl?.clientWidth ?? 0), behavior: 'smooth' });
   }
+  function messe() {
+    if (!seitenEl) return;
+    const oben = seitenEl.getBoundingClientRect().top;
+    // Unten: die feste Leiste (Abstand 12, Knöpfe 56 oder 2 x 44 + 12, Abstand 14) und die Punkte
+    const leiste = leisteOben ? 0 : 12 + (reihen(leistePlaetze) === 1 ? 56 : 100) + 14 + 8;
+    const frei = window.innerHeight - oben - leiste - 34;
+    const seite = (seitenEl.clientWidth - 12 - 12 * (spalten - 1)) / spalten;
+    const n = reihenProSeite(frei, seite);
+    if (n !== reihenSeite) reihenSeite = n;
+  }
+  $effect(() => {
+    void [spalten, schrift, hinweis, feldSichtbar, leisteOben, reihen(leistePlaetze), begriff === ''];
+    void tick().then(messe);
+  });
+  onMount(() => {
+    messe();
+    void document.fonts?.ready.then(messe);
+  });
   const zahlText = (n: number) => (n === 0 ? 'Noch leer' : n === 1 ? '1 Karte' : `${n} Karten`);
 </script>
 
@@ -109,28 +134,28 @@
   <div class="butler" aria-hidden="true"><Butler /></div>
 </header>
 
-<Funktionsleiste
-  {knoepfe}
-  {sortierung}
-  {ansicht}
-  {thema}
-  {schrift}
-  {spalten}
-  {sucheOffen}
-  zeigeHaus={false}
-  zeigeKartenKnoepfe={false}
-  {onEinstellungen}
-  onSuche={() => {
-    sucheOffen = !sucheOffen;
-    if (!sucheOffen) begriff = '';
-  }}
-  {onThema}
-  onSortieren={() => {}}
-  onAnsicht={() => {}}
-  {onSchrift}
-  {onSpalten}
-  onHaus={() => {}}
-/>
+{#snippet leisteSnippet()}
+  <Startleiste
+    slots={leistePlaetze}
+    oben={leisteOben}
+    {thema}
+    {schrift}
+    spalten={spalten}
+    {sucheOffen}
+    onLayout={onLeisteLayout}
+    onNeu={onNeueKarte}
+    onSuche={() => {
+      sucheOffen = !sucheOffen;
+      if (!sucheOffen) begriff = '';
+    }}
+    {onThema}
+    {onSchrift}
+    {onSpalten}
+    {onEinstellungen}
+  />
+{/snippet}
+
+{#if leisteOben}{@render leisteSnippet()}{/if}
 
 {#if hinweis}
   <div class="warnung" role="status">
@@ -183,12 +208,7 @@
       <div class="seitenblatt">
         <div class="grid" class:drei={spalten === 3}>
           {#each seitenIds as id (id)}
-            {#if id === NEU_ID}
-              <button class="kachel neu" style="order:1000" onclick={onNeueRubrik}>
-                <span class="plus" aria-hidden="true">＋</span>
-                <span class="kn">Neue Rubrik</span>
-              </button>
-            {:else if id === OHNE_RUBRIK}
+            {#if id === OHNE_RUBRIK}
               <button class="kachel ohne" style="order:999" onclick={() => onOeffneRubrik(OHNE_RUBRIK)}>
                 <span class="kn">Ohne Rubrik</span>
                 <span class="kz">{zahlText(ohneRubrik)}</span>
@@ -209,18 +229,12 @@
       {/each}
     </div>
   {/if}
-  <p class="hinweis">Kachel 1 Sekunde halten: bearbeiten oder verschieben.</p>
 {/if}
 
-<button class="neukarte knopf haupt" onclick={onNeueKarte}>＋ Neue Karte</button>
+{#if !leisteOben}{@render leisteSnippet()}{/if}
+<svelte:window onresize={messe} />
 
 <style>
-  .neukarte {
-    position: fixed;
-    right: max(16px, calc(50% - 204px));
-    bottom: calc(100px + env(safe-area-inset-bottom));
-    box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
-  }
   .kopf {
     display: flex;
     align-items: center;
@@ -363,16 +377,11 @@
     background: transparent;
     border: 2px dashed var(--linie);
   }
-  .kachel.neu,
   .kachel.ohne {
     background: transparent;
     color: var(--text-leise);
     border: 2px dashed var(--linie);
     align-items: flex-start;
-  }
-  .plus {
-    font-size: 1.6rem;
-    line-height: 1;
   }
   .punkte {
     display: flex;
@@ -400,11 +409,5 @@
     background: var(--akzent);
     width: 10px;
     height: 10px;
-  }
-  .hinweis {
-    margin: 10px 0 0;
-    text-align: center;
-    color: var(--text-leise);
-    font-size: 0.85rem;
   }
 </style>

@@ -3,6 +3,7 @@
   import { knopfAn, sortiereKarten, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { treffer as suchTreffer } from '../lib/suche';
   import Butler from './Butler.svelte';
+  import Symbol from './Symbol.svelte';
   import Funktionsleiste from './Funktionsleiste.svelte';
   import Kartenanzeige from './Kartenanzeige.svelte';
 
@@ -16,7 +17,7 @@
     schrift,
     spalten,
     onZurueck,
-    onRubrikBearbeiten,
+    onEinstellungen,
     onOeffne,
     onNeu,
     onOrdnen,
@@ -37,7 +38,8 @@
     schrift: Schrift;
     spalten: 2 | 3;
     onZurueck: () => void;
-    onRubrikBearbeiten?: () => void;
+    /** Öffnet die Einstellungen gleich bei den Kacheln (hier wird auch die Rubrik bearbeitet) */
+    onEinstellungen: () => void;
     onOeffne: (id: string) => void;
     onNeu: () => void;
     onOrdnen: (ids: string[]) => void;
@@ -60,7 +62,7 @@
 
 <header class="kopf">
   <button class="knopf info" onclick={onZurueck} aria-label="Zurück zu den Rubriken">‹ Zurück</button>
-  {#if onRubrikBearbeiten}<button class="knopf info" onclick={onRubrikBearbeiten}>Rubrik bearbeiten</button>{/if}
+  <button class="iconknopf" onclick={onEinstellungen} aria-label="Einstellungen"><Symbol name="regler" /></button>
 </header>
 <h1 class="rubriktitel">{titel}</h1>
 

@@ -2,6 +2,23 @@
 
 Neueste Version oben.
 
+## 0.8.0.0 (2026-12-24): Startseite wie Zeit Butler
+
+Art: Funktion (zuerst nur in der Testversion)
+
+Nach dem Bedienkonzept von Zeit Butler (`BEDIENKONZEPT.md`), aber für Karten Butler.
+
+- Die Startseite scrollt nicht mehr senkrecht. Wie viele Reihen Kacheln auf eine Seite passen, wird nach der Bildschirmhöhe gemessen, der Rest kommt auf die nächste Seite (Wischen oder Punkte). Es gibt keinen Spruch unter den Kacheln und keinen Hinweistext mehr.
+- Kachel «Neue Rubrik» und der schwebende Knopf «Neue Karte» sind von der Startseite weg. Neue Rubriken legst du unter Einstellungen → Kacheln an. «Neue Karte» ist ein Knopf in der Leiste.
+- Leiste mit acht Plätzen in zwei Reihen zu vier (Höhe 56 bei einer Reihe, 44 bei zwei). Standard: Neue Karte, Hell/Dunkel, Schrift, Spalten. Einen Knopf 1 Sekunde halten und auf einen anderen Platz oder in eine Lücke ziehen (die zweite Reihe erscheint dann mit gestrichelten Plätzen). Das Layout bleibt gespeichert (Einstellungen → Knöpfe schalten Suche und Einstellungen dazu).
+- Die Leiste steht unten (fest) oder oben unter dem Kopf: Einstellungen → Knöpfe → «Leiste auf der Startseite».
+- Der Knopf «Einstellungen» ist in der Leiste nur auf Wunsch da (Einstellungen → Knöpfe). Er erscheint von selbst, solange es keine Rubrik gibt. Sonst öffnest du die Einstellungen in einer Rubrik oben rechts (dort stand «Rubrik bearbeiten»), gleich bei «Kacheln». Eine Rubrik ändern: dort antippen oder auf der Startseite die Kachel 1 Sekunde halten.
+- In den Rubriken bleibt die Leiste mit höchstens vier Knöpfen wie bisher.
+
+Geprüft: Typprüfung, 116 Unit-Tests (neu: Logik der Leiste), Browser (Handy-Ansicht): Standardleiste, kein Scrollen, Einstellungen aus der Rubrik, zwei Seiten bei 12 Rubriken, Punkte, Knopf halten und in die zweite Reihe ziehen, Layout bleibt nach Neuladen, Leiste oben, Einstellungen-Knopf auf Wunsch, keine Konsolenfehler; alle bisherigen Browser-Tests (angepasst an den neuen Weg zu den Einstellungen); Screenshots.
+
+Nicht geprüft: Samsung Internet auf dem Handy (Halten und Ziehen mit dem Finger, Bildlauf der Seiten), Kacheln ziehen über die Seitengrenze (nur innerhalb einer Seite), Querformat, Schriftgrösse «Sehr gross» mit vielen Kacheln.
+
 ## 0.7.0.0 (2026-12-24): Meine Farben
 
 Art: Funktion (zuerst nur in der Testversion)
