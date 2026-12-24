@@ -20,7 +20,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 
 - **Keine Daten im Repo.** Keine Karten, Nummern, Passwörter, Zugangscodes, IBAN, Zahlungsdaten, Backup-Dateien, auch nicht verschlüsselt. Testdaten nur erfunden. Das Repo ist öffentlich und die Git-Historie behält alles dauerhaft.
 - **Echte Karten, Exporte, Fotos von Karten oder Ausweisen nie in die Cloud-Sitzung hochladen und nie lesen.** Zum Prüfen von Formaten nur erfundene Testdaten. Wänu hat am 2026-12-13 einen echten Catima-Export hochgeladen, er wurde danach gelöscht.
-- **Push nur nach ausdrücklichem «ja» oder «push» von Wänu.** Vorher `git pull --rebase`, nachher prüfen, dass die Version auf `origin/main` liegt. Nie etwas löschen, ohne zu fragen.
+- **Push:** Seit 2026-12-24 («pushe voran in die test App ohne Nachfrage») pusht Claude fertige, getestete Versionen selbst, solange die neue Funktion hinter dem Schalter in `variante.ts` bleibt (nur Testversion). «Übernehmen» (Schalter auf `true`, also in die normale App) und Löschen brauchen weiterhin Wänus ausdrückliches Ja. Vorher `git pull --rebase`, nachher prüfen, dass die Version auf `origin/main` liegt. Nie etwas löschen, ohne zu fragen.
 - **Nachfragen vor dem Bauen**, wenn etwas unklar ist (Bildschirm, Verhalten, Screenshot). Icons und Zeichnungen zuerst als Bild zeigen und seine Wahl abwarten.
 - **Versionsschema x.y.z.w:** 1. Stelle Hauptversion, ändert nur auf Wänus Entscheid (die fertige App ist 1.0.0.0). 2. Stelle neue Funktion. 3. Stelle funktionelle Änderung oder Regeländerung. 4. Stelle Layout, Text oder Fehlerkorrektur. Eine höhere Stelle setzt die tieferen auf 0. Start bei 0.1.0.0.
 - **Historie wie beim Tschentomat** (`waenu/tschent-o-mat-180264`): Commit-Text `x.y.z.w: Titel`, Eintrag in `CHANGELOG.md` (neueste oben: Version, Datum JJJJ-MM-TT, Titel, Art, Punkte), Git-Tag `vX.Y.Z.W`. Tags lassen sich von der Cloud-Umgebung bei Max Butler nicht setzen. Dann setzt Wänu sie über GitHub «Releases». Für dieses Repo noch nicht geprüft.
@@ -45,9 +45,11 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.8.0.0 | Startseite wie Zeit Butler: Kacheln auf Seiten ohne Scrollen (Rest nach rechts), Leiste mit acht Plätzen, Knöpfe verschiebbar mit Lücken, Leiste oben oder unten, kein Spruch, keine Kachel «Neue Rubrik», Einstellungen-Knopf nur auf Wunsch, sonst in der Rubrik oben rechts (fertig, Testversion) |
 | 0.9.0.0 | Einstellungen wie Zeit Butler (Übersicht der Bereiche, Reiter, Zeilen «Bezeichnung links, Knopf rechts», Suche, «‹ Alle Bereiche»; fertig, Testversion) |
 | 0.10.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, nur auf dem Handy und in der Sicherungsdatei, nie im Hub, Schema 4; fertig, Testversion) |
-| 0.11.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
+| 0.11.0.0 | Namensfeld in den Einstellungen und Startoption (App öffnet mit Kacheln, allen Karten oder einer Rubrik; fertig, Testversion) |
+| 0.12.0.0 | Strichcode mit der Kamera scannen (wo der Browser es kann) |
+| 0.13.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
-Wünsche von Wänu, noch offen (2026-12-24): Namensfeld in den Einstellungen («Wänus'» im Kopf); Startoption: App öffnet gleich mit allen Karten oder einer gewählten Rubrik statt mit den Kacheln; beim Anlegen einer Karte Kamera oder Fotos und Scannen des Strichcodes (gehört zu 0.10.0.0). Vorher nachfragen.
+Wünsche von Wänu, noch offen (2026-12-24): Scannen des Strichcodes mit der Kamera beim Anlegen einer Karte (0.12.0.0).
 
 Entscheid 2026-12-24 (Wänu): Bedienung wie Zeit Butler (`BEDIENKONZEPT.md`, Nachbau-Paket), aber keine zweite Zeit-Butler-App. Kein Spruch unter den Kacheln. Keine Stufen «heller/satter». «Meine Farben» im Backup. Zwei Seiten auf der Startseite, kein Scrollen.
 

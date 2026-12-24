@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.11.0.0 (2026-12-24): Name im Kopf und Startoption
+
+Art: neue Funktion (zuerst nur in der Testversion)
+
+- Einstellungen, Bereich «Allgemein»: Zeile «Name». Der Text steht klein über «Karten Butler» (bis 30 Zeichen, vorgegeben ist «Wänus'»). Leer lassen blendet die Zeile aus.
+- Einstellungen, Bereich «Allgemein»: Zeile «Beim Öffnen zeigen». Jedes Tippen wechselt: Kacheln (Standard), Alle Karten, dann jede Rubrik. Die App öffnet danach gleich mit dieser Ansicht. Die Kacheln liegen darunter: «Zurück» (oder die Zurück-Taste von Android) führt zu ihnen.
+- Neue Ansicht «Alle Karten» (alle Karten in einer Liste, mit Suche, Sortierung, Ansicht, Spalten und «Neu»). Beim Sortieren «Frei» lässt sie sich nicht verschieben (das geht pro Rubrik).
+- Beide Einstellungen liegen nur auf diesem Gerät und kommen nicht in die Sicherung. Eine gelöschte Rubrik als Startoption fällt auf die Kacheln zurück.
+
+Geprüft: Typprüfung, 135 Unit-Tests, Browser (Pixel-7-Fenster, erfundene Daten): Name ändern und leeren, Startoption durchschalten, Neustart mit «Alle Karten» und mit einer Rubrik, «Zurück» führt zu den Kacheln, gelöschte Rubrik fällt auf die Kacheln zurück, dazu alle älteren Browser-Tests.
+
+Nicht geprüft: Samsung Internet auf dem Handy, Zurück-Taste von Android bei der Startoption (im Test nur der Browser-Verlauf).
+
 ## 0.10.1.0 (2026-12-24): Eine Rubrik-Taste, ein Foto-Knopf mit Ablage
 
 Art: funktionelle Änderung (zuerst nur in der Testversion)

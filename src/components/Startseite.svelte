@@ -11,6 +11,7 @@
   import Butler from './Butler.svelte';
 
   let {
+    kopfName,
     rubriken,
     karten,
     zahlen,
@@ -57,6 +58,8 @@
     offen: number;
     /** Backup-Erinnerung: nie gesichert, fällig oder keine */
     hinweis: BackupHinweis;
+    /** Kleine Zeile über «Karten Butler» (leer = ausgeblendet) */
+    kopfName: string;
     tageSeit: number;
     onOeffneRubrik: (id: string) => void;
     onOeffneKarte: (id: string) => void;
@@ -128,7 +131,7 @@
 
 <header class="kopf">
   <div class="titel">
-    <span class="klein">Wänus'</span>
+    {#if kopfName}<span class="klein">{kopfName}</span>{/if}
     <h1>Karten Butler</h1>
   </div>
   <div class="butler" aria-hidden="true"><Butler /></div>

@@ -63,11 +63,13 @@
   import Kartenformular from './components/Kartenformular.svelte';
   import Einstellungen from './components/Einstellungen.svelte';
   import Rubrikansicht from './components/Rubrikansicht.svelte';
+  import { START_ALLE, START_KACHELN, bereinigeName, ladeName, ladeStart, speichereName, speichereStart } from './lib/geraet';
   import Info from './components/Info.svelte';
   import Sicherung from './components/Sicherung.svelte';
 
   type Ansicht =
     | { art: 'liste' }
+    | { art: 'alle' }
     | { art: 'rubrik'; id: string }
     | { art: 'rubrikNeu' }
     | { art: 'rubrikBearbeiten'; id: string }
@@ -79,6 +81,17 @@
     | { art: 'sicherung'; abschnitt?: 'einlesen' };
 
   let ansicht = $state<Ansicht>({ art: 'liste' });
+  // Geräteeinstellungen mit Text (0.11.0.0): Name im Kopf, Startoption
+  let kopfName = $state(ladeName());
+  let startOption = $state(ladeStart());
+  function setzeName(n: string) {
+    kopfName = bereinigeName(n);
+    speichereName(kopfName);
+  }
+  function setzeStart(w: string) {
+    startOption = w;
+    speichereStart(w);
+  }
   // Alle Karten inklusive der zum Schein gelöschten (für Backup und Abgleich), angezeigt werden nur die nicht gelöschten.
   let roh = $state<Karte[]>([]);
   let rubrikenRoh = $state<Rubrik[]>([]);
@@ -197,7 +210,15 @@
     };
     window.addEventListener('popstate', beiZurueck);
 
+    // Startoption: nur beim frischen Öffnen. Die Kacheln bleiben darunter, «Zurück» führt also zu ihnen.
+    const kaltStart = !(s && typeof s === 'object' && 'art' in s);
     laden()
+      .then(() => {
+        if (!RUBRIKEN_SICHTBAR || !kaltStart) return;
+        const ziel = startOption;
+        if (ziel === START_ALLE) gehe({ art: 'alle' });
+        else if (ziel !== START_KACHELN && rubrikIds.has(ziel)) gehe({ art: 'rubrik', id: ziel });
+      })
       .catch((e: unknown) => {
         ladefehler = 'Die Karten konnten nicht geladen werden: ' + (e instanceof Error ? e.message : String(e));
       })
@@ -333,6 +354,31 @@
     {#key rid}
       <Rubrikformular meineFarben={farbenListe} onMerken={farbeBehalten} onVergessen={farbeEntfernen} rubrik={aktuelleRubrik} anzahlKarten={zahlen[rid] ?? 0} onSpeichern={(e) => rubrikAendern(rid, e)} onLoeschen={() => rubrikWeg(rid)} onAbbrechen={zurueck} />
     {/key}
+  {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'alle'}
+    <Rubrikansicht
+      titel="Alle Karten"
+      {karten}
+      {knoepfe}
+      {sortierung}
+      ansicht={kartenAnsicht}
+      {thema}
+      {schrift}
+      {spalten}
+      onZurueck={zurueck}
+      onEinstellungen={() => {
+        reiter = 'allgemein';
+        gehe({ art: 'einstellungen' });
+      }}
+      onOeffne={oeffneKarte}
+      onNeu={() => gehe({ art: 'neu' })}
+      onOrdnen={() => undefined}
+      onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
+      onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
+      onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
+      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
+      onHaus={() => gehe({ art: 'liste' })}
+    />
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
     <Rubrikansicht
@@ -361,6 +407,7 @@
     />
   {:else if RUBRIKEN_SICHTBAR}
     <Startseite
+      {kopfName}
       {rubriken}
       {karten}
       {zahlen}
@@ -414,6 +461,10 @@
         onKnopf={schalteKnopf}
         {leisteOben}
         onLeisteOben={setzeLeisteOben}
+        name={kopfName}
+        onName={setzeName}
+        start={startOption}
+        onStart={setzeStart}
         onRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
         onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
         onSicherung={() => gehe({ art: 'sicherung' })}

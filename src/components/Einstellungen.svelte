@@ -3,6 +3,7 @@
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
+  import { START_ALLE, START_KACHELN, naechsterStart } from '../lib/geraet';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
   import Symbol from './Symbol.svelte';
@@ -13,6 +14,10 @@
     knoepfe,
     leisteOben,
     onLeisteOben,
+    name,
+    onName,
+    start,
+    onStart,
     sortierung,
     ansicht,
     thema,
@@ -42,6 +47,12 @@
     knoepfe: number;
     leisteOben: boolean;
     onLeisteOben: (oben: boolean) => void;
+    /** Name über «Karten Butler» (Gerät, nicht in der Sicherung) */
+    name: string;
+    onName: (n: string) => void;
+    /** Startoption: «kacheln», «alle» oder die Kennung einer Rubrik */
+    start: string;
+    onStart: (wert: string) => void;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -113,11 +124,22 @@
     });
   });
 
+  const startName = $derived(
+    start === START_ALLE ? 'Alle Karten' : start === START_KACHELN ? 'Kacheln' : (rubriken.find((r) => r.id === start)?.name ?? 'Kacheln'),
+  );
   const weiter = (liste: readonly { id: number }[], id: number): number => naechste(liste, id).id;
   const datum = (t: number) => new Date(t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
 </script>
 
 {#snippet inhaltAllgemein()}
+    <div class="zeile namenzeile">
+      <div class="text"><strong>Name</strong><span>Steht klein über «Karten Butler». Leer lassen blendet die Zeile aus.</span></div>
+      <input class="namenfeld" type="text" value={name} maxlength="30" autocomplete="off" aria-label="Name im Kopf" onchange={(e) => onName(e.currentTarget.value)} />
+    </div>
+    <div class="zeile">
+      <div class="text"><strong>Beim Öffnen zeigen</strong><span>Was die App nach dem Start zuerst zeigt. «Zurück» führt zu den Kacheln.</span></div>
+      <button class="wertknopf" data-start onclick={() => onStart(naechsterStart(start, rubriken.map((r) => r.id)))}>{startName}</button>
+    </div>
     <div class="zeile">
       <div class="text"><strong>Darstellung</strong><span>Hell, Dunkel oder wie das Handy.</span></div>
       <button class="wertknopf" onclick={() => onThema(weiter(THEMEN, thema) as Thema)}>{THEMEN[thema].name}</button>
@@ -242,6 +264,16 @@
 </div>
 
 <style>
+  .namenfeld {
+    flex: 0 1 150px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    font-weight: 700;
+  }
   /* Eigene Seite wie in Zeit Butler: Kopf mit Haus links und Suche rechts, Reiter, Zeilen, unten «Alle Bereiche» */
   .seite-einst {
     position: fixed;
