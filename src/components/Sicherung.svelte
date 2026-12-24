@@ -4,7 +4,7 @@
   import { VERSION } from '../lib/version';
   import { HUB_APP_NAME, ladeHubEinstellung, loescheHubEinstellung, normalisiereHubUrl, speichereHubEinstellung, type HubEinstellung } from '../lib/hub/hubEinstellung';
   import { pruefeVerbindung, sendeAnHub, zaehleKarten } from '../lib/hub/hubSicherung';
-  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, kartenSchreiben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck } from '../lib/db';
+  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, farbenZusammenfuehren, kartenSchreiben, meineFarben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck } from '../lib/db';
 
   let {
     anzahl,
@@ -56,7 +56,7 @@
     sichereLaeuft = true;
     try {
       const roh = await alleKartenRoh();
-      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh());
+      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben());
       const name = backupDateiname();
       if (modus === 'drive') {
         if (!hub) {
@@ -194,6 +194,7 @@
   let leseOk = $state('');
   // $state.raw: Der Plan geht unverändert in die Datenbank. Ein Svelte-Proxy liesse sich dort nicht speichern (DataCloneError).
   let plan = $state.raw<Plan | null>(null);
+  let fremdeFarben: string[] = [];
   let rplan = $state.raw<RubrikPlan | null>(null);
   let backupVom = $state(0);
   let warnungen = $state.raw<Warnung[]>([]);
@@ -253,6 +254,7 @@
       warnungen = pruefeVorUebernahme(lokal, inhalt.karten, plan);
       bestaetigt = false;
       rplan = planeRubriken(await alleRubrikenRoh(), inhalt.rubriken);
+      fremdeFarben = inhalt.farben;
       backupVom = inhalt.exportiertAm;
     } catch (e) {
       leseFehler = e instanceof BackupFehler ? e.message : 'Die Datei konnte nicht gelesen werden: ' + (e instanceof Error ? e.message : String(e));
@@ -271,6 +273,7 @@
       const abgelegt = await schnappschussSpeichern('vor dem Abgleich');
       await kartenSchreiben(plan.schreiben);
       if (rplan) await rubrikenSchreiben(rplan.schreiben);
+      await farbenZusammenfuehren(fremdeFarben);
       leseOk = `Übernommen: ${plan.neu.length} neu, ${plan.aktualisiert.length} geändert, ${plan.geloescht.length} gelöscht.` + (rplan && rplan.schreiben.length > 0 ? ` Rubriken: ${rplan.neu.length} neu, ${rplan.geaendert.length} geändert.` : '');
       if (abgelegt) leseOk += ' Der Stand davor ist abgelegt: unter «3. Zurückholen» kannst du ihn wiederherstellen.';
       plan = null;

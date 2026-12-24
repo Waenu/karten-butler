@@ -15,7 +15,7 @@ export const STANDARD_ITER = 600_000;
 const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
 /** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
-export const BACKUP_SCHEMA = 2;
+export const BACKUP_SCHEMA = 3;
 
 export class BackupFehler extends Error {
   constructor(message: string) {
@@ -41,6 +41,8 @@ export interface Inhalt {
   karten: Karte[];
   /** Rubriken (ab Format 2, in älteren Dateien leer) */
   rubriken: Rubrik[];
+  /** «Meine Farben», neuste zuerst (ab Format 3, in älteren Dateien leer) */
+  farben: string[];
 }
 
 const enc = new TextEncoder();
@@ -88,8 +90,9 @@ export async function verschluessle(
   iter = STANDARD_ITER,
   jetzt = Date.now(),
   rubriken: readonly Rubrik[] = [],
+  farben: readonly string[] = [],
 ): Promise<string> {
-  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken }, passwort, iter);
+  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben }, passwort, iter);
 }
 
 /** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */
@@ -204,20 +207,22 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
   } catch {
     throw new BackupFehler('Passwort falsch oder Datei beschädigt.');
   }
-  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown; rubriken?: unknown };
+  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown; rubriken?: unknown; farben?: unknown };
   try {
     inhalt = JSON.parse(dec.decode(klar)) as typeof inhalt;
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
-  // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie.
-  if (inhalt.format !== 1 && inhalt.format !== 2) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben».
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
-  if (inhalt.format === 2 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format === 3 && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
   return {
     exportiertAm: inhalt.exportiertAm,
     karten: inhalt.karten.map(pruefeKarte),
     rubriken: Array.isArray(inhalt.rubriken) ? inhalt.rubriken.map(pruefeRubrik) : [],
+    farben: Array.isArray(inhalt.farben) ? inhalt.farben.filter((f): f is string => typeof f === 'string' && /^#[0-9a-f]{6}$/i.test(f)) : [],
   };
 }
 

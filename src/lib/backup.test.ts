@@ -309,3 +309,14 @@ describe('Prüfung vor dem Übernehmen', () => {
     expect(plan.geloescht).toEqual([]);
   });
 });
+
+describe('Backup Format 3: Meine Farben', () => {
+  it('trägt die Farben mit und liest Format 2 ohne Farben', async () => {
+    const datei = await verschluessle([], PW, ITER, 5, [], ['#112233', '#AABBCC']);
+    expect((await entschluessle(datei, PW)).farben).toEqual(['#112233', '#AABBCC']);
+    const alt = await verschluesseleInhalt({ format: 2, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
+    expect((await entschluessle(alt, PW)).farben).toEqual([]);
+    const kaputt = await verschluesseleInhalt({ format: 3, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
+    await expect(entschluessle(kaputt, PW)).rejects.toThrow();
+  });
+});

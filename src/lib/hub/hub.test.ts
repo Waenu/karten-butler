@@ -181,6 +181,6 @@ describe('Hub-Einstellung (nur Gerätespeicher)', () => {
 
 describe('Schema', () => {
   it('steht auf 2 (Rubriken); ältere Formate liest backup.test.ts weiter', () => {
-    expect(BACKUP_SCHEMA).toBe(2);
+    expect(BACKUP_SCHEMA).toBe(3);
   });
 });

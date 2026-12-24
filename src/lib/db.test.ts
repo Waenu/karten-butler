@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import {
   KartenDb,
+  farbeMerken,
+  farbeVergessen,
+  farbenZusammenfuehren,
+  meineFarben,
   STANDARD_RUBRIKEN,
   STANDARD_RUBRIK_ID,
   alleKarten,
@@ -279,5 +283,29 @@ describe('Stand vor dem Abgleich', () => {
     await karteSpeichern(e('A'), undefined, d);
     expect(await schnappschussZurueck(d)).toBe(false);
     expect((await alleKarten(d)).length).toBe(1);
+  });
+});
+
+describe('Meine Farben', () => {
+  it('merkt, ordnet nach neu, kürzt auf 12 und vergisst', async () => {
+    const d = new KartenDb('farben-test-' + Math.random());
+    for (let i = 0; i < 14; i++) {
+      await farbeMerken('#0000' + i.toString(16).padStart(2, '0'), d);
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    const liste = await meineFarben(d);
+    expect(liste).toHaveLength(12);
+    expect(liste[0]).toBe('#00000D');
+    expect(liste).not.toContain('#000000');
+    await farbeVergessen('#00000d', d);
+    expect(await meineFarben(d)).not.toContain('#00000D');
+    await farbeMerken('kein-hex', d);
+    expect(await meineFarben(d)).toHaveLength(11);
+  });
+  it('führt fremde Farben zusammen, ohne etwas zu löschen', async () => {
+    const d = new KartenDb('farben-test-' + Math.random());
+    await farbeMerken('#112233', d);
+    await farbenZusammenfuehren(['#112233', '#AABBCC', '#ddeeff', 'x'], d);
+    expect(await meineFarben(d)).toEqual(['#112233', '#AABBCC', '#DDEEFF']);
   });
 });

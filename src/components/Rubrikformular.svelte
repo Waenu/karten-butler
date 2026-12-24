@@ -7,6 +7,9 @@
   let {
     rubrik,
     anzahlKarten = 0,
+    meineFarben = [],
+    onMerken,
+    onVergessen,
     onSpeichern,
     onLoeschen,
     onAbbrechen,
@@ -14,6 +17,10 @@
     rubrik?: Rubrik;
     /** Karten in dieser Rubrik: Nur eine leere Rubrik lässt sich löschen. */
     anzahlKarten?: number;
+    /** «Meine Farben», neuste zuerst */
+    meineFarben?: string[];
+    onMerken?: (hex: string) => void | Promise<void>;
+    onVergessen?: (hex: string) => void | Promise<void>;
     onSpeichern: (e: RubrikEntwurf) => void | Promise<void>;
     onLoeschen?: () => void | Promise<void>;
     onAbbrechen: () => void;
@@ -37,6 +44,9 @@
     mischer = c;
     farbe = hsvZuHex(c);
   }
+
+  const gleich = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const gemerkt = $derived(meineFarben.some((f) => gleich(f, farbe)));
 
   async function speichern(e: SubmitEvent) {
     e.preventDefault();
@@ -92,6 +102,25 @@
       {/each}
     </div>
     <Farbmischer wert={mischer} onAendern={mische} onFertig={mische} />
+    <div class="eigene">
+      <span class="eigen-titel">Meine Farben</span>
+      {#if meineFarben.length === 0}
+        <p class="hinweis">Noch keine gemerkt. Mische eine Farbe und tippe auf «＋ Farbe merken».</p>
+      {:else}
+        <div class="farben" data-meine>
+          {#each meineFarben as f (f)}
+            <button type="button" class="farbe" class:an={gleich(farbe, f)} style:--f={f} aria-label={'Meine Farbe ' + f} onclick={() => waehle(f)}></button>
+          {/each}
+        </div>
+      {/if}
+      {#if onMerken}
+        {#if gemerkt}
+          <button class="knopf" type="button" onclick={() => void onVergessen?.(farbe)}>Farbe aus «Meine Farben» entfernen</button>
+        {:else}
+          <button class="knopf" type="button" onclick={() => void onMerken?.(farbe)}>＋ Farbe merken</button>
+        {/if}
+      {/if}
+    </div>
     <p class="hinweis">Eigene Farbe mischen: ins Feld tippen oder ziehen, unten die Helligkeit. Die Schrift passt sich an.</p>
   </fieldset>
 
@@ -190,6 +219,15 @@
   .farbe.an {
     outline: 3px solid var(--text);
     outline-offset: 2px;
+  }
+  .eigene {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .eigen-titel {
+    font-size: 0.9rem;
+    color: var(--text-leise);
   }
   .hinweis {
     margin: 0;

@@ -71,6 +71,14 @@ export const META_BACKUP_SPAETER = 'backupSpaeter';
 export const BACKUP_TAGE_STANDARD = 30;
 export const TAG_MS = 86_400_000;
 
+/** Eine gemerkte Farbe («Meine Farben»). `erstellt` bestimmt die Reihenfolge, die neuste steht vorn. */
+export interface MeineFarbe {
+  hex: string;
+  erstellt: number;
+}
+/** So viele Farben fasst «Meine Farben» (wie in Zeit Butler). Die älteste fällt heraus. */
+export const MAX_MEINE_FARBEN = 12;
+
 export interface Meta {
   key: string;
   wert: number;
@@ -95,6 +103,7 @@ export class KartenDb extends Dexie {
   karten!: Table<Karte, string>;
   meta!: Table<Meta, string>;
   rubriken!: Table<Rubrik, string>;
+  farben!: Table<MeineFarbe, string>;
   constructor(name: string) {
     super(name);
     this.version(1).stores({ karten: 'id, geaendert' });
@@ -114,6 +123,8 @@ export class KartenDb extends Dexie {
       );
     // Version 4 (0.5.0.0): Platz für den Stand vor dem letzten Abgleich.
     this.version(4).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id' });
+    // Version 5 (0.7.0.0): «Meine Farben», selbst gemischte und gemerkte Kachelfarben.
+    this.version(5).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex' });
   }
 }
 
@@ -338,4 +349,42 @@ export async function schnappschussZurueck(d: KartenDb = db): Promise<boolean> {
     await d.schnappschuss.put({ id: 'letzter', erstellt: Date.now(), grund: 'vor dem Zurückholen', karten: jetztKarten, rubriken: jetztRubriken });
     return true;
   });
+}
+
+// ---- Meine Farben (0.7.0.0) ----
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Gemerkte Farben, die neuste zuerst. */
+export async function meineFarben(d: KartenDb = db): Promise<string[]> {
+  return (await d.farben.toArray()).sort((a, b) => b.erstellt - a.erstellt).map((f) => f.hex);
+}
+
+async function kuerzeFarben(d: KartenDb): Promise<void> {
+  const alle = (await d.farben.toArray()).sort((a, b) => b.erstellt - a.erstellt);
+  const zuviel = alle.slice(MAX_MEINE_FARBEN);
+  if (zuviel.length > 0) await d.farben.bulkDelete(zuviel.map((f) => f.hex));
+}
+
+/** Merkt eine Farbe; eine schon gemerkte rückt nach vorn. */
+export async function farbeMerken(hex: string, d: KartenDb = db): Promise<void> {
+  if (!HEX.test(hex)) return;
+  await d.farben.put({ hex: hex.toUpperCase(), erstellt: Date.now() });
+  await kuerzeFarben(d);
+}
+
+export async function farbeVergessen(hex: string, d: KartenDb = db): Promise<void> {
+  await d.farben.delete(hex.toUpperCase());
+}
+
+/**
+ * Übernimmt Farben aus einem Backup (neuste zuerst): Was hier fehlt, kommt dazu und liegt hinter den eigenen. Nichts wird gelöscht,
+ * denn was in einer Datei fehlt, gilt nie als gelöscht.
+ */
+export async function farbenZusammenfuehren(fremd: readonly string[], d: KartenDb = db): Promise<void> {
+  const da = new Set((await d.farben.toArray()).map((f) => f.hex));
+  const neu = fremd.filter((h) => HEX.test(h)).map((h) => h.toUpperCase()).filter((h, i, l) => !da.has(h) && l.indexOf(h) === i);
+  if (neu.length === 0) return;
+  await d.farben.bulkPut(neu.map((hex, i) => ({ hex, erstellt: neu.length - i })));
+  await kuerzeFarben(d);
 }

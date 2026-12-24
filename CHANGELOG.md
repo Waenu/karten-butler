@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.7.0.0 (2026-12-24): Meine Farben
+
+Art: Funktion (zuerst nur in der Testversion)
+
+Eigene Farben für Kacheln mischen, merken und wiederverwenden, wie in Zeit Butler.
+
+- Rubrik anlegen oder ändern: unter dem Farbmischer steht «Meine Farben» (bis 12, die neuste vorn). «＋ Farbe merken» legt die gerade gemischte Farbe dort ab, antippen übernimmt sie, und eine gemerkte Farbe lässt sich wieder entfernen.
+- Backup-Format 3: «Meine Farben» sind im verschlüsselten Backup (auch in «In Drive sichern»). Backups der Formate 1 und 2 lassen sich weiter lesen. Beim Abgleich kommen fehlende Farben dazu, nichts wird gelöscht. Farben allein lösen keine Backup-Erinnerung aus.
+- Die Stufen «heller/satter für alle Kacheln» aus Zeit Butler gibt es bewusst nicht (Entscheid Wänu).
+
+Geprüft: Typprüfung, 109 Unit-Tests (neu: Farben merken, 12er-Grenze, Zusammenführen, Backup Format 3 und Lesen von Format 2), Browser: Farbe mischen, merken, antippen, nach Neuladen noch da, entfernen; alle bisherigen Browser-Tests; Screenshot.
+
+Nicht geprüft: Handy (Samsung Internet), Abgleich der Farben zwischen zwei echten Geräten, echtes Hub.
+
 ## 0.6.0.1 (2026-12-24): Layout wie in Zeit Butler
 
 Art: Layout (zuerst nur in der Testversion)

@@ -17,6 +17,9 @@
     OHNE_RUBRIK,
     alleKartenRoh,
     alleRubrikenRoh,
+    farbeMerken,
+    farbeVergessen,
+    meineFarben,
     karteGeoeffnet,
     karteLoeschen,
     karteSpeichern,
@@ -76,6 +79,7 @@
   // Alle Karten inklusive der zum Schein gelöschten (für Backup und Abgleich), angezeigt werden nur die nicht gelöschten.
   let roh = $state<Karte[]>([]);
   let rubrikenRoh = $state<Rubrik[]>([]);
+  let farbenListe = $state<string[]>([]);
   let spalten = $state<2 | 3>(2);
   // Einstellungen (0.4.0.0): nur auf diesem Gerät gespeichert
   let knoepfe = $state(STANDARD_KNOEPFE);
@@ -121,10 +125,20 @@
     return ansicht.art === 'rubrik' && id === OHNE_RUBRIK ? { id: OHNE_RUBRIK, name: 'Ohne Rubrik', farbe: '#6B7280', position: 0, erstellt: 0, geaendert: 0, geloescht: null } : undefined;
   });
 
+  async function farbeBehalten(hex: string) {
+    await farbeMerken(hex);
+    farbenListe = await meineFarben();
+  }
+  async function farbeEntfernen(hex: string) {
+    await farbeVergessen(hex);
+    farbenListe = await meineFarben();
+  }
+
   async function laden() {
     if (RUBRIKEN_SICHTBAR) await standardRubrikenAnlegen();
     roh = await alleKartenRoh();
     rubrikenRoh = await alleRubrikenRoh();
+    farbenListe = await meineFarben();
     spalten = (await metaLesen(META_SPALTEN)) === 3 ? 3 : 2;
     knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
     sortierung = waehle([0, 1, 2] as const, await metaLesen(META_SORTIERUNG), 0);
@@ -297,11 +311,11 @@
   {:else if ansicht.art === 'sicherung' && BACKUP_SICHTBAR}
     <Sicherung anzahl={karten.length} {letztesBackup} abschnitt={ansicht.abschnitt} onAktualisiert={laden} onZurueck={zurueck} />
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikNeu'}
-    <Rubrikformular onSpeichern={rubrikNeuSpeichern} onAbbrechen={zurueck} />
+    <Rubrikformular meineFarben={farbenListe} onMerken={farbeBehalten} onVergessen={farbeEntfernen} onSpeichern={rubrikNeuSpeichern} onAbbrechen={zurueck} />
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrikBearbeiten' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
     {#key rid}
-      <Rubrikformular rubrik={aktuelleRubrik} anzahlKarten={zahlen[rid] ?? 0} onSpeichern={(e) => rubrikAendern(rid, e)} onLoeschen={() => rubrikWeg(rid)} onAbbrechen={zurueck} />
+      <Rubrikformular meineFarben={farbenListe} onMerken={farbeBehalten} onVergessen={farbeEntfernen} rubrik={aktuelleRubrik} anzahlKarten={zahlen[rid] ?? 0} onSpeichern={(e) => rubrikAendern(rid, e)} onLoeschen={() => rubrikWeg(rid)} onAbbrechen={zurueck} />
     {/key}
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
