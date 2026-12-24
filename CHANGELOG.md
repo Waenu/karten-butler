@@ -2,6 +2,21 @@
 
 Neueste Version oben.
 
+## 0.10.0.0 (2026-12-24): Fotos von Vorder- und Rückseite
+
+Art: neue Funktion (zuerst nur in der Testversion)
+
+- Beim Anlegen und Ändern einer Karte gibt es «Fotos der Karte (freiwillig)»: Vorderseite und Rückseite, je mit «Foto aufnehmen» (Kamera) und «Aus Fotos wählen» (Galerie) und «Entfernen».
+- Das Bild wird auf dem Handy verkleinert (längste Seite 1200 Punkte, JPEG) und in der Karte gespeichert. Es verlässt das Handy nur in der verschlüsselten Sicherungsdatei.
+- «In Drive sichern» schickt die Karten ohne Fotos ans Hub (Entscheid Wänu: Fotos nur auf dem Handy und in der Sicherung).
+- In der Kartenansicht erscheinen die Fotos unter dem Strichcode, Tippen zeigt sie gross.
+- Sicherungsdatei: Schema 4, ältere Dateien (1 bis 3) bleiben lesbar. Beim Einlesen einer Datei ohne Fotos bleiben die eigenen Fotos erhalten.
+- Die Grössengrenze beim Einlesen steigt von 20 auf 300 MB.
+
+Geprüft: Typprüfung, 126 Unit-Tests (Fotos in der Sicherung, Grösse, Ablehnen fremder Daten, ohne Fotos fürs Hub, Fotos behalten), Browser (Pixel-7-Fenster, erfundene Bilder): Aufnehmen und Wählen, Verkleinerung 3600x2400 auf 1200x800 und Hochformat auf 771x1200, Speichern, Neuladen, Entfernen, Sicherung mit Text im Namen, Hub-Nutzlast deutlich kleiner, zweites Gerät liest die Fotos aus der Datei, keine Konsolenfehler.
+
+Nicht geprüft: echte Kamera auf dem Samsung-Handy (im Test nur Dateiauswahl), Fotos vom Handy mit EXIF-Drehung, Dateigrösse mit 50 Karten und je zwei Fotos, Scannen des Strichcodes (folgt separat).
+
 ## 0.9.0.0 (2026-12-24): Einstellungen wie Zeit Butler
 
 Art: neue Funktion (zuerst nur in der Testversion)

@@ -20,12 +20,15 @@ export interface Karte {
   position: number;
   /** Wann die Karte zuletzt geöffnet wurde (0 = noch nie). Ändert `geaendert` bewusst nicht. */
   zuletzt: number;
+  /** Foto der Vorderseite und der Rückseite (0.10.0.0): verkleinertes JPEG als Daten-Adresse. Nur auf dem Gerät und in der Sicherungsdatei, nie im Drive-Hub. */
+  foto1?: string;
+  foto2?: string;
   erstellt: number;
   geaendert: number;
   geloescht: number | null;
 }
 
-export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'>;
+export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2'>>;
 
 /**
  * Eine Rubrik (Kachel auf der Startseite), zum Beispiel «Kreditkarten». Wie die Karten mit `geaendert` und `geloescht`,
@@ -215,6 +218,8 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
     geaendert: jetzt,
     geloescht: null,
   };
+  if (entwurf.foto1) karte.foto1 = entwurf.foto1;
+  if (entwurf.foto2) karte.foto2 = entwurf.foto2;
   await d.karten.put(karte);
   return karte;
 }

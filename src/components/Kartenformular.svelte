@@ -1,6 +1,8 @@
 <script lang="ts">
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, STANDARD_RUBRIK_ID, type Entwurf, type Karte, type Rubrik } from '../lib/db';
+  import { FOTOS_SICHTBAR } from '../lib/variante';
+  import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
 
   let {
@@ -36,6 +38,23 @@
   let versucht = $state(false);
   let laeuft = $state(false);
   let meldung = $state('');
+  let foto1 = $state<string | undefined>(start?.foto1);
+  let foto2 = $state<string | undefined>(start?.foto2);
+  let fotoFehler = $state('');
+  async function fotoWaehlen(seite: 1 | 2, e: Event) {
+    const eingabe = e.currentTarget as HTMLInputElement;
+    const datei = eingabe.files?.[0];
+    eingabe.value = '';
+    if (!datei) return;
+    fotoFehler = '';
+    try {
+      const url = await verkleinere(datei);
+      if (seite === 1) foto1 = url;
+      else foto2 = url;
+    } catch (x) {
+      fotoFehler = x instanceof Error ? x.message : 'Das Bild konnte nicht gelesen werden.';
+    }
+  }
   let nameFeld = $state<HTMLInputElement>();
   let nummerFeld = $state<HTMLInputElement>();
 
@@ -66,7 +85,7 @@
     if (laeuft) return;
     laeuft = true;
     try {
-      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik });
+      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik, foto1, foto2 });
     } finally {
       laeuft = false;
     }
@@ -167,6 +186,36 @@
     </div>
   </fieldset>
 
+  {#if FOTOS_SICHTBAR}
+    <fieldset class="fotos">
+      <legend>Fotos der Karte (freiwillig)</legend>
+      <p class="tipp">Die Fotos bleiben auf diesem Handy und kommen in die verschlüsselte Sicherungsdatei, nie ins Drive-Hub.</p>
+      <div class="fotoreihe">
+        {#each [1, 2] as seite (seite)}
+          {@const bild = seite === 1 ? foto1 : foto2}
+          <div class="fotoplatz" data-foto={seite}>
+            <span class="etikett">{seite === 1 ? 'Vorderseite' : 'Rückseite'}</span>
+            {#if bild}
+              <img src={bild} alt={seite === 1 ? 'Vorderseite der Karte' : 'Rückseite der Karte'} />
+              <button class="knopf klein" type="button" onclick={() => (seite === 1 ? (foto1 = undefined) : (foto2 = undefined))}>Entfernen</button>
+            {:else}
+              <div class="leer">kein Foto</div>
+            {/if}
+            <label class="knopf klein fotoknopf">
+              Foto aufnehmen
+              <input type="file" accept="image/*" capture="environment" data-aufnehmen={seite} onchange={(e) => void fotoWaehlen(seite as 1 | 2, e)} hidden />
+            </label>
+            <label class="knopf klein fotoknopf">
+              Aus Fotos wählen
+              <input type="file" accept="image/*" data-waehlen={seite} onchange={(e) => void fotoWaehlen(seite as 1 | 2, e)} hidden />
+            </label>
+          </div>
+        {/each}
+      </div>
+      {#if fotoFehler}<p class="meldung" role="alert">{fotoFehler}</p>{/if}
+    </fieldset>
+  {/if}
+
   <label>
     <span>Notiz (optional)</span>
     <textarea rows="2" bind:value={notiz} placeholder="z. B. Familienkarte"></textarea>
@@ -181,6 +230,39 @@
 </form>
 
 <style>
+  .fotoreihe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .fotoplatz {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .fotoplatz img,
+  .leer {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--linie);
+    background: var(--flaeche);
+  }
+  .leer {
+    display: grid;
+    place-items: center;
+    color: var(--text-leise);
+    font-size: 0.9rem;
+  }
+  .fotoknopf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+  }
   .kopf {
     padding: 14px 0 6px;
   }

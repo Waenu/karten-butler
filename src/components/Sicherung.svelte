@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
+  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, fotosBehalten, ohneFotos, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
   import { onMount } from 'svelte';
   import { VERSION } from '../lib/version';
   import { HUB_APP_NAME, ladeHubEinstellung, loescheHubEinstellung, normalisiereHubUrl, speichereHubEinstellung, type HubEinstellung } from '../lib/hub/hubEinstellung';
@@ -66,11 +66,13 @@
           return;
         }
         const anzahlKarten = zaehleKarten(roh);
-        const r = await sendeAnHub(text, anzahlKarten, hub, VERSION);
+        // Ans Hub gehen keine Fotos (sie bleiben auf dem Handy und in der Sicherungsdatei).
+        const hubText = await verschluessle(ohneFotos(roh), pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben());
+        const r = await sendeAnHub(hubText, anzahlKarten, hub, VERSION);
         if (r.art === 'gesichert') {
           await hubErfolg(anzahlKarten, r.unveraendert);
         } else if (r.art === 'verdaechtig') {
-          gehalten = { text, anzahl: anzahlKarten, grund: r.grund };
+          gehalten = { text: hubText, anzahl: anzahlKarten, grund: r.grund };
         } else {
           sichereFehler = `Nicht gesichert: ${r.text} Es wurde keine Sicherung vermerkt.`;
         }
@@ -229,7 +231,7 @@
     if (abschnitt === 'einlesen') setTimeout(() => einlesenEl?.scrollIntoView?.({ block: 'start' }), 50);
   });
 
-  const MAX_BYTES = 20 * 1024 * 1024;
+  const MAX_BYTES = 300 * 1024 * 1024;
 
   async function pruefen() {
     leseFehler = '';
@@ -273,7 +275,7 @@
     try {
       // Vorher den jetzigen Stand ablegen, damit sich ein falscher Abgleich zurücknehmen lässt.
       const abgelegt = await schnappschussSpeichern('vor dem Abgleich');
-      await kartenSchreiben(plan.schreiben);
+      await kartenSchreiben(fotosBehalten(plan.schreiben, await alleKartenRoh()));
       if (rplan) await rubrikenSchreiben(rplan.schreiben);
       await farbenZusammenfuehren(fremdeFarben);
       leseOk = `Übernommen: ${plan.neu.length} neu, ${plan.aktualisiert.length} geändert, ${plan.geloescht.length} gelöscht.` + (rplan && rplan.schreiben.length > 0 ? ` Rubriken: ${rplan.neu.length} neu, ${rplan.geaendert.length} geändert.` : '');

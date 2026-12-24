@@ -14,6 +14,8 @@ import {
   pruefeRubrik,
   verschluesseleInhalt,
   verschluessle,
+  ohneFotos,
+  fotosBehalten,
 } from './backup';
 import { KartenDb, alleKartenRoh, kartenSchreiben, metaLesen, metaSchreiben, ungesichert, type Karte, type Rubrik } from './db';
 
@@ -321,5 +323,41 @@ describe('Backup Format 3: Meine Farben', () => {
     expect((await entschluessle(alt, PW)).farben).toEqual([]);
     const kaputt = await verschluesseleInhalt({ format: 3, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
     await expect(entschluessle(kaputt, PW)).rejects.toThrow();
+  });
+});
+
+describe('Fotos (Format 4)', () => {
+  const FOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  it('Fotos überstehen Verschlüsseln und Entschlüsseln', async () => {
+    const k = karte('aaaaaaaa', 1, { foto1: FOTO, foto2: FOTO + 'AA' });
+    const z = await entschluessle(await verschluessle([k], PW, ITER), PW);
+    expect(z.karten[0]?.foto1).toBe(FOTO);
+    expect(z.karten[0]?.foto2).toBe(FOTO + 'AA');
+  });
+  it('Karten ohne Fotos bleiben ohne Foto (ältere Dateien)', async () => {
+    const z = await entschluessle(await verschluessle([karte('aaaaaaaa', 1)], PW, ITER), PW);
+    expect('foto1' in (z.karten[0] ?? {})).toBe(false);
+  });
+  it('fremde Daten als Foto werden abgelehnt', async () => {
+    const k = karte('aaaaaaaa', 1, { foto1: 'javascript:alert(1)' });
+    await expect(entschluessle(await verschluessle([k], PW, ITER), PW)).rejects.toThrow(BackupFehler);
+  });
+  it('ohneFotos entfernt beide Fotos, sonst nichts', () => {
+    const k = karte('aaaaaaaa', 1, { foto1: FOTO, foto2: FOTO });
+    const o = ohneFotos([k])[0]!;
+    expect('foto1' in o || 'foto2' in o).toBe(false);
+    expect(o.name).toBe(k.name);
+  });
+  it('fotosBehalten: eigenes Foto bleibt, wenn die fremde Karte keins hat', () => {
+    const lokal = karte('aaaaaaaa', 1, { foto1: FOTO });
+    const fremd = karte('aaaaaaaa', 9, { name: 'Neuer Name' });
+    const r = fotosBehalten([fremd], [lokal])[0]!;
+    expect(r.name).toBe('Neuer Name');
+    expect(r.foto1).toBe(FOTO);
+  });
+  it('fotosBehalten: ein mitgeliefertes Foto gewinnt', () => {
+    const lokal = karte('aaaaaaaa', 1, { foto1: FOTO });
+    const fremd = karte('aaaaaaaa', 9, { foto1: FOTO + 'BB' });
+    expect(fotosBehalten([fremd], [lokal])[0]?.foto1).toBe(FOTO + 'BB');
   });
 });

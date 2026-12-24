@@ -15,3 +15,6 @@ export const BACKUP_SICHTBAR: boolean = TESTVERSION;
  * Ohne diesen Schalter bleibt die Startseite eine einfache Liste aller Karten.
  */
 export const RUBRIKEN_SICHTBAR: boolean = TESTVERSION;
+
+/** Fotos von Vorder- und Rückseite einer Karte (0.10.0.0): zuerst nur in der Testversion. */
+export const FOTOS_SICHTBAR: boolean = TESTVERSION;

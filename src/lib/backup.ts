@@ -15,7 +15,7 @@ export const STANDARD_ITER = 600_000;
 const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
 /** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
-export const BACKUP_SCHEMA = 3;
+export const BACKUP_SCHEMA = 4;
 
 export class BackupFehler extends Error {
   constructor(message: string) {
@@ -136,13 +136,15 @@ export function pruefeKarte(x: unknown): Karte {
     !(k.rubrikId === undefined || (typeof k.rubrikId === 'string' && k.rubrikId.length >= 1 && k.rubrikId.length <= 64)) ||
     !(k.position === undefined || istZahl(k.position)) ||
     !(k.zuletzt === undefined || istZahl(k.zuletzt)) ||
+    !(k.foto1 === undefined || istFoto(k.foto1)) ||
+    !(k.foto2 === undefined || istFoto(k.foto2)) ||
     !istZahl(k.erstellt) ||
     !istZahl(k.geaendert) ||
     !(k.geloescht === null || istZahl(k.geloescht))
   ) {
     throw new BackupFehler('Die Datei enthält eine ungültige Karte.');
   }
-  return {
+  const karte: Karte = {
     id: k.id,
     name: k.name,
     nummer: k.nummer,
@@ -158,6 +160,35 @@ export function pruefeKarte(x: unknown): Karte {
     geaendert: k.geaendert,
     geloescht: k.geloescht,
   };
+  if (typeof k.foto1 === 'string') karte.foto1 = k.foto1;
+  if (typeof k.foto2 === 'string') karte.foto2 = k.foto2;
+  return karte;
+}
+
+const MAX_FOTO = 900_000;
+function istFoto(x: unknown): boolean {
+  return typeof x === 'string' && x.length <= MAX_FOTO && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x);
+}
+
+/** Karten ohne Fotos, für den Drive-Hub (Fotos bleiben auf dem Handy und in der Sicherungsdatei). */
+export function ohneFotos(karten: readonly Karte[]): Karte[] {
+  return karten.map((k) => {
+    const { foto1: _1, foto2: _2, ...rest } = k;
+    return rest;
+  });
+}
+
+/** Beim Einlesen: Hat die fremde Karte kein Foto (Sicherung vom Hub), bleibt das eigene Foto erhalten. */
+export function fotosBehalten(schreiben: readonly Karte[], lokal: readonly Karte[]): Karte[] {
+  const hier = new Map(lokal.map((k) => [k.id, k] as const));
+  return schreiben.map((k) => {
+    const l = hier.get(k.id);
+    if (!l) return k;
+    const neu = { ...k };
+    if (!neu.foto1 && l.foto1) neu.foto1 = l.foto1;
+    if (!neu.foto2 && l.foto2) neu.foto2 = l.foto2;
+    return neu;
+  });
 }
 
 /** Prüft eine Rubrik aus einer Datei streng, bevor sie in die Datenbank kommt. */
@@ -213,11 +244,11 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
-  // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben».
-  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben», Format 4 (ab 0.10.0.0) Fotos der Karten.
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
-  if (inhalt.format === 3 && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
   return {
     exportiertAm: inhalt.exportiertAm,
     karten: inhalt.karten.map(pruefeKarte),

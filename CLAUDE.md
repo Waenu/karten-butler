@@ -44,7 +44,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.7.0.0 | Meine Farben: selbst gemischte Kachelfarben merken (bis 12), im Backup (Format 3) (fertig, Testversion) |
 | 0.8.0.0 | Startseite wie Zeit Butler: Kacheln auf Seiten ohne Scrollen (Rest nach rechts), Leiste mit acht Plätzen, Knöpfe verschiebbar mit Lücken, Leiste oben oder unten, kein Spruch, keine Kachel «Neue Rubrik», Einstellungen-Knopf nur auf Wunsch, sonst in der Rubrik oben rechts (fertig, Testversion) |
 | 0.9.0.0 | Einstellungen wie Zeit Butler (Übersicht der Bereiche, Reiter, Zeilen «Bezeichnung links, Knopf rechts», Suche, «‹ Alle Bereiche»; fertig, Testversion) |
-| 0.10.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
+| 0.10.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, nur auf dem Handy und in der Sicherungsdatei, nie im Hub, Schema 4; fertig, Testversion) |
 | 0.11.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
 Wünsche von Wänu, noch offen (2026-12-24): Namensfeld in den Einstellungen («Wänus'» im Kopf); Startoption: App öffnet gleich mit allen Karten oder einer gewählten Rubrik statt mit den Kacheln; beim Anlegen einer Karte Kamera oder Fotos und Scannen des Strichcodes (gehört zu 0.10.0.0). Vorher nachfragen.

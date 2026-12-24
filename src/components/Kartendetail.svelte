@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import type { Karte } from '../lib/db';
   import { typInfo } from '../lib/codes';
+  import { FOTOS_SICHTBAR } from '../lib/variante';
   import Barcode from './Barcode.svelte';
 
   let {
@@ -12,6 +13,8 @@
   }: { karte: Karte; onBearbeiten: () => void; onLoeschen: () => void | Promise<void>; onZurueck: () => void } = $props();
 
   let sicher = $state(false);
+  /** Welches Foto gerade gross gezeigt wird (1 = Vorderseite, 2 = Rückseite) */
+  let gross = $state<1 | 2 | null>(null);
 
   // Bildschirm anlassen, solange die Karte an der Kasse gezeigt wird (Wake Lock, nicht überall verfügbar).
   // Die Helligkeit kann eine Web-App nicht steuern: bitte am Handy selbst hochstellen.
@@ -54,6 +57,20 @@
 {/if}
 {#if karte.notiz}<p class="notiz">{karte.notiz}</p>{/if}
 
+{#if FOTOS_SICHTBAR && (karte.foto1 || karte.foto2)}
+  <div class="fotos">
+    {#each [1, 2] as seite (seite)}
+      {@const bild = seite === 1 ? karte.foto1 : karte.foto2}
+      {#if bild}
+        <button class="fotobtn" class:gross={gross === seite} onclick={() => (gross = gross === seite ? null : (seite as 1 | 2))} aria-label={(seite === 1 ? 'Vorderseite' : 'Rückseite') + (gross === seite ? ' verkleinern' : ' gross zeigen')} data-foto={seite}>
+          <img src={bild} alt={seite === 1 ? 'Vorderseite der Karte' : 'Rückseite der Karte'} />
+          <span>{seite === 1 ? 'Vorderseite' : 'Rückseite'}</span>
+        </button>
+      {/if}
+    {/each}
+  </div>
+{/if}
+
 <div class="aktionen">
   <button class="knopf" onclick={onBearbeiten}>Bearbeiten</button>
   {#if sicher}
@@ -65,6 +82,33 @@
 </div>
 
 <style>
+  .fotos {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .fotobtn {
+    flex: 1 1 140px;
+    align-self: flex-start;
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-leise);
+    font-size: 0.85rem;
+    text-align: left;
+  }
+  .fotobtn.gross {
+    flex-basis: 100%;
+  }
+  .fotobtn img {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--linie);
+  }
   .kopf {
     padding: 14px 0 6px;
   }
