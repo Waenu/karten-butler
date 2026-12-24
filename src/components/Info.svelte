@@ -51,7 +51,7 @@
   <dt>Speicher dauerhaft geschützt</dt>
   <dd>{dauerhaft === null ? 'unbekannt' : dauerhaft ? 'ja' : 'nein'}</dd>
   {#if BACKUP_SICHTBAR}
-    <dt>Letztes Backup</dt>
+    <dt>Letzte Sicherung</dt>
     <dd>{letztesBackup ? new Date(letztesBackup).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch nie'}</dd>
   {/if}
 </dl>
@@ -63,19 +63,19 @@
 
 {#if BACKUP_SICHTBAR}
   <section class="warnung" role="note">
-    <h2>Backup</h2>
+    <h2>Sicherung</h2>
     <p>
       Die Karten liegen nur in diesem Browser auf diesem Gerät, nicht in der Cloud und nicht auf GitHub. Wird der Browser-Speicher
-      gelöscht, sind sie weg. Mach regelmässig ein verschlüsseltes Backup. Damit kannst du auch Handy und Laptop abgleichen.
+      gelöscht, sind sie weg. Mach regelmässig eine verschlüsselte Sicherung. Damit kannst du auch Handy und Laptop abgleichen.
     </p>
-    <button class="knopf" onclick={onSicherung}>Backup und Abgleich</button>
+    <button class="knopf" onclick={onSicherung}>Sicherung und Abgleich</button>
   </section>
 {:else}
   <section class="warnung" role="note">
-    <h2>Noch kein Backup</h2>
+    <h2>Noch keine Sicherung</h2>
     <p>
       Die Karten liegen nur in diesem Browser auf diesem Gerät, nicht in der Cloud und nicht auf GitHub. Wird der Browser-Speicher
-      gelöscht, sind sie weg. Das verschlüsselte Backup und der Abgleich mit dem Laptop folgen in Version 0.2.0.0 (zuerst in der
+      gelöscht, sind sie weg. Die verschlüsselte Sicherung und der Abgleich mit dem Laptop folgen in Version 0.2.0.0 (zuerst in der
       Testversion). Bis dahin Catima weiter benutzen und nur Karten eintragen, die du zum Ausprobieren brauchst.
     </p>
   </section>
@@ -96,7 +96,7 @@
     <li><strong>Suchen:</strong> Oben im Feld «Karte suchen» tippen (oder erst die Lupe, wenn du sie unter Einstellungen → Knöpfe eingeschaltet hast).</li>
     <li><strong>Ändern oder löschen:</strong> Karte antippen, dann «Bearbeiten» oder «Löschen».</li>
     {#if BACKUP_SICHTBAR}
-      <li><strong>Backup:</strong> «Backup» in der Liste (oder unten auf dieser Seite) öffnen, ein langes Passwort wählen und die Datei speichern. Das Passwort kann niemand wiederherstellen. Wird der Browser-Speicher gelöscht oder das Handy ersetzt, holst du die Karten mit der Datei zurück.</li>
+      <li><strong>Sichern:</strong> «Sichern» in der Liste (oder unten auf dieser Seite) öffnen, ein langes Passwort wählen und die Datei speichern. Das Passwort kann niemand wiederherstellen. Wird der Browser-Speicher gelöscht oder das Handy ersetzt, holst du die Karten mit der Datei zurück.</li>
     {/if}
   </ol>
 </section>

@@ -188,10 +188,10 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
   try {
     d = JSON.parse(text) as Partial<Datei>;
   } catch {
-    throw new BackupFehler('Das ist keine Backup-Datei von Karten Butler.');
+    throw new BackupFehler('Das ist keine Sicherungsdatei von Karten Butler.');
   }
-  if (!d || d.kb !== KENNUNG) throw new BackupFehler('Das ist keine Backup-Datei von Karten Butler.');
-  if (d.v !== 1) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (!d || d.kb !== KENNUNG) throw new BackupFehler('Das ist keine Sicherungsdatei von Karten Butler.');
+  if (d.v !== 1) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (d.kdf !== 'PBKDF2-SHA256' || !Number.isInteger(d.iter) || (d.iter as number) < 1000 || (d.iter as number) > MAX_ITER) {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
@@ -214,7 +214,7 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
   // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben».
-  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3) throw new BackupFehler('Diese Backup-Datei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format === 3 && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
@@ -290,10 +290,20 @@ export function planeRubriken(lokal: readonly Rubrik[], fremd: readonly Rubrik[]
   return plan;
 }
 
-/** Dateiname mit Datum (Ortszeit), z. B. karten-butler-backup-2026-12-14.kbk */
-export function backupDateiname(d = new Date()): string {
+/**
+ * Dateiname der Sicherung: Datum und Uhrzeit (Ortszeit) und ein freier Text, z. B. 2026-12-05-12-33-vor-Ferien.kbk.
+ * Im Text werden Zeichen, die Windows oder Android in Dateinamen nicht mögen, zu einem Bindestrich. Ohne Text fehlt der Teil.
+ */
+export function backupDateiname(d = new Date(), text = ''): string {
   const z = (n: number) => String(n).padStart(2, '0');
-  return `karten-butler-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.kbk`;
+  const zeit = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}-${z(d.getMinutes())}`;
+  const sauber = text
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}._-]+/gu, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 60);
+  return `${zeit}${sauber ? '-' + sauber : ''}.kbk`;
 }
 
 export interface Warnung {

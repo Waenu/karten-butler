@@ -100,8 +100,8 @@ describe('Verschlüsselung', () => {
   });
 
   it('erkennt Dateien, die kein Backup sind', async () => {
-    await expect(entschluessle('hallo', PW)).rejects.toThrow(/keine Backup-Datei/);
-    await expect(entschluessle('{"a":1}', PW)).rejects.toThrow(/keine Backup-Datei/);
+    await expect(entschluessle('hallo', PW)).rejects.toThrow(/keine Sicherungsdatei/);
+    await expect(entschluessle('{"a":1}', PW)).rejects.toThrow(/keine Sicherungsdatei/);
   });
 
   it('lehnt unsinnige Rundenzahlen ab', async () => {
@@ -208,7 +208,10 @@ describe('Hinweis auf ungesicherte Änderungen', () => {
 
 describe('Dateiname', () => {
   it('enthält das Datum', () => {
-    expect(backupDateiname(new Date(2026, 11, 4))).toBe('karten-butler-backup-2026-12-04.kbk');
+    expect(backupDateiname(new Date(2026, 11, 4, 9, 5))).toBe('2026-12-04-09-05.kbk');
+    expect(backupDateiname(new Date(2026, 11, 5, 12, 33), 'vor Ferien')).toBe('2026-12-05-12-33-vor-Ferien.kbk');
+    expect(backupDateiname(new Date(2026, 11, 5, 12, 33), ' Neu: Kreditkarten / Äpfel?? ')).toBe('2026-12-05-12-33-Neu-Kreditkarten-Äpfel.kbk');
+    expect(backupDateiname(new Date(2026, 11, 5, 12, 33), '///')).toBe('2026-12-05-12-33.kbk');
   });
 });
 

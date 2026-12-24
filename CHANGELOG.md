@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.8.1.0 (2026-12-24): «Sichern» und Dateiname mit Zeit und Text
+
+Art: funktionelle Änderung und Text (zuerst nur in der Testversion)
+
+- Der Dateiname einer Sicherung heisst jetzt `2026-12-05-12-33-Text.kbk`: Datum und Uhrzeit (Ortszeit) und ein freier Text. Das Feld «Name der Sicherung» (freiwillig) steht im Formular. Ohne Text fehlt der Teil. Zeichen, die Windows oder Android in Dateinamen nicht mögen, werden zu einem Bindestrich. So lassen sich beliebig viele Sicherungen unterscheiden.
+- «Backup» heisst in der App jetzt «Sichern» und «Sicherung» (Knöpfe, Überschriften, Hinweis auf der Startseite, Einstellungen, Info, Fehlermeldungen). Das Hub bleibt «Drive-Hub» und «In Drive sichern». Das Dateiformat ändert sich nicht.
+- Der Text im Dateinamen gilt für «Als Datei speichern» und «Teilen». Beim Drive-Hub bestimmt das Hub den Namen.
+
+Geprüft: Typprüfung, Unit-Tests (Dateiname mit Text, Sonderzeichen, ohne Text), Browser: alle bisherigen Tests mit der neuen Wortwahl und dem neuen Dateinamen.
+
+Nicht geprüft: Samsung Internet, Dateiname auf dem Handy nach dem Teilen.
+
 ## 0.8.0.0 (2026-12-24): Startseite wie Zeit Butler
 
 Art: Funktion (zuerst nur in der Testversion)

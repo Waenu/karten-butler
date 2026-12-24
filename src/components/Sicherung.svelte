@@ -33,6 +33,8 @@
   let sichereLaeuft = $state(false);
   let sichereFehler = $state('');
   let sichereOk = $state('');
+  /** Freier Text im Dateinamen, damit sich mehrere Sicherungen unterscheiden lassen */
+  let sicherungsText = $state('');
 
   // Hub (Drive): der verschlüsselte Text, den das Hub nicht übernommen hat. Nur im Speicher, bis du entscheidest.
   let hub = $state<HubEinstellung | null>(ladeHubEinstellung());
@@ -57,7 +59,7 @@
     try {
       const roh = await alleKartenRoh();
       const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben());
-      const name = backupDateiname();
+      const name = backupDateiname(new Date(), sicherungsText);
       if (modus === 'drive') {
         if (!hub) {
           sichereFehler = 'Das Hub ist nicht eingerichtet (Abschnitt 4).';
@@ -70,7 +72,7 @@
         } else if (r.art === 'verdaechtig') {
           gehalten = { text, anzahl: anzahlKarten, grund: r.grund };
         } else {
-          sichereFehler = `Nicht gesichert: ${r.text} Es wurde kein Backup vermerkt.`;
+          sichereFehler = `Nicht gesichert: ${r.text} Es wurde keine Sicherung vermerkt.`;
         }
         return;
       }
@@ -86,10 +88,10 @@
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
       } else {
         try {
-          await navigator.share({ files: [new File([text], name, { type: 'application/octet-stream' })], title: 'Karten Butler Backup' });
+          await navigator.share({ files: [new File([text], name, { type: 'application/octet-stream' })], title: 'Karten Butler Sicherung' });
         } catch (e) {
           if (e instanceof DOMException && e.name === 'AbortError') {
-            sichereFehler = 'Teilen abgebrochen. Es wurde kein Backup vermerkt.';
+            sichereFehler = 'Teilen abgebrochen. Es wurde keine Sicherung vermerkt.';
             return;
           }
           throw e;
@@ -98,10 +100,10 @@
       await metaSchreiben(META_LETZTES_BACKUP, Date.now());
       pw1 = '';
       pw2 = '';
-      sichereOk = `Backup mit ${roh.filter((k) => k.geloescht === null).length} Karten erstellt: ${name}. Leg die Datei an einen sicheren Ort, zum Beispiel in deinen Tresor.`;
+      sichereOk = `Gesichert: ${roh.filter((k) => k.geloescht === null).length} Karten in ${name}. Leg die Datei an einen sicheren Ort, zum Beispiel in deinen Tresor.`;
       await onAktualisiert();
     } catch (e) {
-      sichereFehler = e instanceof BackupFehler ? e.message : 'Das Backup konnte nicht erstellt werden: ' + (e instanceof Error ? e.message : String(e));
+      sichereFehler = e instanceof BackupFehler ? e.message : 'Das Sichern ist fehlgeschlagen: ' + (e instanceof Error ? e.message : String(e));
     } finally {
       sichereLaeuft = false;
     }
@@ -125,7 +127,7 @@
       const r = await sendeAnHub(gehalten.text, gehalten.anzahl, hub, VERSION, { force: true });
       if (r.art === 'gesichert') await hubErfolg(gehalten.anzahl, r.unveraendert);
       else if (r.art === 'verdaechtig') sichereFehler = 'Das Hub hat den Stand auch mit «Trotzdem sichern» nicht als guten Stand übernommen.';
-      else sichereFehler = `Nicht gesichert: ${r.text} Es wurde kein Backup vermerkt.`;
+      else sichereFehler = `Nicht gesichert: ${r.text} Es wurde keine Sicherung vermerkt.`;
     } finally {
       sichereLaeuft = false;
     }
@@ -235,11 +237,11 @@
     plan = null;
     rplan = null;
     if (!datei) {
-      leseFehler = 'Bitte zuerst eine Backup-Datei wählen.';
+      leseFehler = 'Bitte zuerst eine Sicherungsdatei wählen.';
       return;
     }
     if (datei.size > MAX_BYTES) {
-      leseFehler = 'Die Datei ist zu gross für ein Backup von Karten Butler.';
+      leseFehler = 'Die Datei ist zu gross für eine Sicherung von Karten Butler.';
       return;
     }
     if (!pwI) {
@@ -299,14 +301,14 @@
   <button class="knopf" onclick={onZurueck} aria-label="Zurück">‹ Zurück</button>
 </header>
 
-<h1>Backup und Abgleich</h1>
+<h1>Sicherung und Abgleich</h1>
 
 <p class="stand">
-  {anzahl} {anzahl === 1 ? 'Karte' : 'Karten'} auf diesem Gerät. Letztes Backup: <strong>{letztesBackup ? zeit(letztesBackup) : 'noch nie'}</strong>.
+  {anzahl} {anzahl === 1 ? 'Karte' : 'Karten'} auf diesem Gerät. Letzte Sicherung: <strong>{letztesBackup ? zeit(letztesBackup) : 'noch nie'}</strong>.
 </p>
 
 <section>
-  <h2>1. Backup erstellen</h2>
+  <h2>1. Sichern</h2>
   <p class="klein">
     Die Datei wird mit deinem Passwort verschlüsselt (AES-256). <strong>Das Passwort kann nicht wiederhergestellt werden.</strong> Ohne
     Passwort ist die Datei wertlos. Lege sie nicht auf GitHub ab.
@@ -319,6 +321,10 @@
     <label>
       <span>Passwort wiederholen</span>
       <input type={zeigen ? 'text' : 'password'} bind:value={pw2} autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+    </label>
+    <label>
+      <span>Name der Sicherung (freiwillig, kommt in den Dateinamen)</span>
+      <input type="text" bind:value={sicherungsText} maxlength="60" autocomplete="off" placeholder="z. B. vor Ferien" />
     </label>
     <label class="reihe"><input type="checkbox" bind:checked={zeigen} /> <span>Passwort anzeigen</span></label>
     <div class="aktionen">
@@ -333,7 +339,7 @@
   </form>
   {#if gehalten}
     <div class="fehler" role="alert">
-      <p>Das Hub hat den Stand <strong>nicht übernommen</strong> (verdächtig): {gehalten.grund} Es wurde kein Backup vermerkt.</p>
+      <p>Das Hub hat den Stand <strong>nicht übernommen</strong> (verdächtig): {gehalten.grund} Es wurde keine Sicherung vermerkt.</p>
       <p>Prüfe, ob wirklich so viele Karten fehlen sollen. Stimmt alles, kannst du den Stand trotzdem sichern. Er wird dann der neue gute Stand.</p>
       {#if trotzdemSicher}
         <div class="aktionen">
@@ -353,7 +359,7 @@
 </section>
 
 <section bind:this={einlesenEl} id="einlesen">
-  <h2>2. Backup einlesen (Wiederherstellen und Abgleich)</h2>
+  <h2>2. Sicherung einlesen (Wiederherstellen und Abgleich)</h2>
   <p class="klein">
     Gleicht die Karten dieses Geräts mit der Datei ab: Pro Karte gilt die neuere Änderung, Löschungen werden mitübernommen. Auf einem
     leeren Gerät werden einfach alle Karten aus der Datei übernommen (Wiederherstellen). Karten, die in der Datei fehlen, bleiben
@@ -361,7 +367,7 @@
     Geräte sollten stimmen.
   </p>
   <label>
-    <span>Backup-Datei</span>
+    <span>Sicherungsdatei</span>
     <input
       type="file"
       bind:this={eingabe}
@@ -385,7 +391,7 @@
 
   {#if plan}
     <div class="plan" role="status">
-      <p><strong>Backup vom {zeit(backupVom)}</strong></p>
+      <p><strong>Sicherung vom {zeit(backupVom)}</strong></p>
       <ul>
         <li><strong>{plan.neu.length}</strong> neue Karte(n){plan.neu.length ? ': ' + namen(plan.neu) : ''}</li>
         <li><strong>{plan.aktualisiert.length}</strong> geänderte Karte(n){plan.aktualisiert.length ? ': ' + namen(plan.aktualisiert) : ''}</li>
@@ -418,7 +424,7 @@
   <p class="klein">
     Vor jedem Abgleich legt die App den bisherigen Stand in diesem Browser ab. Falls ein Abgleich nicht gewollt war, holst du ihn
     hier zurück. Das Zurückholen lässt sich selbst wieder rückgängig machen. Dieser abgelegte Stand ist <strong>kein Ersatz für ein
-    Backup</strong>: Er geht verloren, wenn die Browserdaten gelöscht werden.
+    Sicherung</strong>: Er geht verloren, wenn die Browserdaten gelöscht werden.
   </p>
   {#if letzter}
     <p class="stand">Abgelegt: <strong>{zeit(letzter.erstellt)}</strong> ({letzter.grund}), {letzter.karten} {letzter.karten === 1 ? 'Karte' : 'Karten'}.</p>
@@ -440,8 +446,8 @@
 <section>
   <h2>4. Drive-Hub</h2>
   <p class="klein">
-    Schickt das verschlüsselte Backup (derselbe Text wie die Datei, mit deinem Passwort) auf Knopfdruck ans gemeinsame Backup-Hub in
-    deinem Google Drive. Es wird nie von selbst gesendet. Adresse und Schlüssel bleiben nur auf diesem Gerät, nie im Backup. Löschst du
+    Schickt die verschlüsselte Sicherung (derselbe Text wie die Datei, mit deinem Passwort) auf Knopfdruck ans gemeinsame Backup-Hub in
+    deinem Google Drive. Es wird nie von selbst gesendet. Adresse und Schlüssel bleiben nur auf diesem Gerät, nie in der Sicherung. Löschst du
     die Websitedaten, trägst du sie neu ein. Ordner im Drive: «{HUB_APP_NAME}».
   </p>
   {#if hub}

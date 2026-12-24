@@ -159,9 +159,9 @@
 
 {#if hinweis}
   <div class="warnung" role="status">
-    <span>{hinweis === 'nie' ? 'Noch nie gesichert.' : `Letztes Backup vor ${tageSeit} ${tageSeit === 1 ? 'Tag' : 'Tagen'}, ${offen} ${offen === 1 ? 'Änderung' : 'Änderungen'} seither.`}</span>
+    <span>{hinweis === 'nie' ? 'Noch nie gesichert.' : `Letzte Sicherung vor ${tageSeit} ${tageSeit === 1 ? 'Tag' : 'Tagen'}, ${offen} ${offen === 1 ? 'Änderung' : 'Änderungen'} seither.`}</span>
     <span class="aktion">
-      <button class="knopf" onclick={onSicherung}>Backup</button>
+      <button class="knopf" onclick={onSicherung}>Sichern</button>
       <button class="knopf" onclick={onSpaeter}>Später</button>
     </span>
   </div>

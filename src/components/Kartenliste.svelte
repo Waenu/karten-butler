@@ -14,7 +14,7 @@
     onSicherung,
   }: {
     karten: Karte[];
-    /** Anzahl Karten, die seit dem letzten Backup neu oder geändert sind (0 = Hinweis ausblenden) */
+    /** Anzahl Karten, die seit der letzten Sicherung neu oder geändert sind (0 = Hinweis ausblenden) */
     offen: number;
     nieGesichert: boolean;
     onOeffne: (id: string) => void;
@@ -34,8 +34,8 @@
 
 {#if offen > 0}
   <div class="warnung" role="status">
-    <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit dem letzten Backup.' : `${offen} Änderungen seit dem letzten Backup.`}</span>
-    <button class="knopf" onclick={onSicherung}>Backup</button>
+    <span>{nieGesichert ? 'Noch nie gesichert.' : offen === 1 ? '1 Änderung seit der letzten Sicherung.' : `${offen} Änderungen seit der letzten Sicherung.`}</span>
+    <button class="knopf" onclick={onSicherung}>Sichern</button>
   </div>
 {/if}
 

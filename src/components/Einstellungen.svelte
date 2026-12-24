@@ -72,7 +72,7 @@
     { id: 'allgemein', name: 'Allgemein' },
     { id: 'kacheln', name: 'Kacheln' },
     { id: 'knoepfe', name: 'Knöpfe' },
-    ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Backup' }] : []),
+    ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Sicherung' }] : []),
     { id: 'info', name: 'Info' },
   ]);
   const aktiv = $derived(alleReiter.some((r) => r.id === reiter) ? reiter : 'allgemein');
@@ -132,22 +132,22 @@
     {/each}
   {:else if aktiv === 'backup'}
     <p class="hilfe">
-      {letztesBackup === undefined ? 'Noch nie gesichert.' : `Letztes Backup: ${datum(letztesBackup)}.`}
+      {letztesBackup === undefined ? 'Noch nie gesichert.' : `Letzte Sicherung: ${datum(letztesBackup)}.`}
       {offen > 0 ? (letztesBackup === undefined ? '' : ` ${offen} Änderung${offen === 1 ? '' : 'en'} seither.`) : ' Alles gesichert.'}
     </p>
     <div class="zeile">
-      <div class="text"><strong>Erinnerung</strong><span>Hinweis auf der Startseite, wenn das letzte Backup so alt ist und es Änderungen gibt. «Später» blendet ihn einen Tag aus.</span></div>
+      <div class="text"><strong>Erinnerung</strong><span>Hinweis auf der Startseite, wenn die letzte Sicherung so alt ist und es Änderungen gibt. «Später» blendet ihn einen Tag aus.</span></div>
       <button class="wertknopf" onclick={() => onBackupTage(BACKUP_TAGE_WAHL[(BACKUP_TAGE_WAHL.indexOf(backupTage) + 1) % BACKUP_TAGE_WAHL.length] ?? 30)}>{backupTage > 0 ? `${backupTage} Tage` : 'Aus'}</button>
     </div>
     <div class="knoepfe">
-      <button class="knopf haupt voll" onclick={onSicherung}>Backup erstellen</button>
+      <button class="knopf haupt voll" onclick={onSicherung}>Sichern</button>
       <button class="knopf voll" onclick={onWiederherstellen}>Wiederherstellen (Datei laden)</button>
     </div>
     <p class="hilfe">
       {letzter
-        ? `Vor jedem Abgleich legt die App den alten Stand ab (zuletzt ${datum(letzter.erstellt)}, ${letzter.karten} Karten). Zurückholen: unter «Backup und Abgleich».`
+        ? `Vor jedem Abgleich legt die App den alten Stand ab (zuletzt ${datum(letzter.erstellt)}, ${letzter.karten} Karten). Zurückholen: unter «Sicherung und Abgleich».`
         : 'Vor jedem Abgleich legt die App den alten Stand ab, damit du ihn zurückholen kannst.'}
-      Das ersetzt kein Backup: Löschst du die Websitedaten des Browsers, ist auch dieser Stand weg.
+      Das ersetzt keine Sicherung: Löschst du die Websitedaten des Browsers, ist auch dieser Stand weg.
     </p>
   {:else}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>
