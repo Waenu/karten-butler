@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.12.1.0 (2026-12-24): Karte automatisch einpassen und Trapezkorrektur
+
+Art: neue Funktion (zuerst nur in der Testversion)
+
+- Der Foto-Editor sucht die Karte im Bild selbst (Rand gegen Hintergrund, ohne Fremdbibliothek), dreht sie gerade und füllt den Rahmen. Das geschieht beim Zuweisen eines neuen Fotos automatisch, danach per Knopf «Automatisch einpassen». Wird keine Karte sicher erkannt, steht ein Hinweis da und du passt von Hand an.
+- Trapezkorrektur in ganzen Prozent-Schritten: «Trapez oben/unten» und «Trapez links/rechts» (je −40 bis +40, Knöpfe −1/+1 und Schieber) gleichen schräge Aufnahmen aus. Die Vorschau zeigt das entzerrte Ergebnis live, gespeichert wird entzerrt (1011 × 638).
+- Übernehmen/Abbrechen bleiben im Editor unten sichtbar.
+
+Geprüft: Typprüfung, 158 Unit-Tests (Erkennung bei 0 bis 90 ° Drehung, heller und dunkler Hintergrund, keine Karte, Quadrat, Einpass-Rechnung, Trapez-Geometrie und Entzerrung), Browser mit erfundenen Bildern (Karte um 14 ° gedreht wird erkannt und gerade eingepasst, Ecken füllen den Rahmen; Trapez +30 % füllt die vorher leeren oberen Ecken).
+
+Nicht geprüft: echte Handyfotos (Reflexe, Muster, Tisch mit ähnlicher Farbe), Samsung Internet. Die Erkennung entzerrt nicht automatisch, das Trapez stellst du selbst ein.
+
 ## 0.12.0.0 (2026-12-24): Kartenfotos im Bankkartenformat mit Zoom und Drehung
 
 Art: neue Funktion (zuerst nur in der Testversion)

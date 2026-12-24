@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { GRUNDLAGE, KARTE_VERHAELTNIS, begrenze, erzeugeKartenfoto, fuellMass, type Anpassung } from '../lib/foto';
+  import { GRUNDLAGE, KARTE_VERHAELTNIS, TRAPEZ_MAX, begrenze, entzerre, erzeugeKartenfoto, fuellMass, passeEin, trapezEcken, zeichneAngepasst, type Anpassung } from '../lib/foto';
+  import { erkenneKarte } from '../lib/kartenerkennung';
 
   let {
     quelle,
     titel,
+    automatisch = false,
     onFertig,
     onAbbrechen,
   }: {
@@ -12,11 +14,46 @@
     quelle: string;
     /** «Vorderseite» oder «Rückseite» */
     titel: string;
+    /** Beim Öffnen gleich versuchen, die Karte im Foto zu finden und einzupassen */
+    automatisch?: boolean;
     onFertig: (kartenfoto: string) => void;
     onAbbrechen: () => void;
   } = $props();
 
   let a = $state<Anpassung>({ ...GRUNDLAGE });
+  let vorschau = $state<HTMLCanvasElement>();
+  const trapez = $derived(a.trapezV !== 0 || a.trapezH !== 0);
+  const vorz = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+
+  // Mit Trapezkorrektur zeigt die Vorschau das entzerrte Ergebnis (gleiche Rechnung wie beim Speichern, nur kleiner)
+  let zeichnet = 0;
+  $effect(() => {
+    const aktuell = { ...a };
+    const sichtbar = trapez && zeigt && !!vorschau && !!bild;
+    cancelAnimationFrame(zeichnet);
+    if (!sichtbar || !vorschau || !bild) return;
+    zeichnet = requestAnimationFrame(() => {
+      if (!vorschau || !bild) return;
+      const W = Math.max(16, Math.round(rahmenB));
+      const H = Math.max(16, Math.round(rahmenH));
+      const roh = document.createElement('canvas');
+      roh.width = W;
+      roh.height = H;
+      const rz = roh.getContext('2d', { willReadFrequently: true });
+      const vz = vorschau.getContext('2d');
+      if (!rz || !vz) return;
+      rz.fillStyle = '#fff';
+      rz.fillRect(0, 0, W, H);
+      zeichneAngepasst(rz, bild, bildB, bildH, W, H, aktuell);
+      const q = rz.getImageData(0, 0, W, H);
+      const ziel = vz.createImageData(W, H);
+      entzerre(q.data, W, H, ziel.data, W, H, trapezEcken(aktuell.trapezV, aktuell.trapezH));
+      vorschau.width = W;
+      vorschau.height = H;
+      vz.putImageData(ziel, 0, 0);
+    });
+    return () => cancelAnimationFrame(zeichnet);
+  });
   let bild = $state<HTMLImageElement>();
   let rahmen = $state<HTMLDivElement>();
   let rahmenB = $state(0);
@@ -46,10 +83,38 @@
     if (rahmen) ro.observe(rahmen);
     return () => ro.disconnect();
   });
+  let hinweis = $state('');
+  /** Sucht die Karte im Bild (verkleinerte Fassung) und passt sie in den Rahmen ein. */
+  function einpassen(still = false) {
+    if (!bild || bildB === 0 || rahmenB === 0) return;
+    const f = Math.min(1, 256 / Math.max(bildB, bildH));
+    const w = Math.max(16, Math.round(bildB * f));
+    const h = Math.max(16, Math.round(bildH * f));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const z = c.getContext('2d', { willReadFrequently: true });
+    if (!z) return;
+    z.drawImage(bild, 0, 0, w, h);
+    let k = null;
+    try {
+      k = erkenneKarte(z.getImageData(0, 0, w, h).data, w, h);
+    } catch {
+      k = null;
+    }
+    if (!k) {
+      hinweis = still ? 'Die Karte wurde nicht sicher erkannt. Bitte von Hand einpassen oder «Automatisch einpassen» nochmals versuchen.' : 'Die Karte wurde im Bild nicht sicher erkannt (die Karte muss sich vom Hintergrund abheben). Bitte von Hand einpassen.';
+      return;
+    }
+    a = passeEin({ cx: k.cx / f, cy: k.cy / f, laenge: k.laenge / f, breite: k.breite / f, winkel: k.winkel }, bildB, bildH, rahmenB, rahmenH);
+    hinweis = 'Karte erkannt und eingepasst. Du kannst jetzt von Hand nachstellen. Schräge Aufnahmen entzerrt die App nicht.';
+  }
   function geladen() {
     if (!bild) return;
     bildB = bild.naturalWidth;
     bildH = bild.naturalHeight;
+    messe();
+    if (automatisch) einpassen(true);
   }
 
   const setze = (n: Partial<Anpassung>) => (a = begrenze({ ...a, ...n }));
@@ -119,7 +184,8 @@
     <p class="tipp">Der Rahmen hat das Format einer Bankkarte (85,6 × 54 mm). Mit dem Finger verschieben, mit zwei Fingern zoomen und drehen.</p>
 
     <div class="rahmen" role="group" aria-label="Kartenrahmen, ziehen zum Verschieben" bind:this={rahmen} style:aspect-ratio={KARTE_VERHAELTNIS} data-rahmen onpointerdown={runter} onpointermove={bewegt} onpointerup={hoch} onpointercancel={hoch}>
-      <img bind:this={bild} src={quelle} alt="Foto zum Anpassen" style={stil} onload={geladen} draggable="false" />
+      <img bind:this={bild} src={quelle} alt="Foto zum Anpassen" style={stil} onload={geladen} draggable="false" class:verdeckt={trapez} />
+      <canvas bind:this={vorschau} class="vorschau" class:an={trapez} data-vorschau aria-hidden="true"></canvas>
       <div class="gitter" aria-hidden="true"></div>
     </div>
 
@@ -136,13 +202,28 @@
         <input type="range" min={-180} max={180} step={1} value={a.drehung} aria-label="Drehung in Grad" data-dreh oninput={(e) => setze({ drehung: Number(e.currentTarget.value) })} />
         <button class="knopf klein" type="button" aria-label="1 Grad im Uhrzeigersinn" data-dreh-plus onclick={() => setze({ drehung: a.drehung + 1 })}>+1 °</button>
       </div>
+      <div class="reihe">
+        <span class="name">Trapez oben/unten <strong data-tvwert>{vorz(a.trapezV)} %</strong></span>
+        <button class="knopf klein" type="button" aria-label="Trapez oben/unten um 1 verringern" data-tv-minus onclick={() => setze({ trapezV: a.trapezV - 1 })}>−1</button>
+        <input type="range" min={-TRAPEZ_MAX} max={TRAPEZ_MAX} step={1} value={a.trapezV} aria-label="Trapez oben/unten in Prozent" data-tv oninput={(e) => setze({ trapezV: Number(e.currentTarget.value) })} />
+        <button class="knopf klein" type="button" aria-label="Trapez oben/unten um 1 erhöhen" data-tv-plus onclick={() => setze({ trapezV: a.trapezV + 1 })}>+1</button>
+      </div>
+      <div class="reihe">
+        <span class="name">Trapez links/rechts <strong data-thwert>{vorz(a.trapezH)} %</strong></span>
+        <button class="knopf klein" type="button" aria-label="Trapez links/rechts um 1 verringern" data-th-minus onclick={() => setze({ trapezH: a.trapezH - 1 })}>−1</button>
+        <input type="range" min={-TRAPEZ_MAX} max={TRAPEZ_MAX} step={1} value={a.trapezH} aria-label="Trapez links/rechts in Prozent" data-th oninput={(e) => setze({ trapezH: Number(e.currentTarget.value) })} />
+        <button class="knopf klein" type="button" aria-label="Trapez links/rechts um 1 erhöhen" data-th-plus onclick={() => setze({ trapezH: a.trapezH + 1 })}>+1</button>
+      </div>
+      <p class="tipp">Trapez gegen schräge Aufnahmen: Ist die obere Kante der Karte im Bild kürzer als die untere (Aufnahme von unten), erhöhst du «oben/unten» (+), bis die Kanten parallel sind. Dasselbe seitlich bei «links/rechts» (+ = linke Kante kürzer). Erst Zoom, Drehung und Lage einstellen, dann das Trapez. Ein Schritt ist 1 % der Kartenbreite beziehungsweise -höhe.</p>
       <div class="zusatz">
         <button class="knopf klein" type="button" data-90-links onclick={() => setze({ drehung: a.drehung - 90 })}>↺ 90 °</button>
         <button class="knopf klein" type="button" data-90-rechts onclick={() => setze({ drehung: a.drehung + 90 })}>↻ 90 °</button>
-        <button class="knopf klein" type="button" data-reset onclick={() => (a = { ...GRUNDLAGE })}>Zurücksetzen</button>
+        <button class="knopf klein" type="button" data-auto onclick={() => einpassen()}>Automatisch einpassen</button>
+        <button class="knopf klein" type="button" data-reset onclick={() => ((a = { ...GRUNDLAGE }), (hinweis = ''))}>Zurücksetzen</button>
       </div>
     </div>
 
+    {#if hinweis}<p class="tipp" role="status" data-hinweis>{hinweis}</p>{/if}
     {#if fehler}<p class="meldung" role="alert">{fehler}</p>{/if}
     <div class="aktionen">
       <button class="knopf haupt" type="button" data-uebernehmen disabled={!zeigt || laeuft} onclick={() => void fertig()}>Übernehmen</button>
@@ -157,12 +238,13 @@
     inset: 0;
     z-index: 60;
     overflow-y: auto;
+    overflow-x: hidden;
     background: var(--bg);
   }
   .innen {
     max-width: 440px;
     margin: 0 auto;
-    padding: 28px 14px 24px;
+    padding: 28px 14px 0;
     display: grid;
     gap: 12px;
   }
@@ -176,7 +258,9 @@
     font-size: 0.9rem;
   }
   .rahmen {
-    position: relative;
+    position: sticky;
+    top: 8px;
+    z-index: 3;
     width: 100%;
     overflow: hidden;
     border-radius: 3.5%;
@@ -193,6 +277,20 @@
     max-width: none;
     transform-origin: 0 0;
     pointer-events: none;
+  }
+  .rahmen img.verdeckt {
+    visibility: hidden;
+  }
+  .vorschau {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+  }
+  .vorschau.an {
+    display: block;
   }
   .gitter {
     position: absolute;
@@ -242,5 +340,17 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--bg);
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    margin-top: 4px;
+  }
+  .innen {
+    min-width: 0;
+  }
+  .reihe > * {
+    min-width: 0;
   }
 </style>

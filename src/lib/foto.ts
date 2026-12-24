@@ -57,8 +57,16 @@ export interface Anpassung {
   drehung: number;
   x: number;
   y: number;
+  /**
+   * Trapezkorrektur senkrecht in ganzen Prozent (-40 bis 40): Bei plus ist die obere Kante der Karte im Bild kürzer als die untere
+   * (Aufnahme von unten) und wird auf volle Breite gestreckt, bei minus umgekehrt.
+   */
+  trapezV: number;
+  /** Trapezkorrektur waagrecht in ganzen Prozent: Bei plus ist die linke Kante kürzer als die rechte */
+  trapezH: number;
 }
-export const GRUNDLAGE: Anpassung = { zoom: 1, drehung: 0, x: 0, y: 0 };
+export const GRUNDLAGE: Anpassung = { zoom: 1, drehung: 0, x: 0, y: 0, trapezV: 0, trapezH: 0 };
+export const TRAPEZ_MAX = 40;
 export const ZOOM_MIN = 0.2;
 export const ZOOM_MAX = 6;
 
@@ -73,6 +81,8 @@ export function begrenze(a: Anpassung): Anpassung {
     drehung: rund(d, 1),
     x: Math.min(1, Math.max(-1, rund(a.x, 4))),
     y: Math.min(1, Math.max(-1, rund(a.y, 4))),
+    trapezV: Math.min(TRAPEZ_MAX, Math.max(-TRAPEZ_MAX, Math.round(a.trapezV))),
+    trapezH: Math.min(TRAPEZ_MAX, Math.max(-TRAPEZ_MAX, Math.round(a.trapezH))),
   };
 }
 
@@ -107,8 +117,118 @@ export function erzeugeKartenfoto(bild: HTMLImageElement, a: Anpassung): string 
   if (!z) throw new Error('Das Bild konnte nicht verarbeitet werden.');
   z.fillStyle = '#fff';
   z.fillRect(0, 0, AUSGABE_B, AUSGABE_H);
-  zeichneAngepasst(z, bild, bild.naturalWidth, bild.naturalHeight, AUSGABE_B, AUSGABE_H, begrenze(a));
+  const b = begrenze(a);
+  zeichneAngepasst(z, bild, bild.naturalWidth, bild.naturalHeight, AUSGABE_B, AUSGABE_H, b);
+  if (b.trapezV !== 0 || b.trapezH !== 0) {
+    const quelle = z.getImageData(0, 0, AUSGABE_B, AUSGABE_H);
+    const ziel = z.createImageData(AUSGABE_B, AUSGABE_H);
+    entzerre(quelle.data, AUSGABE_B, AUSGABE_H, ziel.data, AUSGABE_B, AUSGABE_H, trapezEcken(b.trapezV, b.trapezH));
+    z.putImageData(ziel, 0, 0);
+  }
   const url = leinwand.toDataURL('image/jpeg', 0.85);
   if (!url.startsWith('data:image/jpeg;base64,')) throw new Error('Das Bild konnte nicht verarbeitet werden.');
   return url;
+}
+
+/**
+ * Berechnet die Anpassung, bei der eine erkannte Karte den Rahmen füllt: lange Seite waagrecht, Mitte im Rahmen.
+ * `erkannt` ist in Bildpunkten des Originals (nicht der verkleinerten Suchfassung).
+ */
+export function passeEin(
+  erkannt: { cx: number; cy: number; laenge: number; breite: number; winkel: number },
+  bildB: number,
+  bildH: number,
+  rahmenB: number,
+  rahmenH: number,
+): Anpassung {
+  const grund = fuellMass(bildB, bildH, rahmenB, rahmenH);
+  // Lange Seite auf die Rahmenbreite, kurze auf die Rahmenhöhe: die grössere Vergrösserung, damit der Rahmen voll ist
+  const s = Math.max(rahmenB / erkannt.laenge, rahmenH / erkannt.breite);
+  const drehung = -erkannt.winkel;
+  const r = (drehung * Math.PI) / 180;
+  const vx = (erkannt.cx - bildB / 2) * s;
+  const vy = (erkannt.cy - bildH / 2) * s;
+  // Verschiebung, damit die Kartenmitte nach der Drehung in der Rahmenmitte liegt
+  const tx = -(vx * Math.cos(r) - vy * Math.sin(r));
+  const ty = -(vx * Math.sin(r) + vy * Math.cos(r));
+  return begrenze({ ...GRUNDLAGE, zoom: s / grund, drehung, x: tx / rahmenB, y: ty / rahmenH });
+}
+
+// ---- Trapezkorrektur (Perspektive) ----
+
+export type Ecke = readonly [number, number];
+/** Die vier Ecken (links oben, rechts oben, rechts unten, links unten) des Bildausschnitts, der auf den ganzen Rahmen gestreckt wird. Einheitsquadrat. */
+export function trapezEcken(trapezV: number, trapezH: number): [Ecke, Ecke, Ecke, Ecke] {
+  const t = trapezV / 100;
+  const k = trapezH / 100;
+  const oben = Math.max(t, 0) / 2;
+  const unten = Math.max(-t, 0) / 2;
+  const links = Math.max(k, 0) / 2;
+  const rechts = Math.max(-k, 0) / 2;
+  return [
+    [oben, links],
+    [1 - oben, rechts],
+    [1 - unten, 1 - rechts],
+    [unten, 1 - links],
+  ];
+}
+
+/** Abbildung vom Einheitsquadrat auf ein Viereck (projektiv). Liefert die Quellstelle zu (u, v) im Quadrat. */
+export function quadAbbildung(e: readonly [Ecke, Ecke, Ecke, Ecke]): (u: number, v: number) => [number, number] {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = e;
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dy3 = y0 - y1 + y2 - y3;
+  let g = 0;
+  let h = 0;
+  if (Math.abs(dx3) > 1e-12 || Math.abs(dy3) > 1e-12) {
+    const nenner = dx1 * dy2 - dx2 * dy1;
+    g = (dx3 * dy2 - dx2 * dy3) / nenner;
+    h = (dx1 * dy3 - dx3 * dy1) / nenner;
+  }
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + h * x3;
+  const d = y1 - y0 + g * y1;
+  const ee = y3 - y0 + h * y3;
+  return (u, v) => {
+    const w = g * u + h * v + 1;
+    return [(a * u + b * v + x0) / w, (d * u + ee * v + y0) / w];
+  };
+}
+
+/** Streckt das Viereck `ecken` der Quelle (RGBA, qb x qh) auf das ganze Ziel (RGBA, zb x zh), mit weicher Zwischenstufe. */
+export function entzerre(
+  quelle: ArrayLike<number>,
+  qb: number,
+  qh: number,
+  ziel: Uint8ClampedArray,
+  zb: number,
+  zh: number,
+  ecken: readonly [Ecke, Ecke, Ecke, Ecke],
+): void {
+  const abb = quadAbbildung(ecken);
+  for (let y = 0; y < zh; y++) {
+    for (let x = 0; x < zb; x++) {
+      const [sx, sy] = abb((x + 0.5) / zb, (y + 0.5) / zh);
+      const fx = Math.min(qb - 1, Math.max(0, sx * qb - 0.5));
+      const fy = Math.min(qh - 1, Math.max(0, sy * qh - 0.5));
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const x1 = Math.min(qb - 1, x0 + 1);
+      const y1 = Math.min(qh - 1, y0 + 1);
+      const ax = fx - x0;
+      const ay = fy - y0;
+      const o = (y * zb + x) * 4;
+      for (let c = 0; c < 4; c++) {
+        const v00 = quelle[(y0 * qb + x0) * 4 + c]!;
+        const v10 = quelle[(y0 * qb + x1) * 4 + c]!;
+        const v01 = quelle[(y1 * qb + x0) * 4 + c]!;
+        const v11 = quelle[(y1 * qb + x1) * 4 + c]!;
+        ziel[o + c] = (v00 * (1 - ax) + v10 * ax) * (1 - ay) + (v01 * (1 - ax) + v11 * ax) * ay;
+      }
+    }
+  }
 }

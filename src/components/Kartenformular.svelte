@@ -178,7 +178,7 @@
 <h1>{karte ? 'Karte ändern' : 'Neue Karte'}</h1>
 
 {#if editor}
-  <Fotoeditor quelle={editor.quelle} titel={editor.seite === 1 ? 'Vorderseite' : 'Rückseite'} onFertig={editorFertig} onAbbrechen={() => (editor = null)} />
+  <Fotoeditor quelle={editor.quelle} automatisch={editor.ablageIndex >= 0} titel={editor.seite === 1 ? 'Vorderseite' : 'Rückseite'} onFertig={editorFertig} onAbbrechen={() => (editor = null)} />
 {/if}
 
 {#if ziehen && ablage[ziehen.index]}
