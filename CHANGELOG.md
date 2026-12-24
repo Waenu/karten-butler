@@ -2,6 +2,21 @@
 
 Neueste Version oben.
 
+## 0.12.0.0 (2026-12-24): Kartenfotos im Bankkartenformat mit Zoom und Drehung
+
+Art: neue Funktion (zuerst nur in der Testversion)
+
+- Vorder- und Rückseite haben jetzt das Format einer Bankkarte (ID-1, 85,6 × 54 mm, wie Mastercard und Ausweiskarten). Die gespeicherten Fotos sind 1011 × 638 Punkte gross (etwa 300 dpi).
+- Bilder aus Kamera oder Galerie liegen zuerst in der Ablage. Von dort ziehst du ein Bild auf «Vorderseite» oder «Rückseite» (mit dem Finger oder der Maus; der Knopf «→» geht auch). Die Zielseite leuchtet auf.
+- Danach öffnet der Foto-Editor mit einem Kartenrahmen: Bild mit einem Finger verschieben, mit zwei Fingern zoomen und drehen. Genau einstellen: Zoom in 1-%-Schritten (Knöpfe −1 % und +1 %, Schieber 20 bis 600 %), Drehung in 1-Grad-Schritten (−1 °, +1 °, Schieber −180 bis 180 °), dazu 90 ° links und rechts, «Zurücksetzen» und ein Hilfsgitter. «Übernehmen» speichert den Ausschnitt.
+- Jede Seite hat «Anpassen» (das Foto nochmals ausrichten; Hinweis: weiter wird vom bereits gespeicherten Kartenfoto aus gearbeitet) und «Entfernen».
+- Kamera: Hinweis zum Format (Karte quer, 3:2 passt am besten zur Bankkarte, 4:3 geht auch). Die eigene Kamera fordert 3:2 an und zeigt einen Hilfsrahmen im Kartenformat.
+- Kartenansicht: die Fotos erscheinen im Kartenformat, quer gehalten nebeneinander so gross, wie die Höhe es erlaubt.
+
+Geprüft: Typprüfung, 140 Unit-Tests (Kartenformat, Zoom und Drehung begrenzen, Umlauf der Drehung), Browser (Pixel-7-Fenster, erfundene Bilder, simulierte Kamera): Rahmenformat 1,586, Zoom ±1 %, Drehung ±1 °, 90 °, Schieber, Verschieben, Zurücksetzen, Abbrechen, Ziehen aus der Ablage mit Maus auf die Rückseite, Ersetzen belegter Seiten, Anpassen, Tauschen, beide Fotos 1011 × 638, Sicherung und zweites Gerät, dazu alle älteren Browser-Tests.
+
+Nicht geprüft: Ziehen und Zwei-Finger-Zoom mit echten Fingern auf dem Samsung-Handy, Rückkamera in 3:2, Fotos mit EXIF-Drehung vom Handy, Anzeige in der Originalgrösse (siehe offene Frage).
+
 ## 0.11.1.0 (2026-12-24): Kamera mit mehreren Aufnahmen und Galerie
 
 Art: funktionelle Änderung (zuerst nur in der Testversion)

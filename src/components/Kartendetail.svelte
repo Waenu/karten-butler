@@ -106,8 +106,30 @@
   }
   .fotobtn img {
     width: 100%;
-    border-radius: 12px;
+    aspect-ratio: 85.6 / 53.98;
+    object-fit: cover;
+    border-radius: 3.5%;
     border: 1px solid var(--linie);
+  }
+  /* Quer gehalten: die Kartenfotos nebeneinander so gross, wie die Höhe es erlaubt */
+  @media (orientation: landscape) {
+    .fotos {
+      flex-wrap: nowrap;
+      justify-content: center;
+    }
+    .fotobtn {
+      flex: 0 1 auto;
+    }
+    .fotobtn img {
+      width: auto;
+      height: min(62vh, 320px);
+    }
+    .fotobtn.gross {
+      flex-basis: auto;
+    }
+    .fotobtn.gross img {
+      height: 78vh;
+    }
   }
   .kopf {
     padding: 14px 0 6px;

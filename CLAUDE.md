@@ -46,10 +46,12 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.9.0.0 | Einstellungen wie Zeit Butler (Übersicht der Bereiche, Reiter, Zeilen «Bezeichnung links, Knopf rechts», Suche, «‹ Alle Bereiche»; fertig, Testversion) |
 | 0.10.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, nur auf dem Handy und in der Sicherungsdatei, nie im Hub, Schema 4; fertig, Testversion) |
 | 0.11.0.0 | Namensfeld in den Einstellungen und Startoption (App öffnet mit Kacheln, allen Karten oder einer Rubrik; fertig, Testversion) |
-| 0.12.0.0 | Strichcode mit der Kamera scannen (wo der Browser es kann) |
-| 0.13.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
+| 0.11.1.0 | Kamera mit mehreren Aufnahmen, Galerie (fertig, Testversion) |
+| 0.12.0.0 | Kartenfotos im Bankkartenformat: Ablage, Ziehen, Foto-Editor mit Zoom und Drehung in 1-Schritten (fertig, Testversion). Offen: Anzeige in Originalgrösse im Querformat |
+| 0.13.0.0 | Strichcode mit der Kamera scannen (wo der Browser es kann) |
+| 0.14.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
-Wünsche von Wänu, noch offen (2026-12-24): Scannen des Strichcodes mit der Kamera beim Anlegen einer Karte (0.12.0.0).
+Wünsche von Wänu, noch offen (2026-12-24): Scannen des Strichcodes mit der Kamera beim Anlegen einer Karte (0.13.0.0).
 
 Entscheid 2026-12-24 (Wänu): Bedienung wie Zeit Butler (`BEDIENKONZEPT.md`, Nachbau-Paket), aber keine zweite Zeit-Butler-App. Kein Spruch unter den Kacheln. Keine Stufen «heller/satter». «Meine Farben» im Backup. Zwei Seiten auf der Startseite, kein Scrollen.
 

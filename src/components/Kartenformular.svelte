@@ -5,6 +5,7 @@
   import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
   import Kamera from './Kamera.svelte';
+  import Fotoeditor from './Fotoeditor.svelte';
 
   let {
     karte,
@@ -73,15 +74,55 @@
     fotoLaeuft = false;
     if (schlecht > 0) fotoFehler = schlecht === 1 ? 'Ein Bild konnte nicht gelesen werden.' : `${schlecht} Bilder konnten nicht gelesen werden.`;
   }
-  /** Schiebt ein Foto aus der Ablage auf eine Seite. Lag dort schon eines, kommt es in die Ablage zurück. */
+  /** Offener Foto-Editor: welches Bild, für welche Seite, und woher es kommt (Ablage-Platz oder -1 = Foto der Seite selbst) */
+  let editor = $state<{ quelle: string; seite: 1 | 2; ablageIndex: number } | null>(null);
+  /** Ein Bild aus der Ablage einer Seite zuordnen: zuerst anpassen (Zoom, Drehung), dann übernehmen. */
   function zuSeite(index: number, seite: 1 | 2) {
     const bild = ablage[index];
     if (!bild) return;
-    const alt = seite === 1 ? foto1 : foto2;
-    if (seite === 1) foto1 = bild;
-    else foto2 = bild;
-    ablage.splice(index, 1);
-    if (alt) ablage.push(alt);
+    editor = { quelle: bild, seite, ablageIndex: index };
+  }
+  function seiteAnpassen(seite: 1 | 2) {
+    const bild = seite === 1 ? foto1 : foto2;
+    if (bild) editor = { quelle: bild, seite, ablageIndex: -1 };
+  }
+  function editorFertig(kartenfoto: string) {
+    const e = editor;
+    editor = null;
+    if (!e) return;
+    const alt = e.seite === 1 ? foto1 : foto2;
+    if (e.seite === 1) foto1 = kartenfoto;
+    else foto2 = kartenfoto;
+    if (e.ablageIndex >= 0) {
+      ablage.splice(e.ablageIndex, 1);
+      // Lag auf der Seite schon ein Foto, geht es zurück in die Ablage
+      if (alt) ablage.push(alt);
+    }
+  }
+
+  // Ziehen: ein Bild aus der Ablage auf «Vorderseite» oder «Rückseite» ziehen (Maus und Finger)
+  let ziehen = $state<{ index: number; x: number; y: number; ziel: 1 | 2 | null } | null>(null);
+  let ziehStart: { x: number; y: number; index: number; id: number } | null = null;
+  function seiteUnter(x: number, y: number): 1 | 2 | null {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-foto]');
+    const n = el?.dataset.foto;
+    return n === '1' ? 1 : n === '2' ? 2 : null;
+  }
+  function ziehRunter(e: PointerEvent, index: number) {
+    ziehStart = { x: e.clientX, y: e.clientY, index, id: e.pointerId };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function ziehBewegt(e: PointerEvent) {
+    if (!ziehStart || e.pointerId !== ziehStart.id) return;
+    if (!ziehen && Math.hypot(e.clientX - ziehStart.x, e.clientY - ziehStart.y) < 8) return;
+    ziehen = { index: ziehStart.index, x: e.clientX, y: e.clientY, ziel: seiteUnter(e.clientX, e.clientY) };
+  }
+  function ziehHoch(e: PointerEvent) {
+    if (!ziehStart || e.pointerId !== ziehStart.id) return;
+    const z = ziehen;
+    ziehStart = null;
+    ziehen = null;
+    if (z?.ziel) zuSeite(z.index, z.ziel);
   }
   function seiteTauschen() {
     [foto1, foto2] = [foto2, foto1];
@@ -135,6 +176,14 @@
 </header>
 
 <h1>{karte ? 'Karte ändern' : 'Neue Karte'}</h1>
+
+{#if editor}
+  <Fotoeditor quelle={editor.quelle} titel={editor.seite === 1 ? 'Vorderseite' : 'Rückseite'} onFertig={editorFertig} onAbbrechen={() => (editor = null)} />
+{/if}
+
+{#if ziehen && ablage[ziehen.index]}
+  <img class="geist" src={ablage[ziehen.index]} alt="" style:left={ziehen.x + 'px'} style:top={ziehen.y + 'px'} />
+{/if}
 
 {#if kameraOffen}
   <Kamera onFertig={kameraFertig} onAbbrechen={() => (kameraOffen = false)} onSystemkamera={zurSystemkamera} />
@@ -236,17 +285,23 @@
         </label>
         <input type="file" accept="image/*" capture="environment" data-systemkamera bind:this={systemkamera} onchange={(e) => void fotosWaehlen(e)} hidden />
       </div>
-      <p class="tipp">Kamera: so viele Aufnahmen hintereinander, wie du willst. Galerie: mehrere Bilder auf einmal wählen. Danach ordnest du jedes der Vorder- oder Rückseite zu.</p>
+      <p class="tipp" data-formathinweis>
+        <strong>Format:</strong> Karte quer legen und quer fotografieren. Die Bankkarte (85,6 × 54 mm) ist fast 3:2, das passt am besten. 4:3 geht auch. Die eigene Kamera nimmt wenn möglich 3:2 auf. Bei der Kamera-App des Handys wählst du 3:2 oder 4:3 in deren Einstellungen.
+      </p>
+      <p class="tipp">Kamera: so viele Aufnahmen hintereinander, wie du willst. Galerie: mehrere Bilder auf einmal wählen. Danach ziehst du jedes Bild aus der Ablage auf Vorder- oder Rückseite (oder tippst auf «→») und passt es an.</p>
       <div class="fotoreihe">
         {#each [1, 2] as seite (seite)}
           {@const bild = seite === 1 ? foto1 : foto2}
-          <div class="fotoplatz" data-foto={seite}>
+          <div class="fotoplatz" class:ziel={ziehen?.ziel === seite} data-foto={seite}>
             <span class="etikett">{seite === 1 ? 'Vorderseite' : 'Rückseite'}</span>
             {#if bild}
               <img src={bild} alt={seite === 1 ? 'Vorderseite der Karte' : 'Rückseite der Karte'} />
-              <button class="knopf klein" type="button" onclick={() => (seite === 1 ? (foto1 = undefined) : (foto2 = undefined))}>Entfernen</button>
+              <div class="platzknoepfe">
+                <button class="knopf klein" type="button" data-anpassen={seite} onclick={() => seiteAnpassen(seite as 1 | 2)}>Anpassen</button>
+                <button class="knopf klein" type="button" onclick={() => (seite === 1 ? (foto1 = undefined) : (foto2 = undefined))}>Entfernen</button>
+              </div>
             {:else}
-              <div class="leer">kein Foto</div>
+              <div class="leer">{ziehen ? 'Hierher ziehen' : 'kein Foto'}</div>
             {/if}
           </div>
         {/each}
@@ -260,7 +315,16 @@
           <div class="ablageliste">
             {#each ablage as bild, i (bild.length + ':' + i)}
               <div class="ablagebild" data-ablagebild={i}>
-                <img src={bild} alt={'Neues Foto ' + (i + 1)} />
+                <img
+                  src={bild}
+                  alt={'Neues Foto ' + (i + 1) + ', ziehbar'}
+                  class:gezogen={ziehen?.index === i}
+                  onpointerdown={(e) => ziehRunter(e, i)}
+                  onpointermove={ziehBewegt}
+                  onpointerup={ziehHoch}
+                  onpointercancel={ziehHoch}
+                  draggable="false"
+                />
                 <div class="zuordnen">
                   <button class="knopf klein" type="button" data-zu="1" onclick={() => zuSeite(i, 1)}>→ Vorderseite</button>
                   <button class="knopf klein" type="button" data-zu="2" onclick={() => zuSeite(i, 2)}>→ Rückseite</button>
@@ -289,6 +353,31 @@
 </form>
 
 <style>
+  .fotoplatz.ziel .leer,
+  .fotoplatz.ziel img {
+    outline: 3px solid var(--akzent);
+    outline-offset: 2px;
+  }
+  .platzknoepfe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ablagebild img.gezogen {
+    opacity: 0.35;
+  }
+  .geist {
+    position: fixed;
+    z-index: 80;
+    width: 96px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--akzent);
+    transform: translate(-50%, -60%) rotate(-4deg);
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  }
   .fotoreihe {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -303,7 +392,7 @@
   .fotoplatz img,
   .leer {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 85.6 / 53.98;
     object-fit: cover;
     border-radius: 12px;
     border: 1px solid var(--linie);
@@ -350,6 +439,10 @@
   .ablagebild img {
     width: 110px;
     aspect-ratio: 4 / 3;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-drag: none;
     object-fit: cover;
     border-radius: 10px;
     border: 1px solid var(--linie);

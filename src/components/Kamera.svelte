@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { FOTO_MAX, FOTO_QUALITAET, zielGroesse } from '../lib/foto';
+  import { FOTO_MAX, FOTO_QUALITAET, KARTE_VERHAELTNIS, zielGroesse } from '../lib/foto';
 
   let {
     onFertig,
@@ -27,7 +27,7 @@
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('keine');
         strom = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1280 }, aspectRatio: { ideal: 1.5 } },
           audio: false,
         });
         if (!aktiv) {
@@ -83,7 +83,11 @@
     </div>
   {:else}
     <!-- svelte-ignore a11y_media_has_caption -->
+    <div class="buehne">
     <video bind:this={video} playsinline muted autoplay class:blitz aria-label="Vorschau der Kamera"></video>
+    <div class="hilfsrahmen" style:aspect-ratio={KARTE_VERHAELTNIS} aria-hidden="true"></div>
+    </div>
+    <p class="hinweis">Karte quer in den Rahmen legen. 3:2 passt am besten zur Bankkarte.</p>
     {#if !bereit}<p class="warten">Kamera wird geöffnet …</p>{/if}
     <div class="leiste">
       <button class="knopf" type="button" onclick={onAbbrechen}>Abbrechen</button>
@@ -108,6 +112,32 @@
     display: flex;
     flex-direction: column;
     background: #000;
+  }
+  .buehne {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+  .hilfsrahmen {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 88%;
+    max-height: 90%;
+    transform: translate(-50%, -50%);
+    border: 2px dashed rgb(255 255 255 / 0.85);
+    border-radius: 3.5%;
+    box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+  }
+  .hinweis {
+    margin: 0;
+    padding: 6px 12px;
+    background: #111;
+    color: #ddd;
+    font-size: 0.85rem;
+    text-align: center;
   }
   video {
     flex: 1;
