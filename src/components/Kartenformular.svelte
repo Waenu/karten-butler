@@ -4,6 +4,7 @@
   import { FOTOS_SICHTBAR } from '../lib/variante';
   import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
+  import Kamera from './Kamera.svelte';
 
   let {
     karte,
@@ -44,6 +45,16 @@
   let ablage = $state<string[]>([]);
   let fotoFehler = $state('');
   let fotoLaeuft = $state(false);
+  let kameraOffen = $state(false);
+  let systemkamera = $state<HTMLInputElement>();
+  function kameraFertig(bilder: string[]) {
+    kameraOffen = false;
+    for (const b of bilder) ablage.push(b);
+  }
+  function zurSystemkamera() {
+    kameraOffen = false;
+    systemkamera?.click();
+  }
   async function fotosWaehlen(e: Event) {
     const eingabe = e.currentTarget as HTMLInputElement;
     const dateien = [...(eingabe.files ?? [])];
@@ -124,6 +135,10 @@
 </header>
 
 <h1>{karte ? 'Karte ändern' : 'Neue Karte'}</h1>
+
+{#if kameraOffen}
+  <Kamera onFertig={kameraFertig} onAbbrechen={() => (kameraOffen = false)} onSystemkamera={zurSystemkamera} />
+{/if}
 
 <form onsubmit={speichern} novalidate>
   <label>
@@ -213,11 +228,15 @@
     <fieldset class="fotos">
       <legend>Fotos der Karte (freiwillig)</legend>
       <p class="tipp">Die Fotos bleiben auf diesem Handy und kommen in die verschlüsselte Sicherungsdatei, nie ins Drive-Hub.</p>
-      <label class="knopf fotoknopf">
-        {fotoLaeuft ? 'Bilder werden verkleinert …' : 'Fotos aufnehmen oder wählen'}
-        <input type="file" accept="image/*" multiple data-fotos onchange={(e) => void fotosWaehlen(e)} hidden />
-      </label>
-      <p class="tipp">Du kannst mehrere Bilder auf einmal wählen. Für weitere Kamerabilder tippst du nochmals.</p>
+      <div class="fotoknoepfe">
+        <button class="knopf fotoknopf" type="button" data-kamera onclick={() => (kameraOffen = true)}>Kamera</button>
+        <label class="knopf fotoknopf">
+          {fotoLaeuft ? 'Wird verkleinert …' : 'Galerie'}
+          <input type="file" accept="image/*" multiple data-galerie onchange={(e) => void fotosWaehlen(e)} hidden />
+        </label>
+        <input type="file" accept="image/*" capture="environment" data-systemkamera bind:this={systemkamera} onchange={(e) => void fotosWaehlen(e)} hidden />
+      </div>
+      <p class="tipp">Kamera: so viele Aufnahmen hintereinander, wie du willst. Galerie: mehrere Bilder auf einmal wählen. Danach ordnest du jedes der Vorder- oder Rückseite zu.</p>
       <div class="fotoreihe">
         {#each [1, 2] as seite (seite)}
           {@const bild = seite === 1 ? foto1 : foto2}
@@ -303,6 +322,12 @@
     text-align: center;
     cursor: pointer;
     width: 100%;
+    margin: 0;
+  }
+  .fotoknoepfe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     margin: 8px 0 4px;
   }
   .tausch {

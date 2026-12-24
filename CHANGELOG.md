@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.11.1.0 (2026-12-24): Kamera mit mehreren Aufnahmen und Galerie
+
+Art: funktionelle Änderung (zuerst nur in der Testversion)
+
+- Fotos: wieder zwei Knöpfe, «Kamera» und «Galerie», beide für mehrere Bilder auf einmal.
+- «Kamera» öffnet eine eigene Kameraansicht in der App (Rückkamera, Vorschau, grosser Auslöser). Du machst beliebig viele Aufnahmen hintereinander, oben sieht man die Streifen der bisherigen Bilder, «Fertig (n)» legt alle in die Ablage. Die Systemkamera von Android liefert nur ein Bild pro Aufruf, deshalb dieser Umweg.
+- Verweigert der Browser die Kamera, steht ein Hinweis da und ein Knopf «Kamera-App des Handys nehmen» (ein Bild pro Aufruf, als Notlösung).
+- «Galerie»: mehrere Bilder auf einmal wählen, wie bisher.
+- Danach wie gehabt: Ablage, jedes Bild der Vorder- oder Rückseite zuordnen.
+
+Geprüft: Typprüfung, Unit-Tests, Browser mit simulierter Kamera (Chromium, Testbild): Vorschau läuft, drei Aufnahmen nacheinander, «Fertig (3)», Bilder in der Ablage als JPEG, Abbrechen verwirft, Galerie mit Mehrfachauswahl, Zuordnen, dazu alle älteren Browser-Tests.
+
+Nicht geprüft: echte Kamera auf dem Samsung-Handy (Rückkamera, Fokus, Hochformat, ob Samsung Internet die Kamera für die Seite erlaubt), Zurück-Taste von Android bei offener Kamera.
+
 ## 0.11.0.0 (2026-12-24): Name im Kopf und Startoption
 
 Art: neue Funktion (zuerst nur in der Testversion)
