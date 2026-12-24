@@ -4,7 +4,6 @@
     ANSICHTEN,
     LEISTE_REIHENFOLGE,
     MAX_KNOEPFE,
-    SCHRIFTEN,
     SORTIERUNGEN,
     THEMEN,
     knopfAn,
@@ -77,7 +76,7 @@
       zeigeKartenKnoepfe
         ? { id: 'ansicht', symbol: ansicht === 0 ? 'liste' : 'karten', label: `Ansicht: ${ANSICHTEN.find((x) => x.id === ansicht)?.name}. Tippen zum Wechseln`, tu: onAnsicht }
         : undefined,
-    schrift: () => ({ id: 'schrift', symbol: 'schrift', label: `Schriftgrösse: ${SCHRIFTEN.find((x) => x.id === schrift)?.name}. Tippen zum Wechseln`, tu: onSchrift }),
+    schrift: () => ({ id: 'schrift', symbol: 'schrift', label: `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift }),
     thema: () => ({
       id: 'thema',
       symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond',

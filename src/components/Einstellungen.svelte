@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Rubrik } from '../lib/db';
-  import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFTEN, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
+  import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
   import { START_ALLE, START_KACHELN, naechsterStart } from '../lib/geraet';
@@ -22,6 +22,7 @@
     ansicht,
     thema,
     schrift,
+    belegt,
     spalten,
     rubriken,
     offen,
@@ -57,6 +58,8 @@
     ansicht: KartenAnsicht;
     thema: Thema;
     schrift: Schrift;
+    /** Belegte Plätze der Leiste auf der Startseite (von acht) */
+    belegt: number;
     spalten: 2 | 3;
     rubriken: Rubrik[];
     offen: number;
@@ -83,7 +86,7 @@
   const alleReiter = $derived([
     { id: 'allgemein', name: 'Allgemein' },
     { id: 'kacheln', name: 'Kacheln' },
-    { id: 'knoepfe', name: 'Knöpfe' },
+    { id: 'knoepfe', name: 'Startseite' },
     ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Sicherung' }] : []),
     { id: 'info', name: 'Info' },
   ]);
@@ -144,9 +147,22 @@
       <div class="text"><strong>Darstellung</strong><span>Hell, Dunkel oder wie das Handy.</span></div>
       <button class="wertknopf" onclick={() => onThema(weiter(THEMEN, thema) as Thema)}>{THEMEN[thema].name}</button>
     </div>
-    <div class="zeile">
-      <div class="text"><strong>Schriftgrösse</strong><span>Gilt für die ganze App.</span></div>
-      <button class="wertknopf" onclick={() => onSchrift(weiter(SCHRIFTEN, schrift) as Schrift)}>{SCHRIFTEN[schrift].name}</button>
+    <div class="zeile schriftzeile">
+      <div class="text"><strong>Schriftgrösse</strong><span>Gilt für die ganze App, in 5-%-Schritten von {SCHRIFT_MIN} bis {SCHRIFT_MAX} %.</span></div>
+      <div class="schriftwahl">
+        <button class="wertknopf klein" type="button" data-schrift-minus aria-label="Schrift kleiner, 5 Prozent" disabled={schrift <= SCHRIFT_MIN} onclick={() => onSchrift(begrenzeSchrift(schrift - SCHRIFT_SCHRITT))}>−</button>
+        <output class="schriftwert" data-schriftwert aria-live="polite">{schrift} %</output>
+        <button class="wertknopf klein" type="button" data-schrift-plus aria-label="Schrift grösser, 5 Prozent" disabled={schrift >= SCHRIFT_MAX} onclick={() => onSchrift(begrenzeSchrift(schrift + SCHRIFT_SCHRITT))}>+</button>
+        <button class="wertknopf klein" type="button" data-schrift-standard aria-label="Schrift auf 100 Prozent zurücksetzen" disabled={schrift === SCHRIFT_STANDARD} onclick={() => onSchrift(SCHRIFT_STANDARD)}>100 %</button>
+      </div>
+    </div>
+    <div class="schriftvorschau" data-schriftvorschau aria-label="Vorschau der Schriftgrösse">
+      <span class="vorschau-etikett">So gross wird die Schrift ({schrift} %)</span>
+      <div class="vorschau-text" style:font-size={`${(1 * schrift) / 100}em`}>
+        <strong>Migros Cumulus</strong>
+        <span>Karte Nr. 2000 1234 5678</span>
+        <span class="vorschau-klein">Beispieltext: Kasse, Rubrik, Einstellungen</span>
+      </div>
     </div>
     <div class="zeile">
       <div class="text"><strong>Sortierung</strong><span>Reihenfolge der Karten in einer Rubrik. «Frei»: Karte 1 Sekunde halten und verschieben.</span></div>
@@ -176,17 +192,19 @@
     <button class="knopf haupt voll" onclick={onNeueRubrik}>＋ Neue Rubrik</button>
   {/snippet}
 {#snippet inhaltKnoepfe()}
-    <p class="hilfe">Auf der Startseite hat die Leiste acht Plätze in zwei Reihen. Einen Knopf 1 Sekunde halten und auf einen anderen Platz oder in eine Lücke ziehen. «Neue Karte» ist immer da. Der Knopf «Einstellungen» ist nur auf Wunsch in der Leiste (unten). Sonst öffnest du die Einstellungen in einer Rubrik oben rechts. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
-    <div class="zeile">
-      <div class="text"><strong>Leiste auf der Startseite</strong><span>Unten fest oder oben unter dem Kopf.</span></div>
-      <button class="wertknopf" onclick={() => onLeisteOben(!leisteOben)}>{leisteOben ? 'Oben' : 'Unten'}</button>
-    </div>
+    <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. Neben jedem Schalter steht ein Haus-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht. «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
     {#each [...KNOEPFE].sort((a, b) => LEISTE_REIHENFOLGE.indexOf(a.id) - LEISTE_REIHENFOLGE.indexOf(b.id)) as k (k.id)}
       <div class="zeile">
         <div class="text"><strong>{k.name}</strong><span>{k.info}</span></div>
-        <button class="wertknopf" role="switch" aria-checked={knopfAn(knoepfe, k.id)} onclick={() => onKnopf(k.id)}>{knopfAn(knoepfe, k.id) ? 'Ein' : 'Aus'}</button>
+        <button class="wertknopf hausschalter" type="button" role="switch" aria-checked={knopfAn(knoepfe, k.id)} aria-label={`${k.name} ${knopfAn(knoepfe, k.id) ? 'liegt auf der Startseite' : 'liegt nicht auf der Startseite'}`} onclick={() => onKnopf(k.id)}>
+          <Symbol name="haus" />
+        </button>
       </div>
     {/each}
+    <div class="zeile">
+      <div class="text"><strong>Knopfzeile oben / unten</strong><span>Unten fest oder oben unter dem Kopf.</span></div>
+      <button class="wertknopf" onclick={() => onLeisteOben(!leisteOben)}>{leisteOben ? 'Oben' : 'Unten'}</button>
+    </div>
   {/snippet}
 {#snippet inhaltSicherung()}
     <p class="hilfe">
@@ -375,6 +393,68 @@
     background: var(--flaeche);
     font-size: 0.88rem;
     font-weight: 700;
+  }
+  .hausschalter {
+    min-width: 56px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0.4;
+  }
+  .hausschalter[aria-checked='true'] {
+    opacity: 1;
+  }
+  .hausschalter :global(svg) {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .schriftzeile {
+    flex-wrap: wrap;
+  }
+  .schriftwahl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .wertknopf.klein {
+    min-width: 44px;
+    padding: 0 10px;
+    font-size: 1.1rem;
+  }
+  .wertknopf:disabled {
+    opacity: 0.35;
+  }
+  .schriftwert {
+    min-width: 62px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .schriftvorschau {
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    padding: 10px 14px 14px;
+    display: grid;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .vorschau-etikett {
+    font-size: 0.8rem;
+    color: var(--text-leise);
+  }
+  .vorschau-text {
+    display: grid;
+    gap: 2px;
+  }
+  .vorschau-klein {
+    font-size: 0.85em;
+    color: var(--text-leise);
   }
   .wertknopf[aria-checked='true'] {
     background: var(--akzent);

@@ -8,13 +8,13 @@ export const TESTVERSION: boolean = import.meta.env?.VITE_TEST === '1';
  * Funktionen in der Erprobung: zuerst nur in der Testversion sichtbar (`TESTVERSION`), nach Wänus «übernehmen» hier auf `true`.
  * Verschlüsseltes Backup und Abgleich mit dem Laptop (0.2.0.0).
  */
-export const BACKUP_SICHTBAR: boolean = TESTVERSION;
+export const BACKUP_SICHTBAR: boolean = true; // übernommen 2026-12-24 (Wänu: «baue alles und übernimm»)
 
 /**
  * Rubriken und Kachel-Startseite (0.3.0.0): zuerst nur in der Testversion.
  * Ohne diesen Schalter bleibt die Startseite eine einfache Liste aller Karten.
  */
-export const RUBRIKEN_SICHTBAR: boolean = TESTVERSION;
+export const RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-24
 
 /** Fotos von Vorder- und Rückseite einer Karte (0.10.0.0): zuerst nur in der Testversion. */
-export const FOTOS_SICHTBAR: boolean = TESTVERSION;
+export const FOTOS_SICHTBAR: boolean = true; // übernommen 2026-12-24

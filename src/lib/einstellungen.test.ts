@@ -62,3 +62,28 @@ describe('Knöpfe und Werte', () => {
     expect(waehle([0, 1, 2] as const, 2, 0)).toBe(2);
   });
 });
+
+import { SCHRIFT_STANDARD, begrenzeSchrift, naechsteSchriftStufe, schriftAusMeta } from './einstellungen';
+describe('Schriftgrösse in Prozent', () => {
+  it('rundet auf 5 und begrenzt auf 70 bis 200', () => {
+    expect(begrenzeSchrift(103)).toBe(105);
+    expect(begrenzeSchrift(10)).toBe(70);
+    expect(begrenzeSchrift(999)).toBe(200);
+    expect(begrenzeSchrift(Number.NaN)).toBe(SCHRIFT_STANDARD);
+  });
+  it('liest alte Stufen 0 bis 3 und neue Prozentwerte', () => {
+    expect(schriftAusMeta(undefined)).toBe(100);
+    expect(schriftAusMeta(0)).toBe(92);
+    expect(schriftAusMeta(1)).toBe(100);
+    expect(schriftAusMeta(2)).toBe(115);
+    expect(schriftAusMeta(3)).toBe(130);
+    expect(schriftAusMeta(125)).toBe(125);
+    expect(schriftAusMeta(5000)).toBe(200);
+  });
+  it('der Knopf der Startseite springt durch die Stufen', () => {
+    expect(naechsteSchriftStufe(100)).toBe(115);
+    expect(naechsteSchriftStufe(130)).toBe(150);
+    expect(naechsteSchriftStufe(150)).toBe(92);
+    expect(naechsteSchriftStufe(125)).toBe(130);
+  });
+});

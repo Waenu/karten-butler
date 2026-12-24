@@ -1,6 +1,6 @@
 <script lang="ts">
   import Symbol, { type SymbolName } from './Symbol.svelte';
-  import { THEMEN, SCHRIFTEN, type Schrift, type Thema } from '../lib/einstellungen';
+  import { THEMEN, type Schrift, type Thema } from '../lib/einstellungen';
   import { LUECKE, PRO_REIHE, SL, reihen, verschiebe } from '../lib/startleiste';
 
   // Die Knopfzeilen der Startseite wie in Zeit Butler: bis acht Plätze in zwei Reihen, 1 Sekunde halten hebt einen Knopf an,
@@ -50,7 +50,7 @@
       case SL.thema:
         return { symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond', label: `Darstellung: ${THEMEN.find((x) => x.id === thema)?.name}. Tippen zum Wechseln`, tu: onThema };
       case SL.schrift:
-        return { symbol: 'schrift', label: `Schriftgrösse: ${SCHRIFTEN.find((x) => x.id === schrift)?.name}. Tippen zum Wechseln`, tu: onSchrift };
+        return { symbol: 'schrift', label: `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift };
       case SL.spalten:
         return { symbol: spalten === 2 ? 'spalten2' : 'spalten3', label: `${spalten} Spalten. Tippen zum Wechseln`, tu: onSpalten };
       case SL.einstellungen:

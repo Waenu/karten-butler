@@ -28,7 +28,32 @@ export const SCHRIFTEN = [
   { id: 2, name: 'Gross', prozent: 115 },
   { id: 3, name: 'Sehr gross', prozent: 130 },
 ] as const;
-export type Schrift = 0 | 1 | 2 | 3;
+/** Gespeichert wird die Schriftgrösse in Prozent (70 bis 200, Schritte zu 5). Ältere Stände hatten die Stufen 0 bis 3. */
+export type Schrift = number;
+export const SCHRIFT_MIN = 70;
+export const SCHRIFT_MAX = 200;
+export const SCHRIFT_SCHRITT = 5;
+export const SCHRIFT_STANDARD = 100;
+
+/** Rundet auf 5 % und hält 70 bis 200 ein. Kein gültiger Wert gibt 100. */
+export function begrenzeSchrift(p: number): number {
+  if (typeof p !== 'number' || !Number.isFinite(p)) return SCHRIFT_STANDARD;
+  const r = Math.round(p / SCHRIFT_SCHRITT) * SCHRIFT_SCHRITT;
+  return Math.min(SCHRIFT_MAX, Math.max(SCHRIFT_MIN, r));
+}
+
+/** Liest den gespeicherten Wert: 0 bis 3 sind die alten Stufen, ab 70 Prozent. */
+export function schriftAusMeta(v: number | undefined): number {
+  if (v === undefined) return SCHRIFT_STANDARD;
+  if (Number.isInteger(v) && v >= 0 && v <= 3) return SCHRIFTEN[v as 0 | 1 | 2 | 3].prozent;
+  return begrenzeSchrift(v);
+}
+
+/** Der Knopf auf der Startseite springt durch diese Stufen (nächste grössere, nach der letzten wieder die kleinste). */
+export const SCHRIFT_STUFEN = [92, 100, 115, 130, 150] as const;
+export function naechsteSchriftStufe(p: number): number {
+  return SCHRIFT_STUFEN.find((s) => s > p) ?? SCHRIFT_STUFEN[0];
+}
 
 export type KnopfId = 'suche' | 'thema' | 'sortieren' | 'ansicht' | 'schrift' | 'haus' | 'spalten' | 'einstellungen';
 
@@ -38,7 +63,7 @@ export const KNOEPFE = [
   { id: 'thema', bit: 2, name: 'Hell / Dunkel', info: 'Wechselt zwischen System, Hell und Dunkel.', standard: true },
   { id: 'sortieren', bit: 4, name: 'Sortieren', info: 'Alphabet, zuletzt benutzt oder frei: ein Knopf, mehrmals tippen.', standard: true },
   { id: 'ansicht', bit: 8, name: 'Ansicht', info: 'Karten als Liste oder als kleine Karten.', standard: true },
-  { id: 'schrift', bit: 16, name: 'Schriftgrösse', info: 'Wechselt zwischen klein, mittel, gross und sehr gross.', standard: true },
+  { id: 'schrift', bit: 16, name: 'Schriftgrösse', info: 'Springt durch die Stufen 92, 100, 115, 130 und 150 %. Genau einstellen: Allgemein.', standard: true },
   { id: 'haus', bit: 32, name: 'Haus', info: 'Springt von jeder Rubrik zurück auf die Startseite.', standard: true },
   { id: 'spalten', bit: 64, name: 'Spalten', info: 'Wechselt zwischen 2 und 3 Spalten.', standard: true },
   { id: 'einstellungen', bit: 128, name: 'Einstellungen', info: 'Knopf in der Leiste der Startseite. Aus: Die Einstellungen öffnest du in einer Rubrik oben rechts.', standard: false },

@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.13.0.0 (2026-12-24): Schriftgrösse in Prozent, Reiter «Startseite», alles in die normale App übernommen
+
+Art: neue Funktion und Übernahme (Wänu: «baue alles und übernimm»)
+
+- Schriftgrösse in den Einstellungen (Allgemein): Knöpfe − und + in 5-%-Schritten von 70 bis 200 %, Anzeige der Prozentzahl, «100 %» setzt zurück. Darunter ein Vorschaubereich, der live mitwächst. Der Knopf auf der Startseite und in den Rubriken springt weiter durch die Stufen 92, 100, 115, 130 und 150 %. Alte Stufen (klein bis sehr gross) werden beim ersten Start in Prozent umgerechnet.
+- Der Reiter «Knöpfe» heisst jetzt «Startseite» und sieht aus wie in Zeit Butler: «x von 8 Plätzen belegt», pro Funktion eine Zeile mit Haus-Schalter rechts (leuchtet = auf der Startseite, blass = nicht), dazu «Knopfzeile oben / unten».
+- **Übernommen in die normale App:** Sicherung und Abgleich (0.2.0.0 und folgende), Rubriken und Kachel-Startseite, Einstellungen, Leiste, Fotos mit Editor, Name und Startoption, alle Schalter in `variante.ts` stehen auf `true`. Die normale App hat eine eigene Datenbank, getrennt von der Testversion: Karten aus der Testversion kommen per Sicherungsdatei hinüber.
+
+Geprüft: Typprüfung, 161 Unit-Tests, alle Browser-Tests der Testversion, Rauchtest der normalen App.
+
+Nicht geprüft: Samsung Internet, Aktualisierung einer schon vorhandenen alten Datenbank der normalen App (0.4.1.0) mit echten Karten, echter Hub.
+
 ## 0.12.1.0 (2026-12-24): Karte automatisch einpassen und Trapezkorrektur
 
 Art: neue Funktion (zuerst nur in der Testversion)

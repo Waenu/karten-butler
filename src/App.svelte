@@ -41,7 +41,10 @@
   } from './lib/db';
   import {
     ANSICHTEN,
-    SCHRIFTEN,
+    SCHRIFT_STANDARD,
+    schriftAusMeta,
+    begrenzeSchrift,
+    naechsteSchriftStufe,
     SORTIERUNGEN,
     STANDARD_KNOEPFE,
     THEMEN,
@@ -104,7 +107,7 @@
   let sortierung = $state<Sortierung>(0);
   let kartenAnsicht = $state<KartenAnsicht>(0);
   let thema = $state<Thema>(0);
-  let schrift = $state<Schrift>(1);
+  let schrift = $state<Schrift>(SCHRIFT_STANDARD);
   let reiter = $state('allgemein');
   let backupTage = $state(BACKUP_TAGE_STANDARD);
   let spaeterBis = $state<number | undefined>(undefined);
@@ -164,7 +167,7 @@
     sortierung = waehle([0, 1, 2] as const, await metaLesen(META_SORTIERUNG), 0);
     kartenAnsicht = waehle([0, 1] as const, await metaLesen(META_ANSICHT), 0);
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
-    schrift = waehle([0, 1, 2, 3] as const, await metaLesen(META_SCHRIFT), 1);
+    schrift = schriftAusMeta(await metaLesen(META_SCHRIFT));
     letztesBackup = await metaLesen(META_LETZTES_BACKUP);
     backupTage = (await metaLesen(META_BACKUP_TAGE)) ?? BACKUP_TAGE_STANDARD;
     spaeterBis = await metaLesen(META_BACKUP_SPAETER);
@@ -179,7 +182,7 @@
     const wurzel = document.documentElement;
     if (thema === 0) delete wurzel.dataset.thema;
     else wurzel.dataset.thema = thema === 1 ? 'hell' : 'dunkel';
-    wurzel.style.fontSize = `${(17 * SCHRIFTEN[schrift].prozent) / 100}px`;
+    wurzel.style.fontSize = `${(17 * schrift) / 100}px`;
   });
 
   // Der Zurück-Knopf von Android soll in der App zurückgehen und nicht die App schliessen: jede Ansicht ist ein Verlaufseintrag.
@@ -288,8 +291,8 @@
     await metaSchreiben(META_THEMA, t);
   }
   async function waehleSchrift(g: Schrift) {
-    schrift = g;
-    await metaSchreiben(META_SCHRIFT, g);
+    schrift = begrenzeSchrift(g);
+    await metaSchreiben(META_SCHRIFT, schrift);
   }
   async function waehleSortierung(m: Sortierung) {
     sortierung = m;
@@ -375,7 +378,7 @@
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
       onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
       onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
-      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onHaus={() => gehe({ art: 'liste' })}
     />
@@ -401,7 +404,7 @@
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
       onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
       onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
-      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onHaus={() => gehe({ art: 'liste' })}
     />
@@ -432,7 +435,7 @@
       onOrdnen={ordnen}
       onEinstellungen={() => gehe({ art: 'einstellungen' })}
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
-      onSchrift={() => waehleSchrift(naechste(SCHRIFTEN, schrift).id as Schrift)}
+      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onSicherung={() => gehe({ art: 'sicherung' })}
     />
@@ -460,6 +463,7 @@
         onSpalten={setzeSpalten}
         onKnopf={schalteKnopf}
         {leisteOben}
+        belegt={leistePlaetze.filter((x) => x !== 0).length}
         onLeisteOben={setzeLeisteOben}
         name={kopfName}
         onName={setzeName}
