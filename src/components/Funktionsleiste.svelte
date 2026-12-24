@@ -111,7 +111,7 @@
 </div>
 
 <style>
-  /* Grösse wie in Zeit Butler (aus einem Screenshot gemessen): Knopf etwa 73 x 64, Abstand 14, Radius 18 */
+  /* Wie in Zeit Butler (aus dem Code): vier Knöpfe so breit wie die Kachelreihe, Höhe 56, Abstand 12, Radius 16, Fläche ohne Rand, Symbol 32 */
   .leiste {
     position: fixed;
     z-index: 20;
@@ -125,27 +125,27 @@
   .reihe {
     max-width: 440px;
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 18px;
     display: flex;
-    gap: 14px;
+    gap: 12px;
     pointer-events: auto;
   }
   .gross {
     flex: 1 1 0;
     min-width: 0;
-    height: 64px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 2px;
     padding: 0;
-    border: 1px solid var(--linie);
-    border-radius: 18px;
+    border: 0;
+    border-radius: var(--radius);
     background: var(--flaeche);
     color: var(--symbol);
   }
   .gross.aktiv {
-    background: var(--knopf);
+    background: color-mix(in srgb, var(--akzent) 16%, var(--flaeche));
   }
   .gross :global(svg) {
     width: 32px;

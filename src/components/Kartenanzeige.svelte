@@ -94,11 +94,11 @@
   .eintrag.gehoben {
     opacity: 0.95;
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
-    border-radius: 14px;
+    border-radius: var(--radius);
   }
   .eintrag.platzhalter {
     border: 2px dashed var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     min-height: 64px;
   }
   .karten .eintrag.platzhalter {
@@ -119,7 +119,7 @@
     padding: 0;
     text-align: left;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
     overflow: hidden;
   }
@@ -157,7 +157,7 @@
     aspect-ratio: 1.586 / 1;
     padding: 12px;
     border: 0;
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--kachel);
     color: var(--kachel-text);
     text-align: left;

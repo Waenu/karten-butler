@@ -485,7 +485,7 @@
     margin: 18px 0;
     padding: 14px;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
     display: grid;
     gap: 10px;

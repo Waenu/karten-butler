@@ -134,7 +134,7 @@
     min-height: 96px;
     margin-bottom: 14px;
     padding: 12px 14px;
-    border-radius: 18px;
+    border-radius: var(--radius);
     background: var(--kachel);
     color: var(--kachel-text);
   }

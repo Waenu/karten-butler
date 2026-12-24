@@ -62,7 +62,7 @@
     height: 44px;
     padding: 0 16px;
     border: 0;
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--knopf);
     font-weight: 600;
     scroll-snap-align: center;

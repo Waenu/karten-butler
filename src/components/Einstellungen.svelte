@@ -170,9 +170,10 @@
     min-width: 96px;
     height: 44px;
     padding: 0 14px;
-    border: 2px solid var(--akzent);
-    border-radius: 16px;
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
     background: var(--flaeche);
+    font-size: 0.88rem;
     font-weight: 700;
   }
   .wertknopf[aria-checked='true'] {
@@ -207,7 +208,7 @@
     min-height: 52px;
     padding: 0 14px;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
     text-align: left;
   }

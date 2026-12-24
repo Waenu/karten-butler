@@ -96,7 +96,7 @@
   .mfeld {
     position: relative;
     height: 150px;
-    border-radius: 14px;
+    border-radius: var(--radius);
     touch-action: pan-y;
     cursor: crosshair;
     background:

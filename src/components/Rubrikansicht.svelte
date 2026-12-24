@@ -128,7 +128,7 @@
     padding: 10px 14px;
     margin: 8px 0 12px;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
   }
   .leer {

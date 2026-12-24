@@ -2,6 +2,23 @@
 
 Neueste Version oben.
 
+## 0.6.0.1 (2026-12-24): Layout wie in Zeit Butler
+
+Art: Layout (zuerst nur in der Testversion)
+
+Die Werte stammen aus dem Quelltext von Zeit Butler (`Ui.java`, `Sheet.java`, `Dlg.java`, `MainActivity.java`, 1 dp wird als 1 Pixel übernommen). Sie ersetzen die Schätzwerte aus 0.4.1.0.
+
+- Farben: die Farben von Zeit Butler, hell und dunkel (Hintergrund, Fläche, Text, Grau, blauer Akzent). Die Hauptknöpfe sind jetzt blau statt blauschwarz.
+- Knöpfe: Höhe 44, Radius 16, Schrift 15, Rand 1,5 in Gold (`#B8862B` hell, `#D8B25A` dunkel). Gilt auch für das Schliessen-Kreuz der Fenster und die Wertknöpfe in den Einstellungen.
+- Startseite: Seitenrand 12, Kacheln mit 6 Rand und 12 Abstand (Kachelbreite wie in Zeit Butler: bei 412 Pixel Bildschirmbreite 182 bei 2 Spalten und 117,3 bei 3 Spalten), Radius 16, Innenrand 9 / 6 / 7 / 10. Kopf: «Wänus'» klein, «Karten Butler» in 26, der Butler 80 x 50 auf dunkler Fläche.
+- Leiste unten: vier Knöpfe so breit wie die Kachelreihe (85 x 56 bei 412 Pixel), Abstand 12, Radius 16, ohne Rand, Symbol 32 in Blau.
+- Fenster: Radius 20, feiner Rand, Titel 16 fett in Blau. Das Blatt kommt weiter von unten.
+- Schrift der Kacheln bei 3 Spalten kleiner, damit «Kreditkarten» nicht mitten im Wort umbricht.
+
+Geprüft: Typprüfung, Unit-Tests, Messung der Kachel- und Knopfgrössen im Browser (stimmen mit der Formel aus Zeit Butler überein), Screenshots hell und dunkel (Start 2 und 3 Spalten, Einstellungen, Backup), die bisherigen Browser-Tests.
+
+Nicht geprüft: Vergleich nebeneinander mit Zeit Butler auf dem Handy, Schrift (Zeit Butler lässt mehrere Schriftarten zu, Karten Butler nimmt die Systemschrift), Kachelfarben (Zeit Butler hat eine eigene Farbpalette mit 12 Farbtönen, Karten Butler behält seinen Farbmischer), Dunkelmodus aller übrigen Seiten, ob der Goldrand wie in Max Butler sein soll (in Max Butler 0.59.2.0 nicht gefunden).
+
 ## 0.6.0.0 (2026-12-18): In Drive sichern (Backup-Hub)
 
 Art: Funktion (zuerst nur in der Testversion)

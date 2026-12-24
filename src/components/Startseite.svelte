@@ -225,29 +225,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 8px 10px;
+    padding: 4px 6px 4px 6px;
   }
   .titel {
     display: grid;
   }
   .klein {
     color: var(--text-leise);
-    font-weight: 700;
-    font-size: 1.05rem;
-    line-height: 1.1;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.2;
   }
   h1 {
     margin: 0;
-    font-size: 1.9rem;
-    line-height: 1.1;
+    font-size: 1.53rem;
+    line-height: 1.15;
+    font-weight: 400;
   }
+  /* Der Butler steht auf einer dunklen Fläche, 80 x 50, wie in Zeit Butler */
   .butler {
-    width: 104px;
+    width: 80px;
+    height: 50px;
     flex: 0 0 auto;
+    padding: 4px 4px 0;
+    border-radius: var(--radius);
+    background: #12141c;
   }
   .butler :global(.butler) {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
   }
   .warnung {
@@ -276,7 +282,7 @@
     padding: 10px 14px;
     margin: 8px 0 12px;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
   }
   .nichts {
@@ -290,7 +296,7 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    margin: 0 -2px;
+    margin: 0;
   }
   .seiten::-webkit-scrollbar {
     display: none;
@@ -298,16 +304,17 @@
   .seitenblatt {
     flex: 0 0 100%;
     scroll-snap-align: start;
-    padding: 2px 24px;
+    /* Seitenrand 12 plus 6 je Kachel, Abstand der Kacheln 12: wie in Zeit Butler */
+    padding: 6px 6px;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
   }
   .grid.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
   }
   .kachel {
     display: flex;
@@ -316,9 +323,9 @@
     gap: 2px;
     min-width: 0;
     aspect-ratio: 1 / 1;
-    padding: 16px;
+    padding: 9px 6px 7px 10px;
     border: 0;
-    border-radius: 22px;
+    border-radius: var(--radius);
     background: var(--kachel);
     color: var(--kachel-text);
     text-align: left;
@@ -339,12 +346,9 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .drei .kachel {
-    padding: 10px;
-    border-radius: 16px;
-  }
   .drei .kn {
-    font-size: 1rem;
+    /* Schmale Kachel (3 Spalten): Schrift so, dass «Kreditkarten» in einer Zeile bleibt */
+    font-size: 0.82rem;
   }
   .kz {
     font-size: 0.85rem;

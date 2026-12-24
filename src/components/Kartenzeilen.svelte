@@ -39,7 +39,7 @@
     padding: 0;
     text-align: left;
     border: 1px solid var(--linie);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--flaeche);
     overflow: hidden;
   }

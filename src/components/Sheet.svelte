@@ -39,7 +39,9 @@
     display: flex;
     flex-direction: column;
     background: var(--bg);
-    border-radius: 22px 22px 0 0;
+    border-radius: 20px 20px 0 0;
+    border: 1px solid var(--linie);
+    border-bottom: 0;
     box-shadow: 0 -8px 30px rgb(0 0 0 / 0.3);
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -51,7 +53,9 @@
   }
   h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--akzent);
   }
   .inhalt {
     overflow-y: auto;

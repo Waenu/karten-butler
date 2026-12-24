@@ -1,12 +1,12 @@
 :root {
-  --bg: #f6f7f4;
+  --bg: #f2f4f8;
   --flaeche: #ffffff;
-  --text: #1b2130;
-  --text-leise: #5d6576;
-  --linie: #d9dde4;
-  --akzent: #1e2432;
+  --text: #141a24;
+  --text-leise: #5b6678;
+  --linie: #5b667855;
+  --akzent: #1e5bd8;
   --akzent-text: #ffffff;
-  --knopf: #e9ecf1;
+  --knopf: #e3e9f5;
   --fehler: #a4161d;
   --fehler-bg: #fbe5e6;
   --test: #d32f36;
@@ -14,48 +14,52 @@
   --warn: #6b4a00;
   --ok-bg: #e2f4e6;
   --ok: #17602b;
-  --symbol: #3568c9;
+  --symbol: #1e5bd8;
+  --gold: #b8862b;
+  --radius: 16px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-thema='hell']) {
-    --bg: #12151d;
-    --flaeche: #1c2130;
-    --text: #eef0f5;
-    --text-leise: #a4abbb;
-    --linie: #2f3649;
-    --akzent: #e8ebf3;
-    --akzent-text: #12151d;
-    --knopf: #2a3145;
+    --bg: #12141c;
+    --flaeche: #1b212b;
+    --text: #f1f4f8;
+    --text-leise: #9aa6b8;
+    --linie: #9aa6b855;
+    --akzent: #7aa7ff;
+    --akzent-text: #0e1116;
+    --knopf: #262e3d;
     --fehler: #ffb3b6;
     --fehler-bg: #3c1d21;
     --warn-bg: #3a2f10;
     --warn: #ffd98a;
     --ok-bg: #16301d;
     --ok: #9be0ae;
-    --symbol: #7aa2f7;
+    --symbol: #7aa7ff;
+    --gold: #d8b25a;
     color-scheme: dark;
   }
 }
 
 /* Von Hand auf Dunkel gestellt (Einstellungen, 0.4.0.0) */
 :root[data-thema='dunkel'] {
-  --bg: #12151d;
-  --flaeche: #1c2130;
-  --text: #eef0f5;
-  --text-leise: #a4abbb;
-  --linie: #2f3649;
-  --akzent: #e8ebf3;
-  --akzent-text: #12151d;
-  --knopf: #2a3145;
+  --bg: #12141c;
+  --flaeche: #1b212b;
+  --text: #f1f4f8;
+  --text-leise: #9aa6b8;
+  --linie: #9aa6b855;
+  --akzent: #7aa7ff;
+  --akzent-text: #0e1116;
+  --knopf: #262e3d;
   --fehler: #ffb3b6;
   --fehler-bg: #3c1d21;
   --warn-bg: #3a2f10;
   --warn: #ffd98a;
   --ok-bg: #16301d;
   --ok: #9be0ae;
-  --symbol: #7aa2f7;
+  --symbol: #7aa7ff;
+  --gold: #d8b25a;
   color-scheme: dark;
 }
 
@@ -90,16 +94,19 @@ button {
 .seite {
   max-width: 440px;
   margin: 0 auto;
-  padding: 0 16px calc(150px + env(safe-area-inset-bottom));
+  /* Seitenrand 12, wie in Zeit Butler */
+  padding: 0 12px calc(150px + env(safe-area-inset-bottom));
 }
 
+/* Knöpfe wie in Zeit Butler: Höhe 44, Radius 16, Schrift 15, Rand 1,5 in Gold */
 .knopf {
-  min-height: 52px;
-  padding: 14px 18px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--knopf);
-  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .knopf.haupt {
@@ -110,6 +117,7 @@ button {
 .knopf.gefahr {
   background: var(--fehler-bg);
   color: var(--fehler);
+  border-color: var(--fehler);
 }
 
 .knopf:focus-visible,
@@ -121,17 +129,17 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Symbolknopf der Funktionsleiste: 44 x 44, wie in Max Butler */
+/* Symbolknopf (Kopfzeile, Fenster): 44 x 44, Rand in Gold, wie in Zeit Butler */
 .iconknopf {
   width: 44px;
   height: 44px;
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--text);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--symbol);
 }
 .iconknopf:focus-visible {
   outline: 3px solid #3568c9;

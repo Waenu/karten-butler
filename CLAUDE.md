@@ -39,12 +39,12 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.4.0.0 | Einstellungen als Fenster mit schiebbarem Reitermenü (Allgemein, Kacheln, Knöpfe, Backup, Info), Funktionsleiste (Suche, Hell/Dunkel, Sortieren, Ansicht, Schriftgrösse, Haus), jeder Knopf schaltbar. Sortierknopf: Alphabet, zuletzt benutzt, frei (pro Rubrik verschiebbar). Ansichtsknopf: Liste oder kleine Karten. Kacheln und Knöpfe in Max-Butler-Grösse (fertig, zuerst nur in der Testversion) |
 | 0.4.1.0 | Leiste unten (vier grosse Knöpfe, Spalten-Knopf), Kacheln mit grösserem Rand, Grössen aus einem Zeit-Butler-Screenshot geschätzt (fertig, Testversion) |
 | 0.5.0.0 | Backup-Erinnerung nach Zeit (bei Änderungen; Vorgabe ab 0.6.0.0 30 Tage), Wiederherstellen-Knopf in den Einstellungen, Warnung vor Abgleichen mit vielen Löschungen, abgelegter Stand zum Zurückholen (fertig, Testversion) |
-| 0.5.1.0 oder später | Einheitliches Layout für alle Apps (Werte aus Max Butler, Zeit Butler und Tschentomat, Entscheid Wänu) |
 | 0.6.0.0 | Knopf «In Drive sichern» (Backup-Hub, nur auf Knopfdruck, Passwort wie bisher), Erinnerung monatlich (fertig, Testversion) |
+| 0.6.0.1 | Layout wie in Zeit Butler (Werte aus dessen Quelltext: Farben, Knöpfe mit Goldrand, Kacheln, Leiste, Fenster; fertig, Testversion). Max Butler und Tschentomat folgen später |
 | 0.7.0.0 | Fotos Vorder- und Rückseite für alle Karten (verkleinert, verschlüsselt im Backup) |
 | 0.8.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
-Entscheide vom 2026-12-14: Kachel = Rubrik (Kreditkarten, Einkaufen, ID und Pass …), selbst anlegbar, eine Karte gehört zu genau einer Rubrik. Sperre gilt pro Karte, nicht pro Rubrik. Funktionen lassen sich als Knöpfe auf den Startbildschirm legen. Max Butler (öffentlich, `Waenu/max-butler`) ist die Vorlage für Farbmischer, Ziehen, Einstellungen und Seiten. Zeit Butler ist privat und für mich nicht lesbar.
+Entscheide vom 2026-12-14: Kachel = Rubrik (Kreditkarten, Einkaufen, ID und Pass …), selbst anlegbar, eine Karte gehört zu genau einer Rubrik. Sperre gilt pro Karte, nicht pro Rubrik. Funktionen lassen sich als Knöpfe auf den Startbildschirm legen. Max Butler (öffentlich, `Waenu/max-butler`) ist die Vorlage für Farbmischer, Ziehen, Einstellungen und Seiten. Zeit Butler ist privat und für mich nicht lesbar, Wänu hat mir am 2026-12-24 die Layout-Dateien gegeben (Ui, Sheet, Dlg, Tiles, MainActivity-Auszug, Palette, Fonts).
 
 Wänu gibt seine Karten (etwa 10 bis 50) selbst von Hand ein, sobald 0.2.0.0 mit dem Backup läuft. Bis dahin bleibt Catima in Betrieb. Ein Catima-Import ist gestrichen (Entscheid Wänu, 2026-12-13). Er käme nur nachträglich dazu, wenn Wänu ihn später doch will, und dann nur mit einem Test-Export aus erfundenen Karten.
 
