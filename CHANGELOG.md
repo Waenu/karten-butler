@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.10.1.0 (2026-12-24): Eine Rubrik-Taste, ein Foto-Knopf mit Ablage
+
+Art: funktionelle Änderung (zuerst nur in der Testversion)
+
+- Im Kartenformular stehen nicht mehr alle Rubriken nebeneinander, sondern ein einziger Knopf mit der gewählten Rubrik. Jedes Tippen wechselt zur nächsten (Einkaufen, Kreditkarten, ID und Pass, dann wieder von vorn). Vorgewählt ist die Rubrik, aus der du kommst.
+- Fotos: nur noch ein Knopf «Fotos aufnehmen oder wählen» (Kamera oder Galerie, wie Android es anbietet). Du kannst mehrere Bilder auf einmal wählen. Für weitere Kamerabilder tippst du nochmals.
+- Die gewählten Bilder liegen zuerst in einer Ablage. Dort schiebst du jedes mit «→ Vorderseite» oder «→ Rückseite» an seinen Platz oder wählst «Entfernen». Ist die Seite belegt, geht das alte Foto zurück in die Ablage. «Vorder- und Rückseite tauschen» vertauscht beide.
+- Speichern geht erst, wenn die Ablage leer ist (damit kein Foto still verloren geht).
+
+Geprüft: Typprüfung, Unit-Tests, Browser (Pixel-7-Fenster, erfundene Bilder): drei Bilder auf einmal, Zuordnen, Ersetzen, Tauschen, Entfernen, Hinweis bei voller Ablage, Rubrik-Knopf durch alle Rubriken und zurück, Rubrik vorgewählt aus der Kachel, dazu alle älteren Browser-Tests.
+
+Nicht geprüft: echte Kamera und Mehrfachauswahl auf dem Samsung-Handy (ob die Kamera dort mehrere Bilder nacheinander liefert, weiss ich nicht).
+
 ## 0.10.0.0 (2026-12-24): Fotos von Vorder- und Rückseite
 
 Art: neue Funktion (zuerst nur in der Testversion)

@@ -40,20 +40,46 @@
   let meldung = $state('');
   let foto1 = $state<string | undefined>(start?.foto1);
   let foto2 = $state<string | undefined>(start?.foto2);
+  /** Neue Fotos, die noch nicht Vorder- oder Rückseite sind */
+  let ablage = $state<string[]>([]);
   let fotoFehler = $state('');
-  async function fotoWaehlen(seite: 1 | 2, e: Event) {
+  let fotoLaeuft = $state(false);
+  async function fotosWaehlen(e: Event) {
     const eingabe = e.currentTarget as HTMLInputElement;
-    const datei = eingabe.files?.[0];
+    const dateien = [...(eingabe.files ?? [])];
     eingabe.value = '';
-    if (!datei) return;
+    if (dateien.length === 0) return;
     fotoFehler = '';
-    try {
-      const url = await verkleinere(datei);
-      if (seite === 1) foto1 = url;
-      else foto2 = url;
-    } catch (x) {
-      fotoFehler = x instanceof Error ? x.message : 'Das Bild konnte nicht gelesen werden.';
+    fotoLaeuft = true;
+    let schlecht = 0;
+    for (const d of dateien) {
+      try {
+        ablage.push(await verkleinere(d));
+      } catch {
+        schlecht++;
+      }
     }
+    fotoLaeuft = false;
+    if (schlecht > 0) fotoFehler = schlecht === 1 ? 'Ein Bild konnte nicht gelesen werden.' : `${schlecht} Bilder konnten nicht gelesen werden.`;
+  }
+  /** Schiebt ein Foto aus der Ablage auf eine Seite. Lag dort schon eines, kommt es in die Ablage zurück. */
+  function zuSeite(index: number, seite: 1 | 2) {
+    const bild = ablage[index];
+    if (!bild) return;
+    const alt = seite === 1 ? foto1 : foto2;
+    if (seite === 1) foto1 = bild;
+    else foto2 = bild;
+    ablage.splice(index, 1);
+    if (alt) ablage.push(alt);
+  }
+  function seiteTauschen() {
+    [foto1, foto2] = [foto2, foto1];
+  }
+  const rubrikName = $derived(rubriken.find((r) => r.id === wahlRubrik)?.name ?? '');
+  function naechsteRubrik() {
+    if (rubriken.length < 2) return;
+    const i = rubriken.findIndex((r) => r.id === wahlRubrik);
+    wahlRubrik = rubriken[(i + 1) % rubriken.length]!.id;
   }
   let nameFeld = $state<HTMLInputElement>();
   let nummerFeld = $state<HTMLInputElement>();
@@ -73,6 +99,7 @@
     const probleme: string[] = [];
     if (nameFehlt) probleme.push('Der Name fehlt.');
     if (fehler) probleme.push(fehler);
+    if (ablage.length > 0) probleme.push(ablage.length === 1 ? 'Ein Foto liegt noch in der Ablage: Vorderseite, Rückseite oder Entfernen wählen.' : `${ablage.length} Fotos liegen noch in der Ablage: jedem Vorderseite, Rückseite oder Entfernen zuweisen.`);
     if (probleme.length > 0) {
       meldung = 'Speichern nicht möglich. ' + probleme.join(' ');
       // Zum ersten Feld springen, das nicht stimmt.
@@ -161,17 +188,13 @@
   {/if}
 
   {#if rubriken.length > 0}
-    <fieldset>
-      <legend>Rubrik</legend>
-      <div class="rubriken">
-        {#each rubriken as r (r.id)}
-          <label class="rubrik" class:an={wahlRubrik === r.id}>
-            <input type="radio" name="rubrik" value={r.id} bind:group={wahlRubrik} />
-            <span>{r.name}</span>
-          </label>
-        {/each}
-      </div>
-    </fieldset>
+    <div class="rubrikzeile">
+      <span class="etikett">Rubrik</span>
+      <button class="knopf rubrikwahl" type="button" onclick={naechsteRubrik} aria-label={'Rubrik: ' + rubrikName + '. Tippen für die nächste Rubrik.'}>
+        <span>{rubrikName}</span>
+        {#if rubriken.length > 1}<span class="wechsel" aria-hidden="true">↻</span>{/if}
+      </button>
+    </div>
   {/if}
 
   <fieldset>
@@ -190,6 +213,11 @@
     <fieldset class="fotos">
       <legend>Fotos der Karte (freiwillig)</legend>
       <p class="tipp">Die Fotos bleiben auf diesem Handy und kommen in die verschlüsselte Sicherungsdatei, nie ins Drive-Hub.</p>
+      <label class="knopf fotoknopf">
+        {fotoLaeuft ? 'Bilder werden verkleinert …' : 'Fotos aufnehmen oder wählen'}
+        <input type="file" accept="image/*" multiple data-fotos onchange={(e) => void fotosWaehlen(e)} hidden />
+      </label>
+      <p class="tipp">Du kannst mehrere Bilder auf einmal wählen. Für weitere Kamerabilder tippst du nochmals.</p>
       <div class="fotoreihe">
         {#each [1, 2] as seite (seite)}
           {@const bild = seite === 1 ? foto1 : foto2}
@@ -201,17 +229,29 @@
             {:else}
               <div class="leer">kein Foto</div>
             {/if}
-            <label class="knopf klein fotoknopf">
-              Foto aufnehmen
-              <input type="file" accept="image/*" capture="environment" data-aufnehmen={seite} onchange={(e) => void fotoWaehlen(seite as 1 | 2, e)} hidden />
-            </label>
-            <label class="knopf klein fotoknopf">
-              Aus Fotos wählen
-              <input type="file" accept="image/*" data-waehlen={seite} onchange={(e) => void fotoWaehlen(seite as 1 | 2, e)} hidden />
-            </label>
           </div>
         {/each}
       </div>
+      {#if foto1 && foto2}
+        <button class="knopf klein tausch" type="button" onclick={seiteTauschen}>Vorder- und Rückseite tauschen</button>
+      {/if}
+      {#if ablage.length > 0}
+        <div class="ablage" data-ablage>
+          <span class="etikett">Ablage: Foto einer Seite zuordnen</span>
+          <div class="ablageliste">
+            {#each ablage as bild, i (bild.length + ':' + i)}
+              <div class="ablagebild" data-ablagebild={i}>
+                <img src={bild} alt={'Neues Foto ' + (i + 1)} />
+                <div class="zuordnen">
+                  <button class="knopf klein" type="button" data-zu="1" onclick={() => zuSeite(i, 1)}>→ Vorderseite</button>
+                  <button class="knopf klein" type="button" data-zu="2" onclick={() => zuSeite(i, 2)}>→ Rückseite</button>
+                  <button class="knopf klein" type="button" onclick={() => ablage.splice(i, 1)}>Entfernen</button>
+                </div>
+              </div>
+            {/each}
+          </div>
+        </div>
+      {/if}
       {#if fotoFehler}<p class="meldung" role="alert">{fotoFehler}</p>{/if}
     </fieldset>
   {/if}
@@ -262,6 +302,51 @@
     justify-content: center;
     text-align: center;
     cursor: pointer;
+    width: 100%;
+    margin: 8px 0 4px;
+  }
+  .tausch {
+    margin-top: 10px;
+  }
+  .ablage {
+    margin-top: 14px;
+  }
+  .ablageliste {
+    display: grid;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .ablagebild {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .ablagebild img {
+    width: 110px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--linie);
+  }
+  .zuordnen {
+    display: grid;
+    gap: 6px;
+  }
+  .rubrikzeile {
+    display: grid;
+    gap: 4px;
+  }
+  .rubrikwahl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-weight: 700;
+  }
+  .wechsel {
+    font-size: 1.3rem;
+    color: var(--akzent);
   }
   .kopf {
     padding: 14px 0 6px;
@@ -369,40 +454,6 @@
     background: var(--fehler-bg);
     color: var(--fehler);
     font-weight: 600;
-  }
-  .rubriken {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .rubrik {
-    display: block;
-    cursor: pointer;
-  }
-  .rubrik input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .rubrik span {
-    display: block;
-    padding: 10px 14px;
-    border: 1px solid var(--linie);
-    border-radius: 999px;
-    background: var(--flaeche);
-    font-size: 0.95rem;
-    color: var(--text);
-  }
-  .rubrik.an span {
-    background: var(--akzent);
-    border-color: var(--akzent);
-    color: var(--akzent-text);
-    font-weight: 700;
-  }
-  .rubrik input:focus-visible + span {
-    outline: 3px solid var(--text);
-    outline-offset: 2px;
   }
   .tipp {
     margin: 6px 0 0;
