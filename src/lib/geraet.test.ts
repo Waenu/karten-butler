@@ -45,3 +45,17 @@ describe('Startoption', () => {
     expect(naechsterStart('rubrik-weg', ['rubrik-a'])).toBe(START_KACHELN);
   });
 });
+
+import { PXMM_STANDARD, bereinigePxMm, ladePxMm, speicherePxMm } from './geraet';
+describe('Echte Grösse', () => {
+  it('speichert, begrenzt und fällt bei Unsinn auf den Standard zurück', () => {
+    const m = new Map<string, string>();
+    const s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+    expect(ladePxMm(s)).toBe(PXMM_STANDARD);
+    speicherePxMm(6.25, s);
+    expect(ladePxMm(s)).toBe(6.25);
+    expect(bereinigePxMm('abc')).toBe(PXMM_STANDARD);
+    expect(bereinigePxMm(100)).toBe(PXMM_STANDARD);
+    expect(bereinigePxMm(0)).toBe(PXMM_STANDARD);
+  });
+});

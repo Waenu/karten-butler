@@ -84,3 +84,32 @@ export function speicherePwHinweis(t: string, s: Speicher | null = standardSpeic
     // siehe oben
   }
 }
+
+/**
+ * Echte Grösse der Kartenfotos (0.17.0.0): Bildschirmpunkte (CSS-Pixel) pro Millimeter. Jedes Handy rechnet anders,
+ * darum stellt man es einmal mit einer echten Bankkarte ein. Nur auf diesem Gerät, nicht in der Sicherung.
+ */
+export const KEY_PXMM = TESTVERSION ? 'kb-pxmm-test' : 'kb-pxmm';
+/** 96 Punkte pro Zoll als Ausgangswert, fast nie richtig */
+export const PXMM_STANDARD = 96 / 25.4;
+export const PXMM_MIN = 1.5;
+export const PXMM_MAX = 12;
+export function bereinigePxMm(x: unknown): number {
+  const n = typeof x === 'string' ? Number(x) : typeof x === 'number' ? x : NaN;
+  return Number.isFinite(n) && n >= PXMM_MIN && n <= PXMM_MAX ? Math.round(n * 1000) / 1000 : PXMM_STANDARD;
+}
+export function ladePxMm(s: Speicher | null = standardSpeicher()): number {
+  try {
+    const t = s?.getItem(KEY_PXMM);
+    return t === null || t === undefined ? PXMM_STANDARD : bereinigePxMm(t);
+  } catch {
+    return PXMM_STANDARD;
+  }
+}
+export function speicherePxMm(v: number, s: Speicher | null = standardSpeicher()): void {
+  try {
+    s?.setItem(KEY_PXMM, String(bereinigePxMm(v)));
+  } catch {
+    // bleibt nur bis zum Schliessen der App
+  }
+}

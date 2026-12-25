@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.17.0.0 (2026-12-25): Kartenfotos in echter Grösse
+
+Art: neue Funktion (Wänu: «echte Grösse im Querformat»), nur Testversion (Schalter ECHT_SICHTBAR) bis zu deinem «übernehmen»
+
+- In der Karte gibt es bei Fotos den Knopf **«Echte Grösse»**. Dann sind Vorder- und Rückseite genau 85,6 × 54 mm gross, hoch und quer. Passen beide nicht nebeneinander, steht die Rückseite darunter.
+- **Eichen:** Jedes Handy rechnet Bildschirmpunkte anders um, die App kennt die wahre Grösse nicht. Darum erscheint beim Einschalten ein Schieber: Bankkarte auf den Bildschirm legen und den Schieber verstellen, bis das Foto gleich breit ist. Der Wert bleibt auf dem Gerät (nicht in der Sicherung).
+- Ohne Eichen gilt 96 Punkte pro Zoll, das stimmt auf Handys fast nie.
+
+Geprüft: Typprüfung, 190 Unit-Tests (Speichern und Begrenzen des Eichwerts), Browser: Schalter, Schieber ändert die Breite.
+
+Nicht geprüft: die wahre Grösse auf deinem Handy (das ist deine Eichung mit der echten Karte), Samsung Internet.
+
 ## 0.16.0.0 (2026-12-25): Sperre pro Karte (Tresor)
 
 Art: neue Funktion (nur in der Testversion, Schalter `TRESOR_SICHTBAR` in `variante.ts`; in die normale App erst nach Wänus «übernehmen»)

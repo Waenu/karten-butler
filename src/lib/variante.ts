@@ -21,3 +21,6 @@ export const FOTOS_SICHTBAR: boolean = true; // übernommen 2026-12-24
 
 /** Sperre pro Karte mit Tresor (0.16.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
 export const TRESOR_SICHTBAR: boolean = TESTVERSION;
+
+/** Fotos in echter Grösse (0.17.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
+export const ECHT_SICHTBAR: boolean = TESTVERSION;

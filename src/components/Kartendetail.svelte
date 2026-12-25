@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import type { Karte } from '../lib/db';
   import { typInfo } from '../lib/codes';
-  import { FOTOS_SICHTBAR } from '../lib/variante';
+  import { ECHT_SICHTBAR, FOTOS_SICHTBAR } from '../lib/variante';
+  import { ladePxMm, speicherePxMm, PXMM_MIN, PXMM_MAX } from '../lib/geraet';
   import Barcode from './Barcode.svelte';
 
   let {
@@ -13,6 +14,13 @@
   }: { karte: Karte; onBearbeiten: () => void; onLoeschen: () => void | Promise<void>; onZurueck: () => void } = $props();
 
   let sicher = $state(false);
+  /** Echte Grösse: Fotos in 85,6 mm Breite, geeicht mit einer echten Bankkarte */
+  let echt = $state(false);
+  let pxmm = $state(ladePxMm());
+  const eichen = (v: number) => {
+    pxmm = v;
+    speicherePxMm(v);
+  };
   /** Welches Foto gerade gross gezeigt wird (1 = Vorderseite, 2 = Rückseite) */
   let gross = $state<1 | 2 | null>(null);
 
@@ -58,7 +66,16 @@
 {#if karte.notiz}<p class="notiz">{karte.notiz}</p>{/if}
 
 {#if FOTOS_SICHTBAR && (karte.foto1 || karte.foto2)}
-  <div class="fotos">
+  {#if ECHT_SICHTBAR}<div class="echtleiste">
+    <button class="knopf" onclick={() => (echt = !echt)} aria-pressed={echt} data-echt>{echt ? 'Normale Grösse' : 'Echte Grösse'}</button>
+  </div>{/if}
+  {#if ECHT_SICHTBAR && echt}
+    <label class="eichen">
+      <span>Eichen: Lege eine echte Bankkarte auf den Bildschirm und stelle so ein, dass das Foto genau gleich breit ist.</span>
+      <input type="range" min={PXMM_MIN} max={PXMM_MAX} step="0.01" value={pxmm} oninput={(e) => eichen(Number(e.currentTarget.value))} data-eichen />
+    </label>
+  {/if}
+  <div class="fotos" class:echt={ECHT_SICHTBAR && echt} style:--pxmm={pxmm}>
     {#each [1, 2] as seite (seite)}
       {@const bild = seite === 1 ? karte.foto1 : karte.foto2}
       {#if bild}
@@ -104,6 +121,30 @@
   .fotobtn.gross {
     flex-basis: 100%;
   }
+  .echtleiste {
+    margin-top: 12px;
+  }
+  .eichen {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--text-leise);
+  }
+  /* Echte Grösse: 85,6 × 53,98 mm, auch quer; passt nicht beides nebeneinander, geht es darunter weiter */
+  .fotos.echt {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .fotos.echt .fotobtn,
+  .fotos.echt .fotobtn.gross {
+    flex: 0 0 auto;
+  }
+  .fotos.echt .fotobtn img {
+    width: calc(85.6px * var(--pxmm));
+    height: calc(53.98px * var(--pxmm));
+    max-width: none;
+  }
   .fotobtn img {
     width: 100%;
     aspect-ratio: 85.6 / 53.98;
@@ -120,14 +161,14 @@
     .fotobtn {
       flex: 0 1 auto;
     }
-    .fotobtn img {
+    .fotos:not(.echt) .fotobtn img {
       width: auto;
       height: min(62vh, 320px);
     }
     .fotobtn.gross {
       flex-basis: auto;
     }
-    .fotobtn.gross img {
+    .fotos:not(.echt) .fotobtn.gross img {
       height: 78vh;
     }
   }

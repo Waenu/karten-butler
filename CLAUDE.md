@@ -54,8 +54,9 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.14.1.0 | Passwortfeld mit Auge und kurzer Anzeige jedes Buchstabens (fertig, in der normalen App) |
 | 0.15.0.0 | Strichcode mit der Kamera scannen (BarcodeDetector, sonst ZXing; fertig, in der normalen App) |
 | 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar, Tresor bleibt 2 Minuten im Hintergrund offen, Sicherung Format 5. Fingerabdruck-Test (PRF) unter Einstellungen → Info (fertig, nur Testversion). Fingerabdruck-Entsperren erst nach Wänus Testergebnis. Mastercard ohne CVC, ID-Kopie |
+| 0.17.0.0 | Kartenfotos in echter Grösse mit Eichschieber (fertig, Testversion) |
 
-Wünsche von Wänu, noch offen: Anzeige der Kartenfotos in Originalgrösse im Querformat (Frage an Wänu offen), Automatisch in Drive sichern (Frage an Wänu offen).
+0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), zuerst nur Testversion (Schalter ECHT_SICHTBAR). Wänu verzichtet auf automatisches Sichern in Drive (Sicherheitsgründe, App nicht sehr wichtig); die Hub-Funktion bleibt nur auf Knopfdruck, bis er etwas anderes sagt.
 
 Entscheid 2026-12-24 (Wänu): Bedienung wie Zeit Butler (`BEDIENKONZEPT.md`, Nachbau-Paket), aber keine zweite Zeit-Butler-App. Kein Spruch unter den Kacheln. Keine Stufen «heller/satter». «Meine Farben» im Backup. Zwei Seiten auf der Startseite, kein Scrollen.
 
