@@ -60,7 +60,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.20.0.0 | Tresor mit der Handy-Sperre entsperren (Komfort, kein echter Schlüssel, da PRF auf Wänus Handy fehlt: Samsung Internet und Chrome getestet 2026-12-25; fertig, nur Testversion) |
 | 0.21.0.0 | Alles aus der Testversion übernommen (Sperre pro Karte, Handy-Sperre, Bankkarte, Führerausweis, Pfeile; Wänu 2026-12-25 «übernimm»), Kamera in voller Auflösung mit Autofokus, Foto-Editor mit i-Knöpfen (fertig, normale App) |
 
-0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Code in `src/lib/hub/` ist ungenutzt.
+0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Hub-Code (`src/lib/hub/`) ist am 2026-12-25 auf Wänus Ja gelöscht (0.21.0.1).
 
 Entscheid 2026-12-24 (Wänu): Bedienung wie Zeit Butler (`BEDIENKONZEPT.md`, Nachbau-Paket), aber keine zweite Zeit-Butler-App. Kein Spruch unter den Kacheln. Keine Stufen «heller/satter». «Meine Farben» im Backup. Zwei Seiten auf der Startseite, kein Scrollen.
 

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, fotosBehalten, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, leseHinweis, MAX_HINWEIS, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
   import { onMount } from 'svelte';
-  import { loescheHubEinstellung } from '../lib/hub/hubEinstellung';
   import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, farbenZusammenfuehren, kartenSchreiben, meineFarben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck, tresorLesen, tresorSchreiben } from '../lib/db';
   import { entscheideTresor, istGesperrt, type TresorDaten } from '../lib/tresor';
   import { tresor as tresorSitzung } from '../lib/tresorSitzung.svelte';
@@ -40,7 +39,12 @@
   let sicherungsText = $state('');
 
   // Das Drive-Hub ist entfernt (0.18.0.0). Adresse und Schlüssel von früher werden vom Gerät gelöscht.
-  loescheHubEinstellung();
+  try {
+    localStorage.removeItem('kb-hub');
+    localStorage.removeItem('kb-hub-test');
+  } catch {
+    /* nur Komfort */
+  }
 
   async function sichern(modus: 'datei' | 'teilen') {
     sichereFehler = '';

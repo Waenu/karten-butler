@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.21.0.1 (2026-12-25): Ungenutzten Hub-Code gelöscht
+
+Art: Aufräumen (Wänu: «Hub-Code löschen, ja»)
+
+- Der Ordner `src/lib/hub/` (Client, Einstellung, Sicherung, Tests) ist gelöscht. Er war seit 0.18.0.0 ungenutzt.
+- Die Sicherungsseite löscht weiterhin alte Hub-Adresse und -Schlüssel (`kb-hub`, `kb-hub-test`) vom Gerät.
+- Die Git-Historie enthält den Code weiterhin. Adresse und Schlüssel standen nie im Repo.
+
+Geprüft: Typprüfung, Unit-Tests, Browser-Suiten Sicherung und normale App.
+
+Nicht geprüft: das Löschen alter Hub-Daten auf deinem echten Handy.
+
 ## 0.21.0.0 (2026-12-25): Alles übernommen, schärfere Kartenfotos, Info-Knöpfe im Foto-Editor
 
 Art: neue Funktion und Änderung (Wänu: «übernimm»)
