@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Tresorbereich from './Tresorbereich.svelte';
+  import { TRESOR_SICHTBAR } from '../lib/variante';
   import type { Rubrik } from '../lib/db';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
@@ -42,6 +44,7 @@
     onNeueRubrik,
     onSicherung,
     onInfo,
+    onTresorGeaendert,
     onSchliessen,
   }: {
     reiter: string;
@@ -80,6 +83,7 @@
     onNeueRubrik: () => void;
     onSicherung: () => void;
     onInfo: () => void;
+    onTresorGeaendert: () => void | Promise<void>;
     onSchliessen: () => void;
   } = $props();
 
@@ -229,6 +233,7 @@
 {#snippet inhaltInfo()}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>
     <button class="knopf haupt voll" onclick={onInfo}>Kurzanleitung und Info</button>
+    {#if TRESOR_SICHTBAR}<Tresorbereich onAktualisiert={onTresorGeaendert} />{/if}
   {/snippet}
 
 {#snippet bereich(id: string)}

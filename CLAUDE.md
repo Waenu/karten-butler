@@ -53,7 +53,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.14.0.0 | Passwort-Hinweis für die Sicherung (Dateikopf und Gerät; fertig, in der normalen App) |
 | 0.14.1.0 | Passwortfeld mit Auge und kurzer Anzeige jedes Buchstabens (fertig, in der normalen App) |
 | 0.15.0.0 | Strichcode mit der Kamera scannen (BarcodeDetector, sonst ZXing; fertig, in der normalen App) |
-| 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
+| 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar, Tresor bleibt 2 Minuten im Hintergrund offen, Sicherung Format 5. Fingerabdruck-Test (PRF) unter Einstellungen → Info (fertig, nur Testversion). Fingerabdruck-Entsperren erst nach Wänus Testergebnis. Mastercard ohne CVC, ID-Kopie |
 
 Wünsche von Wänu, noch offen: Anzeige der Kartenfotos in Originalgrösse im Querformat (Frage an Wänu offen), Automatisch in Drive sichern (Frage an Wänu offen).
 

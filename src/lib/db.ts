@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { CodeTyp } from './codes';
 import { TESTVERSION } from './variante';
+import type { TresorDaten } from './tresor';
 
 /**
  * Eine Karte. `geaendert` und `geloescht` (Löschzeitpunkt oder null) sind schon jetzt da, damit der Abgleich mit dem
@@ -23,12 +24,19 @@ export interface Karte {
   /** Foto der Vorderseite und der Rückseite (0.10.0.0): verkleinertes JPEG als Daten-Adresse. Nur auf dem Gerät und in der Sicherungsdatei, nie im Drive-Hub. */
   foto1?: string;
   foto2?: string;
+  /** Gesperrte Karte (0.16.0.0): verschlüsselter Block mit Nummer, Codetyp und Notiz (siehe tresor.ts). Dann sind nummer und notiz leer. */
+  gesperrt?: string;
+  /** Verschlüsselter Block mit den Fotos einer gesperrten Karte (geht nie ins Hub) */
+  gesperrtFotos?: string;
   erstellt: number;
   geaendert: number;
   geloescht: number | null;
 }
 
-export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2'>>;
+export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2' | 'gesperrt' | 'gesperrtFotos'>>;
+
+/** Was das Formular liefert: der Entwurf und ob die Karte gesperrt (verschlüsselt) werden soll */
+export type KartenEntwurf = Entwurf & { sperren?: boolean };
 
 /**
  * Eine Rubrik (Kachel auf der Startseite), zum Beispiel «Kreditkarten». Wie die Karten mit `geaendert` und `geloescht`,
@@ -105,12 +113,16 @@ export interface Schnappschuss {
   rubriken: Rubrik[];
 }
 
+/** Der Tresor in der Datenbank: höchstens ein Eintrag mit dem festen Schlüssel «tresor» */
+export type TresorDatensatz = TresorDaten & { schluessel: 'tresor' };
+
 export class KartenDb extends Dexie {
   schnappschuss!: Table<Schnappschuss, string>;
   karten!: Table<Karte, string>;
   meta!: Table<Meta, string>;
   rubriken!: Table<Rubrik, string>;
   farben!: Table<MeineFarbe, string>;
+  tresor!: Table<TresorDatensatz, string>;
   constructor(name: string) {
     super(name);
     this.version(1).stores({ karten: 'id, geaendert' });
@@ -132,6 +144,8 @@ export class KartenDb extends Dexie {
     this.version(4).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id' });
     // Version 5 (0.7.0.0): «Meine Farben», selbst gemischte und gemerkte Kachelfarben.
     this.version(5).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex' });
+    // Version 6 (0.16.0.0): Tresor für gesperrte Karten (höchstens ein Eintrag, Kennung 'tresor').
+    this.version(6).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex', tresor: 'schluessel' });
   }
 }
 
@@ -156,6 +170,17 @@ export async function alleKartenRoh(d: KartenDb = db): Promise<Karte[]> {
 /** Schreibt Karten unverändert in die Datenbank (für den Abgleich, ohne den Änderungszeitpunkt anzufassen). */
 export async function kartenSchreiben(karten: readonly Karte[], d: KartenDb = db): Promise<void> {
   await d.karten.bulkPut([...karten]);
+}
+
+export async function tresorLesen(d: KartenDb = db): Promise<TresorDaten | null> {
+  const t = await d.tresor.get('tresor');
+  if (!t) return null;
+  const { schluessel: _s, ...daten } = t;
+  return daten;
+}
+
+export async function tresorSchreiben(daten: TresorDaten, d: KartenDb = db): Promise<void> {
+  await d.tresor.put({ ...daten, schluessel: 'tresor' });
 }
 
 export async function metaLesen(key: string, d: KartenDb = db): Promise<number | undefined> {
@@ -220,6 +245,8 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
   };
   if (entwurf.foto1) karte.foto1 = entwurf.foto1;
   if (entwurf.foto2) karte.foto2 = entwurf.foto2;
+  if (entwurf.gesperrt) karte.gesperrt = entwurf.gesperrt;
+  if (entwurf.gesperrtFotos) karte.gesperrtFotos = entwurf.gesperrtFotos;
   await d.karten.put(karte);
   return karte;
 }

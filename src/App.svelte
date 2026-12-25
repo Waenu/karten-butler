@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { tresor } from './lib/tresorSitzung.svelte';
+  import { entsperreKarte, sperreEntwurf } from './lib/tresor';
+  import Tresordialog from './components/Tresordialog.svelte';
   import {
     BACKUP_TAGE_STANDARD,
     META_ANSICHT,
@@ -35,6 +38,7 @@
     standardRubrikenAnlegen,
     ungesichert,
     type Entwurf,
+    type KartenEntwurf,
     type Karte,
     type Rubrik,
     type RubrikEntwurf,
@@ -138,6 +142,49 @@
     return a.art === 'detail' || a.art === 'bearbeiten' ? karten.find((k) => k.id === a.id) : undefined;
   }
   const aktuelle = $derived(karteZu(ansicht));
+
+  // Gesperrte Karten: beim Öffnen den Tresor entsperren und die Karte im Arbeitsspeicher entschlüsseln (nie speichern).
+  let klar = $state.raw<Karte | null>(null);
+  let entsperrFehler = $state('');
+  // Nur Primitive als Auslöser: Öffnen aktualisiert «zuletzt» und ersetzt das Kartenobjekt, das darf den Dialog nicht neu starten.
+  const sperrSchluessel = $derived(aktuelle?.gesperrt ? aktuelle.id + ':' + aktuelle.geaendert : '');
+  const tresorOffen = $derived(tresor.key !== null);
+  $effect(() => {
+    void sperrSchluessel;
+    const offen = tresorOffen;
+    const a = untrack(() => aktuelle);
+    if (!a || !a.gesperrt) {
+      klar = null;
+      entsperrFehler = '';
+      return;
+    }
+    if (!offen) {
+      klar = null;
+    }
+    if (untrack(() => klar && klar.id === a.id && klar.geaendert === a.geaendert)) return;
+    let abgebrochen = false;
+    void (async () => {
+      const s = await untrack(() => tresor.holeSchluessel());
+      if (abgebrochen) return;
+      if (!s) {
+        zurueck();
+        return;
+      }
+      try {
+        klar = await entsperreKarte(a, s.key, s.id);
+        entsperrFehler = '';
+      } catch {
+        entsperrFehler = 'Diese Karte lässt sich mit dem Tresor-Passwort dieses Geräts nicht öffnen.';
+      }
+    })();
+    return () => {
+      abgebrochen = true;
+      // Verlässt man die Karte (zurück, andere Karte), schliesst sich auch ihr Dialog.
+      tresor.abbrechen();
+    };
+  });
+  /** Was angezeigt und bearbeitet wird: bei gesperrten Karten die entschlüsselte Fassung, sobald sie da ist */
+  const anzeige = $derived(aktuelle?.gesperrt ? (klar && klar.id === aktuelle.id ? klar : undefined) : aktuelle);
   const aktuelleRubrik = $derived.by((): Rubrik | undefined => {
     if (ansicht.art !== 'rubrik' && ansicht.art !== 'rubrikBearbeiten') return undefined;
     const id = ansicht.id;
@@ -212,6 +259,9 @@
       window.scrollTo(0, 0);
     };
     window.addEventListener('popstate', beiZurueck);
+    void tresor.laden();
+    const sichtbarkeit = () => tresor.sichtbarkeit(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', sichtbarkeit);
 
     // Startoption: nur beim frischen Öffnen. Die Kacheln bleiben darunter, «Zurück» führt also zu ihnen.
     const kaltStart = !(s && typeof s === 'object' && 'art' in s);
@@ -227,10 +277,23 @@
       })
       .finally(() => (geladen = true));
 
-    return () => window.removeEventListener('popstate', beiZurueck);
+    return () => {
+      window.removeEventListener('popstate', beiZurueck);
+      document.removeEventListener('visibilitychange', sichtbarkeit);
+    };
   });
 
-  async function neuSpeichern(e: Entwurf) {
+  /** Bei gesperrten Karten: mit dem Tresor-Schlüssel verschlüsseln. `null`: abgebrochen, nichts speichern. */
+  async function vorbereiten(e: KartenEntwurf): Promise<Entwurf | null> {
+    if (!e.sperren) return e;
+    const s = await tresor.holeSchluessel();
+    if (!s) return null;
+    return sperreEntwurf(e, s.key, s.id);
+  }
+
+  async function neuSpeichern(roh: KartenEntwurf) {
+    const e = await vorbereiten(roh);
+    if (!e) return;
     const k = await karteSpeichern(e);
     // Den Browser bitten, den Speicher nicht von sich aus zu löschen (nicht jeder Browser sagt ja).
     void navigator.storage?.persist?.();
@@ -238,8 +301,11 @@
     ersetze({ art: 'detail', id: k.id });
   }
 
-  async function aendern(id: string, e: Entwurf) {
+  async function aendern(id: string, roh: KartenEntwurf) {
+    const e = await vorbereiten(roh);
+    if (!e) return;
     await karteSpeichern(e, id);
+    klar = null;
     await laden();
     zurueck();
   }
@@ -324,6 +390,8 @@
   }
 </script>
 
+<Tresordialog />
+
 {#if TESTVERSION}<div class="testband" role="note">TESTVERSION · eigene Daten</div>{/if}
 
 <main class="seite" class:mitband={TESTVERSION} class:start={RUBRIKEN_SICHTBAR && (ansicht.art === 'liste' || ansicht.art === 'einstellungen')}>
@@ -338,14 +406,18 @@
       rubriken={RUBRIKEN_SICHTBAR ? rubriken : []}
       rubrikId={ansicht.rubrikId && rubrikIds.has(ansicht.rubrikId) ? ansicht.rubrikId : undefined}
     />
-  {:else if ansicht.art === 'bearbeiten' && aktuelle}
-    {@const id = aktuelle.id}
+  {:else if (ansicht.art === 'bearbeiten' || ansicht.art === 'detail') && aktuelle && !anzeige}
+    <header class="kopf"><button class="knopf" onclick={zurueck} aria-label="Zurück">‹ Zurück</button></header>
+    <h1>{aktuelle.name}</h1>
+    <p class="laden" data-gesperrt>🔒 Gesperrte Karte. {entsperrFehler || 'Zum Anzeigen den Tresor entsperren.'}</p>
+  {:else if ansicht.art === 'bearbeiten' && anzeige}
+    {@const id = anzeige.id}
     {#key id}
-      <Kartenformular karte={aktuelle} onSpeichern={(e) => aendern(id, e)} onAbbrechen={zurueck} rubriken={RUBRIKEN_SICHTBAR ? rubriken : []} />
+      <Kartenformular karte={anzeige} onSpeichern={(e) => aendern(id, e)} onAbbrechen={zurueck} rubriken={RUBRIKEN_SICHTBAR ? rubriken : []} />
     {/key}
-  {:else if ansicht.art === 'detail' && aktuelle}
-    {@const id = aktuelle.id}
-    <Kartendetail karte={aktuelle} onBearbeiten={() => gehe({ art: 'bearbeiten', id })} onLoeschen={() => loeschen(id)} onZurueck={zurueck} />
+  {:else if ansicht.art === 'detail' && anzeige}
+    {@const id = anzeige.id}
+    <Kartendetail karte={anzeige} onBearbeiten={() => gehe({ art: 'bearbeiten', id })} onLoeschen={() => loeschen(id)} onZurueck={zurueck} />
   {:else if ansicht.art === 'info'}
     <Info anzahl={karten.length} {letztesBackup} onSicherung={() => gehe({ art: 'sicherung' })} onZurueck={zurueck} />
   {:else if ansicht.art === 'sicherung' && BACKUP_SICHTBAR}
@@ -452,6 +524,7 @@
         {offen}
         {letztesBackup}
         {backupTage}
+        onTresorGeaendert={laden}
         {letzter}
         onBackupTage={setzeBackupTage}
         onWiederherstellen={() => gehe({ art: 'sicherung', abschnitt: 'einlesen' })}

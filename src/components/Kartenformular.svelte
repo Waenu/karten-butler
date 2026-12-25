@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
-  import { FARBEN, STANDARD_RUBRIK_ID, type Entwurf, type Karte, type Rubrik } from '../lib/db';
-  import { FOTOS_SICHTBAR } from '../lib/variante';
+  import { FARBEN, STANDARD_RUBRIK_ID, type KartenEntwurf, type Karte, type Rubrik } from '../lib/db';
+  import { FOTOS_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
   import Kamera from './Kamera.svelte';
@@ -16,7 +16,7 @@
     rubrikId,
   }: {
     karte?: Karte;
-    onSpeichern: (e: Entwurf) => void | Promise<void>;
+    onSpeichern: (e: KartenEntwurf) => void | Promise<void>;
     onAbbrechen: () => void;
     /** Zur Auswahl. Ohne Rubriken (normale App vor 0.3.0.0) fällt die Auswahl weg. */
     rubriken?: Rubrik[];
@@ -32,6 +32,7 @@
   let typ = $state<CodeTyp>(start?.typ ?? 'code128');
   let farbe = $state<string>(start?.farbe ?? FARBEN[0]);
   let notiz = $state(start?.notiz ?? '');
+  let sperren = $state(!!start?.gesperrt);
   // svelte-ignore state_referenced_locally
   let wahlRubrik = $state<string>(start?.rubrikId ?? rubrikId ?? rubriken[0]?.id ?? STANDARD_RUBRIK_ID);
   // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon eine Nummer hat).
@@ -173,7 +174,7 @@
     if (laeuft) return;
     laeuft = true;
     try {
-      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik, foto1, foto2 });
+      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik, foto1, foto2, sperren });
     } finally {
       laeuft = false;
     }
@@ -357,6 +358,13 @@
     <span>Notiz (optional)</span>
     <textarea rows="2" bind:value={notiz} placeholder="z. B. Familienkarte"></textarea>
   </label>
+
+  {#if TRESOR_SICHTBAR || start?.gesperrt}
+    <label class="reihe sperre">
+      <input type="checkbox" bind:checked={sperren} data-sperren />
+      <span><strong>Karte sperren (verschlüsseln)</strong><br />Nummer, Notiz und Fotos werden mit dem Tresor-Passwort verschlüsselt. Der Name bleibt lesbar. Zum Anzeigen musst du das Passwort eingeben.</span>
+    </label>
+  {/if}
 
   {#if meldung}<p class="meldung" role="alert">{meldung}</p>{/if}
 
@@ -595,5 +603,23 @@
   .aktionen {
     display: flex;
     gap: 10px;
+  }
+  .reihe.sperre {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid var(--linie);
+    border-radius: 12px;
+  }
+  .reihe.sperre input {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+  .reihe.sperre span {
+    font-size: 0.9rem;
+    color: var(--text-leise);
   }
 </style>

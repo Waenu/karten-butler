@@ -4,7 +4,9 @@
   import { VERSION } from '../lib/version';
   import { HUB_APP_NAME, ladeHubEinstellung, loescheHubEinstellung, normalisiereHubUrl, speichereHubEinstellung, type HubEinstellung } from '../lib/hub/hubEinstellung';
   import { pruefeVerbindung, sendeAnHub, zaehleKarten } from '../lib/hub/hubSicherung';
-  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, farbenZusammenfuehren, kartenSchreiben, meineFarben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck } from '../lib/db';
+  import { META_LETZTES_BACKUP, alleKartenRoh, alleRubrikenRoh, farbenZusammenfuehren, kartenSchreiben, meineFarben, metaSchreiben, rubrikenSchreiben, schnappschussLesen, schnappschussSpeichern, schnappschussZurueck, tresorLesen, tresorSchreiben } from '../lib/db';
+  import { entscheideTresor, istGesperrt, type TresorDaten } from '../lib/tresor';
+  import { tresor as tresorSitzung } from '../lib/tresorSitzung.svelte';
 
   let {
     anzahl,
@@ -61,7 +63,7 @@
     sichereLaeuft = true;
     try {
       const roh = await alleKartenRoh();
-      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben(), hinweisEin);
+      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben(), hinweisEin, await tresorLesen());
       speicherePwHinweis(hinweisEin);
       const name = backupDateiname(new Date(), sicherungsText);
       if (modus === 'drive') {
@@ -71,7 +73,7 @@
         }
         const anzahlKarten = zaehleKarten(roh);
         // Ans Hub gehen keine Fotos (sie bleiben auf dem Handy und in der Sicherungsdatei).
-        const hubText = await verschluessle(ohneFotos(roh), pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben());
+        const hubText = await verschluessle(ohneFotos(roh), pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben(), '', await tresorLesen());
         const r = await sendeAnHub(hubText, anzahlKarten, hub, VERSION);
         if (r.art === 'gesichert') {
           await hubErfolg(anzahlKarten, r.unveraendert);
@@ -204,6 +206,8 @@
   // $state.raw: Der Plan geht unverändert in die Datenbank. Ein Svelte-Proxy liesse sich dort nicht speichern (DataCloneError).
   let plan = $state.raw<Plan | null>(null);
   let fremdeFarben: string[] = [];
+  let fremderTresor: TresorDaten | null = null;
+  let tresorUebernehmen = false;
   let rplan = $state.raw<RubrikPlan | null>(null);
   let backupVom = $state(0);
   let warnungen = $state.raw<Warnung[]>([]);
@@ -259,6 +263,18 @@
     try {
       const inhalt = await entschluessle(await datei.text(), pwI);
       const lokal = await alleKartenRoh();
+      const entscheid = entscheideTresor(
+        await tresorLesen(),
+        inhalt.tresor,
+        lokal.filter((k) => k.geloescht === null && istGesperrt(k)).length,
+        inhalt.karten.filter((k) => k.geloescht === null && istGesperrt(k)).length,
+      );
+      if (entscheid.art === 'fehler') {
+        leseFehler = entscheid.meldung ?? 'Der Tresor lässt sich nicht abgleichen.';
+        return;
+      }
+      fremderTresor = inhalt.tresor;
+      tresorUebernehmen = entscheid.art === 'uebernehmen';
       plan = plane(lokal, inhalt.karten);
       warnungen = pruefeVorUebernahme(lokal, inhalt.karten, plan);
       bestaetigt = false;
@@ -280,6 +296,10 @@
     try {
       // Vorher den jetzigen Stand ablegen, damit sich ein falscher Abgleich zurücknehmen lässt.
       const abgelegt = await schnappschussSpeichern('vor dem Abgleich');
+      if (tresorUebernehmen && fremderTresor) {
+        await tresorSchreiben(fremderTresor);
+        await tresorSitzung.zuruecksetzen();
+      }
       await kartenSchreiben(fotosBehalten(plan.schreiben, await alleKartenRoh()));
       if (rplan) await rubrikenSchreiben(rplan.schreiben);
       await farbenZusammenfuehren(fremdeFarben);

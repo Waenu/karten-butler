@@ -1,3 +1,4 @@
+import { MAX_FOTO_BLOCK, istBlock, pruefeTresorDaten, type TresorDaten } from './tresor';
 import { CODE_TYPEN } from './codes';
 import { STANDARD_RUBRIK_ID, type Karte, type Rubrik } from './db';
 
@@ -15,7 +16,7 @@ export const STANDARD_ITER = 600_000;
 const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
 /** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
-export const BACKUP_SCHEMA = 4;
+export const BACKUP_SCHEMA = 5;
 
 export class BackupFehler extends Error {
   constructor(message: string) {
@@ -57,6 +58,8 @@ export function leseHinweis(text: string): string {
 }
 
 export interface Inhalt {
+  /** Tresor für gesperrte Karten (ab Format 5), sonst null */
+  tresor: TresorDaten | null;
   exportiertAm: number;
   karten: Karte[];
   /** Rubriken (ab Format 2, in älteren Dateien leer) */
@@ -112,8 +115,9 @@ export async function verschluessle(
   rubriken: readonly Rubrik[] = [],
   farben: readonly string[] = [],
   hinweis = '',
+  tresor: TresorDaten | null = null,
 ): Promise<string> {
-  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben }, passwort, iter, hinweis);
+  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben, tresor }, passwort, iter, hinweis);
 }
 
 /** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */
@@ -163,6 +167,10 @@ export function pruefeKarte(x: unknown): Karte {
     !(k.zuletzt === undefined || istZahl(k.zuletzt)) ||
     !(k.foto1 === undefined || istFoto(k.foto1)) ||
     !(k.foto2 === undefined || istFoto(k.foto2)) ||
+    !(k.gesperrt === undefined || istBlock(k.gesperrt)) ||
+    !(k.gesperrtFotos === undefined || istBlock(k.gesperrtFotos, MAX_FOTO_BLOCK)) ||
+    // Eine gesperrte Karte trägt Nummer und Notiz nur im Block, nie im Klartext
+    (k.gesperrt !== undefined && (k.nummer !== '' || k.notiz !== '')) ||
     !istZahl(k.erstellt) ||
     !istZahl(k.geaendert) ||
     !(k.geloescht === null || istZahl(k.geloescht))
@@ -187,6 +195,8 @@ export function pruefeKarte(x: unknown): Karte {
   };
   if (typeof k.foto1 === 'string') karte.foto1 = k.foto1;
   if (typeof k.foto2 === 'string') karte.foto2 = k.foto2;
+  if (typeof k.gesperrt === 'string') karte.gesperrt = k.gesperrt;
+  if (typeof k.gesperrtFotos === 'string') karte.gesperrtFotos = k.gesperrtFotos;
   return karte;
 }
 
@@ -198,7 +208,7 @@ function istFoto(x: unknown): boolean {
 /** Karten ohne Fotos, für den Drive-Hub (Fotos bleiben auf dem Handy und in der Sicherungsdatei). */
 export function ohneFotos(karten: readonly Karte[]): Karte[] {
   return karten.map((k) => {
-    const { foto1: _1, foto2: _2, ...rest } = k;
+    const { foto1: _1, foto2: _2, gesperrtFotos: _3, ...rest } = k;
     return rest;
   });
 }
@@ -212,6 +222,7 @@ export function fotosBehalten(schreiben: readonly Karte[], lokal: readonly Karte
     const neu = { ...k };
     if (!neu.foto1 && l.foto1) neu.foto1 = l.foto1;
     if (!neu.foto2 && l.foto2) neu.foto2 = l.foto2;
+    if (neu.gesperrt && !neu.gesperrtFotos && l.gesperrtFotos && l.gesperrt) neu.gesperrtFotos = l.gesperrtFotos;
     return neu;
   });
 }
@@ -263,18 +274,25 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
   } catch {
     throw new BackupFehler('Passwort falsch oder Datei beschädigt.');
   }
-  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown; rubriken?: unknown; farben?: unknown };
+  let inhalt: { format?: unknown; exportiertAm?: unknown; karten?: unknown; rubriken?: unknown; farben?: unknown; tresor?: unknown };
   try {
     inhalt = JSON.parse(dec.decode(klar)) as typeof inhalt;
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
   // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben», Format 4 (ab 0.10.0.0) Fotos der Karten.
-  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4 && inhalt.format !== 5) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
-  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4 || inhalt.format === 5) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
+  let tresor: TresorDaten | null;
+  try {
+    tresor = inhalt.format === 5 ? pruefeTresorDaten(inhalt.tresor) : null;
+  } catch {
+    throw new BackupFehler('Die Datei ist beschädigt.');
+  }
   return {
+    tresor,
     exportiertAm: inhalt.exportiertAm,
     karten: inhalt.karten.map(pruefeKarte),
     rubriken: Array.isArray(inhalt.rubriken) ? inhalt.rubriken.map(pruefeRubrik) : [],

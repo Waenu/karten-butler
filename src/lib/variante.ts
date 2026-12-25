@@ -18,3 +18,6 @@ export const RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-24
 
 /** Fotos von Vorder- und Rückseite einer Karte (0.10.0.0): zuerst nur in der Testversion. */
 export const FOTOS_SICHTBAR: boolean = true; // übernommen 2026-12-24
+
+/** Sperre pro Karte mit Tresor (0.16.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
+export const TRESOR_SICHTBAR: boolean = TESTVERSION;

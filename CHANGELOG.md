@@ -2,6 +2,24 @@
 
 Neueste Version oben.
 
+## 0.16.0.0 (2026-12-25): Sperre pro Karte (Tresor)
+
+Art: neue Funktion (nur in der Testversion, Schalter `TRESOR_SICHTBAR` in `variante.ts`; in die normale App erst nach Wänus «übernehmen»)
+
+- Im Kartenformular gibt es den Schalter **«Karte sperren (verschlüsseln)»**. Gesperrt werden Nummer, Codetyp, Notiz und beide Fotos. **Name, Farbe und Rubrik bleiben lesbar**, damit die Karte in der Liste steht (dort mit «🔒 gesperrt»). Die Suche findet gesperrte Karten nur über den Namen.
+- **Ein gemeinsames Tresor-Passwort** (mindestens 10 Zeichen, Auge, freiwilliger Hinweis wie bei der Sicherung). Es wird beim ersten Sperren eingerichtet und nirgends gespeichert. AES-256-GCM, Schlüssel per PBKDF2-SHA256 mit 600 000 Runden. Jeder Block ist an Tresor und Karte gebunden.
+- Öffnest du eine gesperrte Karte, fragt die App das Passwort. Danach bleibt der Tresor offen, bis die App geschlossen wird oder **2 Minuten im Hintergrund** war. Entschlüsselt wird nur im Arbeitsspeicher, nie auf die Platte. «Abbrechen» führt zurück zur Liste.
+- **Einstellungen → Info → Tresor:** Status (Anzahl gesperrter Karten, offen/zu), «Jetzt sperren», **Passwort ändern** (nur mit dem alten, alle gesperrten Karten werden neu verschlüsselt) und der **Fingerabdruck-Test** (WebAuthn mit PRF, speichert nichts, fragt zweimal nach dem Fingerabdruck und meldet, ob dein Handy einen stabilen geheimen Wert liefert). Ein Fingerabdruck-Entsperren selbst ist noch nicht gebaut, erst nach deinem Testergebnis.
+- **Sicherung:** Format 5 (`BACKUP_SCHEMA = 5`). Salt, Prüftext und Hinweis des Tresors stehen in der Sicherungsdatei, gesperrte Karten bleiben dort verschlüsselt (doppelt geschützt: Tresor-Passwort und Sicherungs-Passwort). Formate 1 bis 4 werden weiter gelesen. Einlesen: Hat dieses Gerät keinen Tresor, wird der der Datei übernommen. Haben beide verschiedene Tresore mit gesperrten Karten, bricht die App mit einer klaren Meldung ab.
+- **Hub:** Gesperrte Karten gehen als verschlüsselte Blöcke hin (Name und Rubrik lesbar, keine Nummer), die gesperrten Fotos wie alle Fotos nie.
+- Datenbank Version 6 (Tabelle `tresor`), ältere Daten bleiben unverändert.
+- **Vergisst du das Tresor-Passwort, sind die gesperrten Karten unwiederbringlich verloren, auch aus Sicherungen.** Notiere es getrennt vom Handy. Der CVC wird nie gespeichert.
+- Fehler unterwegs gefunden und behoben: Der Entsperr-Dialog löste in der App eine Endlosschleife aus (Dialogzustand wurde im Effekt mitgelesen). Jetzt läuft der Aufruf ausserhalb der Beobachtung.
+
+Geprüft: Typprüfung, 189 Unit-Tests (Verschlüsseln und Entschlüsseln, falsches Passwort, Bindung an Tresor und Karte, Passwort ändern, Tresorentscheid beim Einlesen, Sicherung Format 5 und 4, kein Klartext in Datei und Datenbank), Browser mit erfundenen Karten: Einrichten (zu kurz, ungleich, Hinweis), Entsperren (falsch, richtig, Hinweis sichtbar), Abbrechen, Name sichtbar und keine Nummer im Seitentext, kein Klartext in IndexedDB, Tresor offen und nach 3 Minuten Hintergrund wieder zu, Bearbeiten, Passwort ändern (altes falsch, neues geht, altes nicht mehr), «Jetzt sperren», Fingerabdruck-Test ohne Absturz (im Testbrowser «kein Fingerabdruck verfügbar»), normale App ohne Schalter; alle älteren Suiten.
+
+Nicht geprüft: echter Fingerabdruck und PRF auf deinem Handy (das ist der Test, den du machst), Samsung Internet, echte Karten, Zeit des Schlüsselableitens auf deinem Handy (600 000 Runden, geschätzt unter 1 Sekunde, nicht gemessen), Abgleich zweier Geräte mit verschiedenen Tresoren am echten Gerät, Hub.
+
 ## 0.15.0.0 (2026-12-25): Strichcode mit der Kamera scannen
 
 Art: neue Funktion (Wänu: «Strichcode mit der Kamera scannen. ja.», direkt in der normalen App)

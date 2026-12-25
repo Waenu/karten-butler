@@ -392,3 +392,40 @@ describe('Passwort-Hinweis', () => {
     expect((await entschluessle(JSON.stringify(d), 'geheimes-passwort')).karten).toEqual([]);
   });
 });
+
+import { erzeugeTresor, sperreEntwurf } from './tresor';
+import { karteSpeichern } from './db';
+describe('Tresor in der Sicherung (Format 5)', () => {
+  it('gesperrte Karten und Tresordaten überstehen Sichern und Einlesen, ohne Klartext', async () => {
+    const t = await erzeugeTresor('ein-langes-passwort-2026', 'Hinweis', 1000);
+    const db = new KartenDb('bk-tresor-' + Math.random());
+    const k = await karteSpeichern(await sperreEntwurf({ name: 'Gesperrt (erfunden)', nummer: '9999888877776666', typ: 'code128', farbe: '#D32F36', notiz: 'geheime-notiz', rubrikId: 'rubrik-kreditkarten', foto1: 'data:image/jpeg;base64,/9j/4AAQ' }, t.key, t.daten.id), undefined, db);
+    const text = await verschluessle([k], 'sicherungs-passwort-1', 1000, 1, [], [], '', t.daten);
+    expect(text).not.toContain('9999888877776666');
+    const innen = await entschluessle(text, 'sicherungs-passwort-1');
+    expect(innen.tresor).toEqual(t.daten);
+    expect(innen.karten[0]!.gesperrt).toBe(k.gesperrt);
+    expect(innen.karten[0]!.gesperrtFotos).toBe(k.gesperrtFotos);
+    expect(innen.karten[0]!.nummer).toBe('');
+  });
+  it('ohneFotos entfernt auch die verschlüsselten Fotos', async () => {
+    const t = await erzeugeTresor('ein-langes-passwort-2026', '', 1000);
+    const db = new KartenDb('bk-tresor-' + Math.random());
+    const k = await karteSpeichern(await sperreEntwurf({ name: 'x', nummer: '1', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', foto1: 'data:image/jpeg;base64,/9j/4AAQ' }, t.key, t.daten.id), undefined, db);
+    expect(k.gesperrtFotos).toBeTruthy();
+    const [o] = ohneFotos([k]);
+    expect(o!.gesperrtFotos).toBeUndefined();
+    expect(o!.gesperrt).toBe(k.gesperrt);
+  });
+  it('eine gesperrte Karte mit Klartext-Nummer wird abgelehnt', () => {
+    const ok = { id: 'karte-1234', name: 'x', nummer: '', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', position: 0, zuletzt: 0, erstellt: 1, geaendert: 1, geloescht: null, gesperrt: 'v1.AAAAAAAAAAAAAAAA.AAAA' };
+    expect(pruefeKarte(ok).gesperrt).toBeTruthy();
+    expect(() => pruefeKarte({ ...ok, nummer: '123' })).toThrow();
+    expect(() => pruefeKarte({ ...ok, gesperrt: 'kein-block' })).toThrow();
+  });
+  it('Format 4 ohne Tresor wird weiter gelesen', async () => {
+    const text = await verschluesseleInhalt({ format: 4, exportiertAm: 1, karten: [], rubriken: [], farben: [] }, 'sicherungs-passwort-1', 1000);
+    const innen = await entschluessle(text, 'sicherungs-passwort-1');
+    expect(innen.tresor).toBeNull();
+  });
+});
