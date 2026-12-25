@@ -5,6 +5,7 @@
   import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
   import Kamera from './Kamera.svelte';
+  import Strichcodescanner from './Strichcodescanner.svelte';
   import Fotoeditor from './Fotoeditor.svelte';
 
   let {
@@ -135,6 +136,14 @@
   }
   let nameFeld = $state<HTMLInputElement>();
   let nummerFeld = $state<HTMLInputElement>();
+  let scanner = $state(false);
+  /** Übernimmt den gelesenen Code: Nummer setzen, Typ aus dem Code (das Ändern bleibt möglich). */
+  function scanFertig(t: { nummer: string; typ: CodeTyp }) {
+    nummer = t.nummer;
+    typ = t.typ;
+    typGewaehlt = true;
+    scanner = false;
+  }
 
   $effect(() => {
     if (!typGewaehlt) typ = vorschlag(nummer);
@@ -176,6 +185,10 @@
 </header>
 
 <h1>{karte ? 'Karte ändern' : 'Neue Karte'}</h1>
+
+{#if scanner}
+  <Strichcodescanner onGefunden={scanFertig} onAbbrechen={() => (scanner = false)} />
+{/if}
 
 {#if editor}
   <Fotoeditor quelle={editor.quelle} automatisch={editor.ablageIndex >= 0} titel={editor.seite === 1 ? 'Vorderseite' : 'Rückseite'} onFertig={editorFertig} onAbbrechen={() => (editor = null)} />
@@ -219,6 +232,7 @@
       spellcheck="false"
       inputmode="text"
     />
+    <button class="knopf klein" type="button" data-scannen onclick={() => (scanner = true)}>Strichcode mit der Kamera scannen</button>
     {#if versucht && fehler}<em class="fehler">{fehler}</em>{:else if !hatNummer}<em class="tipp">Ohne Nummer zeigt die App keinen Strichcode, nur Name und Notiz.</em>{/if}
   </label>
 

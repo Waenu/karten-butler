@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.15.0.0 (2026-12-25): Strichcode mit der Kamera scannen
+
+Art: neue Funktion (Wänu: «Strichcode mit der Kamera scannen. ja.», direkt in der normalen App)
+
+- Im Kartenformular gibt es unter «Nummer» den Knopf «Strichcode mit der Kamera scannen». Er öffnet die Kamera mit einem Zielrahmen. Der Code wird von selbst erkannt, danach siehst du Nummer und Codetyp und bestätigst mit «Übernehmen» (oder «Nochmal»). Nummer und Codetyp stehen dann im Formular, der Typ lässt sich weiter ändern.
+- Erkannt werden Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF, QR-Code, Data Matrix, PDF417 und Aztec.
+- Licht-Knopf, wenn die Kamera eine Taschenlampe hat. «Foto lesen» liest stattdessen ein Foto des Codes aus Galerie oder Kamera-App (Ausweg, falls die Kamera hier nicht geht).
+- Technik: Ist im Browser der eingebaute `BarcodeDetector` vorhanden, nutzt die App ihn. Sonst liest die Bibliothek ZXing (reines JavaScript, neue Abhängigkeit `@zxing/library`, wird erst beim ersten Scannen geladen und liegt für den Offlinebetrieb im Cache, etwa 410 KB).
+- Gescannt wird nur lokal im Browser, es verlässt nichts das Gerät.
+
+Geprüft: Typprüfung, 175 Unit-Tests, Browser mit simulierter Kamera: ein Testvideo mit einem erfundenen EAN-13 wird von selbst erkannt und samt Typ ins Formular übernommen, Fotos mit Code 128 und QR-Code werden gelesen, ein Foto ohne Code gibt eine ehrliche Meldung, Karte mit gescannter Nummer wird gespeichert; alle älteren Suiten.
+
+Nicht geprüft: echte Strichcodes von echten Karten (glänzende Folie, Schrägen, schwaches Licht), Samsung Internet (ob dort der eingebaute `BarcodeDetector` vorhanden ist, weiss ich nicht, sonst läuft ZXing), Geschwindigkeit auf deinem Handy, Taschenlampe.
+
 ## 0.14.1.0 (2026-12-25): Passwortfeld mit Auge und kurzer Buchstabenanzeige
 
 Art: funktionelle Änderung (direkt in der normalen App)
