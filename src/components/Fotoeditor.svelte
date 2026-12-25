@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { VERSCHIEBEN_SICHTBAR } from '../lib/variante';
+  import Infoknopf from './Infoknopf.svelte';
   import { GRUNDLAGE, KARTE_VERHAELTNIS, TRAPEZ_MAX, begrenze, entzerre, erzeugeKartenfoto, fuellMass, passeEin, trapezEcken, zeichneAngepasst, type Anpassung } from '../lib/foto';
   import { erkenneKarte } from '../lib/kartenerkennung';
 
@@ -182,7 +183,7 @@
 <div class="editor" role="dialog" aria-modal="true" aria-label={'Foto anpassen: ' + titel}>
   <div class="innen">
     <h2>{titel} anpassen</h2>
-    <p class="tipp">Der Rahmen hat das Format einer Bankkarte (85,6 × 54 mm). Mit dem Finger verschieben, mit zwei Fingern zoomen und drehen.</p>
+    <p class="tipp">Rahmen in Bankkartenformat.<Infoknopf titel="Foto anpassen"><span>Der Rahmen hat das Format einer Bankkarte (85,6 × 54 mm). Mit dem Finger verschieben, mit zwei Fingern zoomen und drehen. Tipp: Fotografiere die Karte aus 20 bis 30 cm Abstand und lass die App sie einpassen, dann bleibt das Foto scharf.</span></Infoknopf></p>
 
     <div class="rahmen" role="group" aria-label="Kartenrahmen, ziehen zum Verschieben" bind:this={rahmen} style:aspect-ratio={KARTE_VERHAELTNIS} data-rahmen onpointerdown={runter} onpointermove={bewegt} onpointerup={hoch} onpointercancel={hoch}>
       <img bind:this={bild} src={quelle} alt="Foto zum Anpassen" style={stil} onload={geladen} draggable="false" class:verdeckt={trapez} />
@@ -224,7 +225,7 @@
         <input type="range" min={-TRAPEZ_MAX} max={TRAPEZ_MAX} step={1} value={a.trapezH} aria-label="Trapez links/rechts in Prozent" data-th oninput={(e) => setze({ trapezH: Number(e.currentTarget.value) })} />
         <button class="knopf klein" type="button" aria-label="Trapez links/rechts um 1 erhöhen" data-th-plus onclick={() => setze({ trapezH: a.trapezH + 1 })}>+1</button>
       </div>
-      <p class="tipp">Trapez gegen schräge Aufnahmen: Ist die obere Kante der Karte im Bild kürzer als die untere (Aufnahme von unten), erhöhst du «oben/unten» (+), bis die Kanten parallel sind. Dasselbe seitlich bei «links/rechts» (+ = linke Kante kürzer). Erst Zoom, Drehung und Lage einstellen, dann das Trapez. Ein Schritt ist 1 % der Kartenbreite beziehungsweise -höhe.</p>
+      <p class="tipp">Trapez gegen schräge Aufnahmen<Infoknopf titel="Trapez"><span>Ist die obere Kante der Karte im Bild kürzer als die untere (Aufnahme von unten), erhöhst du «oben/unten» (+), bis die Kanten parallel sind. Dasselbe seitlich bei «links/rechts» (+ = linke Kante kürzer). Erst Zoom, Drehung und Lage einstellen, dann das Trapez. Ein Schritt ist 1 % der Kartenbreite beziehungsweise -höhe.</span></Infoknopf></p>
       <div class="zusatz">
         <button class="knopf klein" type="button" data-90-links onclick={() => setze({ drehung: a.drehung - 90 })}>↺ 90 °</button>
         <button class="knopf klein" type="button" data-90-rechts onclick={() => setze({ drehung: a.drehung + 90 })}>↻ 90 °</button>

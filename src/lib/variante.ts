@@ -20,15 +20,15 @@ export const RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-24
 export const FOTOS_SICHTBAR: boolean = true; // übernommen 2026-12-24
 
 /** Sperre pro Karte mit Tresor (0.16.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
-export const TRESOR_SICHTBAR: boolean = TESTVERSION;
+export const TRESOR_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 
 /** Fotos in echter Grösse (0.17.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
 export const ECHT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «echte Grösse übernehmen»)
 
 /** Kartenarten Bankkarte und Führerausweis (0.19.0.0): zuerst nur in der Testversion, bis Wänu «übernehmen» sagt. */
-export const ARTEN_SICHTBAR: boolean = TESTVERSION;
+export const ARTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 /** Verschieben des Kartenfotos mit Pfeilknöpfen (0.19.0.0): zuerst nur in der Testversion. */
-export const VERSCHIEBEN_SICHTBAR: boolean = TESTVERSION;
+export const VERSCHIEBEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 
 /** Komfort-Entsperren des Tresors mit der Handy-Sperre (0.20.0.0): zuerst nur in der Testversion. */
-export const KOMFORT_SICHTBAR: boolean = TESTVERSION;
+export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)

@@ -95,3 +95,43 @@ describe('passeEin', () => {
     expect(ex - rb / 2).toBeGreaterThan(rb / 2 - 4);
   });
 });
+
+// Holztisch: Maserung (wellige Streifen) und Rauschen, die Karte klein im Bild (aus grösserem Abstand fotografiert)
+function holz(w: number, h: number, cx: number, cy: number, lang: number, grad: number, amp = 28) {
+  const d = bild(w, h, { cx, cy, lang, grad, hg: [150, 105, 70], rauschen: 10 });
+  const kurz = lang / 1.586;
+  const r = (grad * Math.PI) / 180;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = (x - cx) * Math.cos(r) + (y - cy) * Math.sin(r);
+      const v = -(x - cx) * Math.sin(r) + (y - cy) * Math.cos(r);
+      if (Math.abs(u) <= lang / 2 && Math.abs(v) <= kurz / 2) continue;
+      const m = amp * Math.sin(y / 5 + 3 * Math.sin(x / 40)) + amp * 0.5 * Math.sin(y / 2.3 + x / 70);
+      const i = (y * w + x) * 4;
+      d[i] = Math.max(0, Math.min(255, d[i]! + m));
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1]! + m * 0.8));
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2]! + m * 0.6));
+    }
+  }
+  return d;
+}
+
+describe('erkenneKarte: Karte klein auf Holztisch', () => {
+  for (const [lang, grad] of [[110, 8], [90, -15], [75, 25]] as const) {
+    it(`erkennt eine kleine Karte (${lang} von 256 Punkten, ${grad} Grad) auf Holz`, () => {
+      const w = 256;
+      const h = 192;
+      const e = erkenneKarte(holz(w, h, 120, 100, lang, grad), w, h);
+      expect(e).not.toBeNull();
+      expect(Math.abs(e!.cx - 120)).toBeLessThan(4);
+      expect(Math.abs(e!.cy - 100)).toBeLessThan(4);
+      expect(Math.abs(e!.laenge - lang) / lang).toBeLessThan(0.08);
+    });
+  }
+  it('erkennt eine helle Karte mit hellem Rand auf hellem Holz', () => {
+    const w = 256;
+    const h = 192;
+    const d = bild(w, h, { cx: 120, cy: 100, lang: 120, grad: -10, hg: [170, 130, 95], karte: [235, 215, 215] });
+    expect(erkenneKarte(d, w, h)).not.toBeNull();
+  });
+});

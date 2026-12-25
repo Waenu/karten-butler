@@ -1,8 +1,8 @@
 /**
- * Fotos der Karten (0.10.0.0): Das Bild wird auf dem Handy verkleinert (längste Seite höchstens 1200 Punkte, JPEG) und als
+ * Fotos der Karten (0.10.0.0): Das Bild wird auf dem Handy verkleinert (längste Seite höchstens 2400 Punkte, JPEG; das spätere Kartenfoto im Editor ist 1011 × 638 Punkte gross) und als
  * Daten-Adresse in der Karte gespeichert. Es verlässt das Handy nur in der verschlüsselten Sicherungsdatei.
  */
-export const FOTO_MAX = 1200;
+export const FOTO_MAX = 2400;
 export const FOTO_QUALITAET = 0.78;
 
 /** Zielgrösse: Seitenverhältnis bleibt, nie grösser als das Original. */

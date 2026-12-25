@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.21.0.0 (2026-12-25): Alles übernommen, schärfere Kartenfotos, Info-Knöpfe im Foto-Editor
+
+Art: neue Funktion und Änderung (Wänu: «übernimm»)
+
+- **In die normale App übernommen:** Sperre pro Karte mit Tresor (0.16.0.0), Entsperren mit der Handy-Sperre (0.20.0.0), Bankkarte und Führerausweis (0.19.0.0), Pfeilknöpfe im Foto-Editor (0.19.0.0). Die Schalter in `variante.ts` stehen auf `true`. Datenbank Version 7 und Sicherung Format 6 gelten damit auch in der normalen App, ältere Sicherungen lassen sich weiter lesen.
+- **Schärfere Kartenfotos (Wänu: «man muss zu nahe an die Karte, wird unscharf»):** Die eigene Kamera nimmt jetzt wo möglich ein **Foto in voller Sensorauflösung mit Autofokus** auf (ImageCapture), sonst ein Bild aus dem Videostrom mit bis zu 4096 Punkten Breite (vorher 1920). Das Quellbild wird auf bis zu 2400 Punkte behalten (vorher 1200). So reicht ein Abstand von 20 bis 30 cm, die Auto-Einpassung schneidet die Karte aus und das fertige Kartenfoto (1011 × 638 Punkte) bleibt scharf.
+- **Foto-Editor:** Die langen Erklärungen zum Rahmen und zum Trapez stehen nicht mehr dauernd da, nur noch ein **i-Knopf**, der sie bei Bedarf zeigt.
+- Auto-Einpassung: Ich habe Testbilder mit kleiner Karte auf Holzmaserung geprüft, die bestehende Erkennung findet sie. Der Fehler lag also nicht in der Erkennung, sondern an der Auflösung. Falls sie bei dir trotzdem danebenliegt, brauche ich ein Beispielbild (mit abgedeckten Daten).
+
+Geprüft: Typprüfung, 202 Unit-Tests (neu: kleine Karten auf Holz, Bildgrösse 2400), Browser-Suiten mit erfundenen Daten.
+
+Nicht geprüft: die neue Kamera auf deinem Samsung (ob `takePhoto` mit Autofokus dort läuft, sonst gilt der Videostrom), Schärfe aus 20 bis 30 cm Abstand an der echten Karte, Samsung Internet allgemein.
+
 ## 0.20.0.0 (2026-12-25): Tresor mit der Handy-Sperre entsperren
 
 Art: neue Funktion (nur Testversion, Schalter `KOMFORT_SICHTBAR` in `variante.ts`, bis Wänus «übernehmen»)

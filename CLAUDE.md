@@ -58,6 +58,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.18.0.0 | Drive-Hub-Knopf und Abschnitt entfernt, Hub-Daten werden vom Gerät gelöscht (fertig, normale App) |
 | 0.19.0.0 | Kartenart Bankkarte (Nummer, Name, Bank, Debit/Kredit mit i-Button, Ablauf, CVC, IBAN, Kartenservice, immer gesperrt) und Führerausweis (Kategorien mit i-Button), Pfeilknöpfe im Foto-Editor, Sicherung Format 6 (fertig, nur Testversion). Offen: Auto-Einpassung verbessern (Beispielbild nötig) |
 | 0.20.0.0 | Tresor mit der Handy-Sperre entsperren (Komfort, kein echter Schlüssel, da PRF auf Wänus Handy fehlt: Samsung Internet und Chrome getestet 2026-12-25; fertig, nur Testversion) |
+| 0.21.0.0 | Alles aus der Testversion übernommen (Sperre pro Karte, Handy-Sperre, Bankkarte, Führerausweis, Pfeile; Wänu 2026-12-25 «übernimm»), Kamera in voller Auflösung mit Autofokus, Foto-Editor mit i-Knöpfen (fertig, normale App) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Code in `src/lib/hub/` ist ungenutzt.
 

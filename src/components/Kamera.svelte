@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { FOTO_MAX, FOTO_QUALITAET, KARTE_VERHAELTNIS, zielGroesse } from '../lib/foto';
+  import { FOTO_MAX, FOTO_QUALITAET, KARTE_VERHAELTNIS, verkleinere, zielGroesse } from '../lib/foto';
 
   let {
     onFertig,
@@ -27,7 +27,7 @@
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('keine');
         strom = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1280 }, aspectRatio: { ideal: 1.5 } },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 2730 }, aspectRatio: { ideal: 1.5 }, advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] },
           audio: false,
         });
         if (!aktiv) {
@@ -53,8 +53,33 @@
     };
   });
 
-  function aufnehmen() {
-    if (!video || !bereit || video.videoWidth === 0) return;
+  let aufnahmeLaeuft = false;
+  /** Foto in voller Sensorauflösung mit Autofokus (ImageCapture), wo der Browser es kann. Sonst ein Bild aus dem Videostrom. */
+  async function aufnehmen() {
+    if (!video || !bereit || video.videoWidth === 0 || aufnahmeLaeuft) return;
+    aufnahmeLaeuft = true;
+    try {
+      const spur = strom?.getVideoTracks()[0];
+      const IC = (window as unknown as { ImageCapture?: new (t: MediaStreamTrack) => { takePhoto: () => Promise<Blob> } }).ImageCapture;
+      if (spur && IC) {
+        try {
+          const blob = await new IC(spur).takePhoto();
+          bilder.push(await verkleinere(blob));
+          blitz = true;
+          setTimeout(() => (blitz = false), 120);
+          return;
+        } catch {
+          // weiter mit dem Bild aus dem Videostrom
+        }
+      }
+      aufnehmenAusVideo();
+    } finally {
+      aufnahmeLaeuft = false;
+    }
+  }
+
+  function aufnehmenAusVideo() {
+    if (!video || video.videoWidth === 0) return;
     const { breite, hoehe } = zielGroesse(video.videoWidth, video.videoHeight, FOTO_MAX);
     const leinwand = document.createElement('canvas');
     leinwand.width = breite;
