@@ -38,7 +38,7 @@
     <span class="streifen" aria-hidden="true"></span>
     <span class="text">
       <span class="name">{k.name}</span>
-      <span class="typ">{[k.gesperrt ? '🔒 gesperrt' : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
+      <span class="typ">{[k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
     </span>
   {:else}
     <span class="mname">{k.name}</span>

@@ -120,3 +120,27 @@ describe('Tresor', () => {
     expect(entscheideTresor(a, null, 0, 1).art).toBe('fehler');
   });
 });
+
+describe('Bankkarte im Tresor', () => {
+  it('Bankdaten samt CVC stehen nur verschlüsselt und kommen beim Entsperren zurück', async () => {
+    const { daten, key } = await erzeugeTresor(PW, '', ITER);
+    const bank = { inhaber: 'Max Muster', bank: 'Testbank', zahlart: 'kredit' as const, ablauf: '08/29', iban: 'CH9300762011623852957', service: '0800 000 000', cvc: '123' };
+    const e = await sperreEntwurf({ name: 'Visa erfunden', nummer: '4111111111111111', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', art: 'bank', bank }, key, daten.id);
+    expect(e.art).toBe('bank');
+    expect(e.bank).toBeUndefined();
+    expect(JSON.stringify(e)).not.toMatch(/4111111111111111|CH93|Testbank|Max Muster|"123"/);
+    const db = new KartenDb('tresor-test-' + Math.random());
+    const k = await karteSpeichern({ ...e, bank }, undefined, db);
+    const roh = JSON.stringify(await db.karten.get(k.id));
+    expect(roh).not.toMatch(/4111111111111111|CH93|Testbank|Max Muster|"123"|08\/29/);
+    const klar = await entsperreKarte(k, key, daten.id);
+    expect(klar.bank).toEqual(bank);
+    expect(klar.nummer).toBe('4111111111111111');
+  });
+  it('Führerausweis: Kategorien bleiben lesbar', async () => {
+    const db = new KartenDb('tresor-test-' + Math.random());
+    const k = await karteSpeichern({ name: 'Ausweis', nummer: '', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', art: 'fuehrer', kategorien: ['A', 'B', 'D1'] }, undefined, db);
+    expect(k.art).toBe('fuehrer');
+    expect((await db.karten.get(k.id))?.kategorien).toEqual(['A', 'B', 'D1']);
+  });
+});

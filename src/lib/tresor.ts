@@ -1,5 +1,6 @@
 import type { Entwurf, Karte } from './db';
 import type { CodeTyp } from './codes';
+import { bereinigeBankdaten, type Bankdaten } from './arten';
 
 /**
  * Tresor (0.16.0.0): gesperrte Karten sind verschlüsselt. Nummer, Codetyp und Notiz liegen in einem Block (`gesperrt`), die Fotos in
@@ -121,6 +122,7 @@ interface Geheim {
   nummer: string;
   typ: CodeTyp;
   notiz: string;
+  bank?: Bankdaten;
 }
 interface GeheimFotos {
   foto1?: string;
@@ -130,12 +132,13 @@ interface GeheimFotos {
 /** Aus einem Entwurf einen gesperrten Entwurf machen: Nummer, Typ, Notiz und Fotos verschwinden aus den Klartextfeldern. */
 export async function sperreEntwurf(e: Entwurf, key: CryptoKey, id: string): Promise<Entwurf> {
   const geheim: Geheim = { nummer: e.nummer, typ: e.typ, notiz: e.notiz };
+  if (e.art === 'bank' && e.bank) geheim.bank = bereinigeBankdaten(e.bank);
   const gesperrt = await verschluesselText(key, id, JSON.stringify(geheim));
   const f: GeheimFotos = {};
   if (e.foto1) f.foto1 = e.foto1;
   if (e.foto2) f.foto2 = e.foto2;
   const gesperrtFotos = f.foto1 || f.foto2 ? await verschluesselText(key, id, JSON.stringify(f)) : undefined;
-  return { name: e.name, farbe: e.farbe, rubrikId: e.rubrikId, nummer: '', typ: 'code128', notiz: '', gesperrt, ...(gesperrtFotos ? { gesperrtFotos } : {}) };
+  return { name: e.name, farbe: e.farbe, rubrikId: e.rubrikId, nummer: '', typ: 'code128', notiz: '', ...(e.art ? { art: e.art } : {}), ...(e.kategorien && e.kategorien.length > 0 ? { kategorien: e.kategorien } : {}), gesperrt, ...(gesperrtFotos ? { gesperrtFotos } : {}) };
 }
 
 /** Entschlüsselte Fassung einer gesperrten Karte (nur im Arbeitsspeicher, nie speichern). Wirft bei falschem Schlüssel. */
@@ -144,6 +147,7 @@ export async function entsperreKarte(k: Karte, key: CryptoKey, id: string): Prom
   const g = JSON.parse(await entschluesselText(key, id, k.gesperrt)) as Partial<Geheim>;
   if (typeof g.nummer !== 'string' || typeof g.notiz !== 'string' || typeof g.typ !== 'string') throw new Error('Block ungültig');
   const klar: Karte = { ...k, nummer: g.nummer, typ: g.typ as CodeTyp, notiz: g.notiz };
+  if (g.bank) klar.bank = bereinigeBankdaten(g.bank);
   if (k.gesperrtFotos) {
     const f = JSON.parse(await entschluesselText(key, id, k.gesperrtFotos)) as GeheimFotos;
     if (typeof f.foto1 === 'string') klar.foto1 = f.foto1;
@@ -169,7 +173,7 @@ export async function aenderePasswort(
   for (const k of karten) {
     if (!k.gesperrt) continue;
     const klar = await entsperreKarte(k, alt.key, alt.id);
-    const e = await sperreEntwurf({ name: k.name, nummer: klar.nummer, typ: klar.typ, farbe: k.farbe, notiz: klar.notiz, rubrikId: k.rubrikId, foto1: klar.foto1, foto2: klar.foto2 }, neu.key, neu.daten.id);
+    const e = await sperreEntwurf({ name: k.name, nummer: klar.nummer, typ: klar.typ, farbe: k.farbe, notiz: klar.notiz, rubrikId: k.rubrikId, foto1: klar.foto1, foto2: klar.foto2, art: k.art, bank: klar.bank }, neu.key, neu.daten.id);
     const aus: Karte = { ...k, gesperrt: e.gesperrt, geaendert: jetzt };
     if (e.gesperrtFotos) aus.gesperrtFotos = e.gesperrtFotos;
     else delete aus.gesperrtFotos;

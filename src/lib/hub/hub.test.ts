@@ -180,7 +180,7 @@ describe('Hub-Einstellung (nur Gerätespeicher)', () => {
 });
 
 describe('Schema', () => {
-  it('steht auf 5 (Tresor); ältere Formate liest backup.test.ts weiter', () => {
-    expect(BACKUP_SCHEMA).toBe(5);
+  it('steht auf 6 (Kartenarten); ältere Formate liest backup.test.ts weiter', () => {
+    expect(BACKUP_SCHEMA).toBe(6);
   });
 });

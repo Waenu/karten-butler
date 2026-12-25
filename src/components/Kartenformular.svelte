@@ -1,7 +1,10 @@
 <script lang="ts">
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, STANDARD_RUBRIK_ID, type KartenEntwurf, type Karte, type Rubrik } from '../lib/db';
-  import { FOTOS_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { ARTEN_SICHTBAR, FOTOS_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
+  import Infoknopf from './Infoknopf.svelte';
+  import Fuehrerliste from './Fuehrerliste.svelte';
   import { verkleinere } from '../lib/foto';
   import Barcode from './Barcode.svelte';
   import Kamera from './Kamera.svelte';
@@ -33,6 +36,16 @@
   let farbe = $state<string>(start?.farbe ?? FARBEN[0]);
   let notiz = $state(start?.notiz ?? '');
   let sperren = $state(!!start?.gesperrt);
+  let art = $state<KartenArt | ''>(start?.art ?? '');
+  let bank = $state<Bankdaten>({ ...LEERE_BANKDATEN, ...(start?.bank ?? {}) });
+  let kategorien = $state<string[]>([...(start?.kategorien ?? [])]);
+  const istBank = $derived(art === 'bank');
+  const istFuehrer = $derived(art === 'fuehrer');
+  // Bankdaten gehören immer in den Tresor.
+  $effect(() => {
+    if (istBank) sperren = true;
+  });
+  const kategorieSchalten = (id: string) => (kategorien = bereinigeKategorien(kategorien.includes(id) ? kategorien.filter((k) => k !== id) : [...kategorien, id]));
   // svelte-ignore state_referenced_locally
   let wahlRubrik = $state<string>(start?.rubrikId ?? rubrikId ?? rubriken[0]?.id ?? STANDARD_RUBRIK_ID);
   // Der Typ wird anhand der Nummer vorgeschlagen, bis man ihn selbst wählt (oder die Karte schon eine Nummer hat).
@@ -151,8 +164,9 @@
   });
 
   // Die Nummer ist freiwillig. Nur wenn eine da ist, wird sie geprüft.
-  const hatNummer = $derived(nummer.trim() !== '');
-  const fehler = $derived(hatNummer ? pruefe(typ, nummer) : null);
+  const hatNummer = $derived(nummer.trim() !== '' && !istFuehrer);
+  const bankFehler = $derived(istBank ? (pruefeKartennummer(nummer) ?? pruefeBankdaten(bank)) : null);
+  const fehler = $derived(istBank ? bankFehler : hatNummer ? pruefe(typ, nummer) : null);
   const nameFehlt = $derived(name.trim() === '');
 
   async function speichern(e: SubmitEvent) {
@@ -174,7 +188,7 @@
     if (laeuft) return;
     laeuft = true;
     try {
-      await onSpeichern({ name: name.trim(), nummer: hatNummer ? bereinige(typ, nummer) : '', typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik, foto1, foto2, sperren });
+      await onSpeichern({ name: name.trim(), nummer: istBank ? bereinigeKartennummer(nummer) : hatNummer ? bereinige(typ, nummer) : '', typ: istBank ? 'code128' : typ, farbe, notiz: notiz.trim(), rubrikId: wahlRubrik, foto1, foto2, sperren: sperren || istBank, ...(art ? { art } : {}), ...(istFuehrer ? { kategorien: [...kategorien] } : {}), ...(istBank ? { bank: { ...bank } } : {}) });
     } finally {
       laeuft = false;
     }
@@ -204,6 +218,14 @@
 {/if}
 
 <form onsubmit={speichern} novalidate>
+  {#if ARTEN_SICHTBAR || art}
+    <div class="artwahl" role="group" aria-label="Kartenart">
+      <button type="button" class="knopf klein" class:aktiv={art === ''} aria-pressed={art === ''} onclick={() => (art = '')} data-art="normal">Karte</button>
+      <button type="button" class="knopf klein" class:aktiv={art === 'bank'} aria-pressed={art === 'bank'} onclick={() => (art = 'bank')} data-art="bank">Bankkarte</button>
+      <button type="button" class="knopf klein" class:aktiv={art === 'fuehrer'} aria-pressed={art === 'fuehrer'} onclick={() => (art = 'fuehrer')} data-art="fuehrer">Führerausweis</button>
+    </div>
+  {/if}
+
   <label>
     <span>Name</span>
     <input
@@ -219,6 +241,55 @@
     {#if versucht && nameFehlt}<em class="fehler">Name fehlt.</em>{/if}
   </label>
 
+  {#if istFuehrer}
+    <fieldset class="kategorien" data-kategorien>
+      <legend>Kategorien<Infoknopf titel="Führerausweis-Kategorien"><Fuehrerliste markiert={kategorien} /></Infoknopf></legend>
+      <div class="chips">
+        {#each FUEHRER_KATEGORIEN as k (k.id)}
+          <button type="button" class="knopf klein chip" class:aktiv={kategorien.includes(k.id)} aria-pressed={kategorien.includes(k.id)} onclick={() => kategorieSchalten(k.id)} data-kat={k.id}>{k.id}</button>
+        {/each}
+      </div>
+      <em class="tipp">{kategorien.length === 0 ? 'Tippe die Kategorien an, die du hast.' : kategorien.join(', ')}</em>
+    </fieldset>
+  {:else if istBank}
+    <label>
+      <span>Kartennummer</span>
+      <input type="text" bind:this={nummerFeld} bind:value={nummer} inputmode="numeric" autocomplete="off" placeholder="16 Ziffern" class:ungueltig={versucht && fehler !== null} data-bank-nummer />
+    </label>
+    <label>
+      <span>Name auf der Karte</span>
+      <input type="text" bind:value={bank.inhaber} autocomplete="off" data-bank-inhaber />
+    </label>
+    <label>
+      <span>Bank</span>
+      <input type="text" bind:value={bank.bank} autocomplete="off" data-bank-bank />
+    </label>
+    <div class="zahlart" role="group" aria-label="Debit oder Kredit">
+      <span class="etikett">Art<Infoknopf titel="Debit oder Kredit?">
+        <span><strong>{ZAHLART_TEXT.debit.name}:</strong> {ZAHLART_TEXT.debit.erklaerung}</span>
+        <span><strong>{ZAHLART_TEXT.kredit.name}:</strong> {ZAHLART_TEXT.kredit.erklaerung}</span>
+      </Infoknopf></span>
+      <button type="button" class="knopf klein" class:aktiv={bank.zahlart === 'debit'} aria-pressed={bank.zahlart === 'debit'} onclick={() => (bank.zahlart = bank.zahlart === 'debit' ? '' : 'debit')} data-zahlart="debit">Debit</button>
+      <button type="button" class="knopf klein" class:aktiv={bank.zahlart === 'kredit'} aria-pressed={bank.zahlart === 'kredit'} onclick={() => (bank.zahlart = bank.zahlart === 'kredit' ? '' : 'kredit')} data-zahlart="kredit">Kredit</button>
+    </div>
+    <label>
+      <span>Ablaufdatum (MM/JJ)</span>
+      <input type="text" bind:value={bank.ablauf} inputmode="numeric" maxlength="5" placeholder="08/29" autocomplete="off" data-bank-ablauf />
+    </label>
+    <label>
+      <span>CVC (3 oder 4 Ziffern, steht nur verschlüsselt im Tresor)</span>
+      <input type="text" bind:value={bank.cvc} inputmode="numeric" maxlength="4" autocomplete="off" data-bank-cvc />
+    </label>
+    <label>
+      <span>IBAN</span>
+      <input type="text" bind:value={bank.iban} autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CH.. .... .... .... .... ." data-bank-iban />
+    </label>
+    <label>
+      <span>Telefon Kartenservice (Sperrnummer)</span>
+      <input type="tel" bind:value={bank.service} autocomplete="off" data-bank-service />
+    </label>
+    {#if versucht && fehler}<em class="fehler">{fehler}</em>{/if}
+  {:else}
   <label>
     <span>Nummer (freiwillig, die Zahl unter dem Strichcode)</span>
     <input
@@ -264,6 +335,7 @@
       <Barcode {typ} {nummer} />
       {#if !fehler}<p class="tipp">Vorschau. Prüfe an der Kasse oder mit einem Scanner, ob der Code gelesen wird.</p>{/if}
     </div>
+  {/if}
   {/if}
 
   {#if rubriken.length > 0}
@@ -361,7 +433,7 @@
 
   {#if TRESOR_SICHTBAR || start?.gesperrt}
     <label class="reihe sperre">
-      <input type="checkbox" bind:checked={sperren} data-sperren />
+      <input type="checkbox" bind:checked={sperren} disabled={istBank} data-sperren />
       <span><strong>Karte sperren (verschlüsseln)</strong><br />Nummer, Notiz und Fotos werden mit dem Tresor-Passwort verschlüsselt. Der Name bleibt lesbar. Zum Anzeigen musst du das Passwort eingeben.</span>
     </label>
   {/if}
@@ -621,5 +693,25 @@
   .reihe.sperre span {
     font-size: 0.9rem;
     color: var(--text-leise);
+  }
+  .artwahl,
+  .zahlart,
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .kategorien {
+    border: 1px solid var(--linie);
+    border-radius: 12px;
+    padding: 8px 12px 12px;
+  }
+  .chip {
+    min-width: 48px;
+  }
+  .knopf.aktiv {
+    background: var(--gold);
+    color: var(--on-gold, #000);
   }
 </style>

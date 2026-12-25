@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { CodeTyp } from './codes';
 import { TESTVERSION } from './variante';
 import type { TresorDaten } from './tresor';
+import type { Bankdaten, KartenArt } from './arten';
 
 /**
  * Eine Karte. `geaendert` und `geloescht` (Löschzeitpunkt oder null) sind schon jetzt da, damit der Abgleich mit dem
@@ -28,12 +29,18 @@ export interface Karte {
   gesperrt?: string;
   /** Verschlüsselter Block mit den Fotos einer gesperrten Karte (geht nie ins Hub) */
   gesperrtFotos?: string;
+  /** Kartenart (0.19.0.0): Bankkarte oder Führerausweis, sonst gewöhnliche Karte. Die Art selbst ist kein Geheimnis. */
+  art?: KartenArt;
+  /** Nur Führerausweis: die Kategorien (kein Geheimnis) */
+  kategorien?: string[];
+  /** Nur im Arbeitsspeicher einer entsperrten Bankkarte, wird nie gespeichert */
+  bank?: Bankdaten;
   erstellt: number;
   geaendert: number;
   geloescht: number | null;
 }
 
-export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2' | 'gesperrt' | 'gesperrtFotos'>>;
+export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2' | 'gesperrt' | 'gesperrtFotos' | 'art' | 'kategorien' | 'bank'>>;
 
 /** Was das Formular liefert: der Entwurf und ob die Karte gesperrt (verschlüsselt) werden soll */
 export type KartenEntwurf = Entwurf & { sperren?: boolean };
@@ -245,6 +252,9 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
   };
   if (entwurf.foto1) karte.foto1 = entwurf.foto1;
   if (entwurf.foto2) karte.foto2 = entwurf.foto2;
+  if (entwurf.art) karte.art = entwurf.art;
+  if (entwurf.kategorien && entwurf.kategorien.length > 0) karte.kategorien = entwurf.kategorien;
+  // Bankdaten (entwurf.bank) werden nie gespeichert, nur verschlüsselt im Block `gesperrt`.
   if (entwurf.gesperrt) karte.gesperrt = entwurf.gesperrt;
   if (entwurf.gesperrtFotos) karte.gesperrtFotos = entwurf.gesperrtFotos;
   await d.karten.put(karte);

@@ -429,3 +429,14 @@ describe('Tresor in der Sicherung (Format 5)', () => {
     expect(innen.tresor).toBeNull();
   });
 });
+
+describe('Kartenarten in der Sicherung (Format 6)', () => {
+  it('Art und Kategorien bleiben erhalten, Unbekanntes wird verworfen', () => {
+    const basis = { id: 'karte-1234', name: 'x', nummer: '', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', position: 0, zuletzt: 0, erstellt: 1, geaendert: 1, geloescht: null };
+    const k = pruefeKarte({ ...basis, art: 'fuehrer', kategorien: ['B', 'D1', 'ZZ', 'B'] });
+    expect(k.art).toBe('fuehrer');
+    expect(k.kategorien).toEqual(['B', 'D1']);
+    expect(() => pruefeKarte({ ...basis, art: 'geheim' })).toThrow();
+    expect(pruefeKarte({ ...basis, bank: { cvc: '123' } }).bank).toBeUndefined();
+  });
+});

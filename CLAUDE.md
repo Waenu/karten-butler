@@ -11,7 +11,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 1. PWA, offline, nur lokal. Das Repo ist öffentlich, weil es **keine Daten** enthält.
 2. Kundenkarten: Nummer und Codetyp speichern, der Barcode wird neu gezeichnet (scannt besser als ein Foto). Kein Passwortschutz, damit es an der Kasse schnell geht. Beim Anzeigen bleibt der Bildschirm an (Wake Lock). Die Helligkeit kann eine Web-App nicht steuern, das stellt Wänu am Handy selbst ein.
 3. Sensible Karten (Mastercard, ID-Kopie): eigener Tresor, mit Passwort verschlüsselt (WebCrypto, AES-GCM, Schlüsselableitung aus langem Passwort). Entsperren per Fingerabdruck oder PIN nur als Komfort. Eine PIN allein ist als Schlüssel nicht sicher.
-4. **Der CVC wird nicht gespeichert** (Entscheid Wänu, 2026-12-13).
+4. **CVC:** Am 2026-12-13 hiess es «wird nicht gespeichert». **Geändert am 2026-12-25 (Wänu: «cvc benötige ich ja wenn ich bezahlen will, ist ja nur mit PW sichtbar»):** Der CVC wird gespeichert, aber nur verschlüsselt im Tresor (Bankkarte ist immer gesperrt), nie im Klartext, nie im Repo.
 5. Backup und Laptop-Abgleich: vollständig verschlüsselte Datei, Export und Import, Zusammenführen pro Karte (neuere Änderung gewinnt). Das Backup ist Pflicht, weil der Browser-Speicher gelöscht werden kann.
 6. Umfang: etwa 50 Kundenkarten.
 7. Icon: der Butler aus Max Butler (`src/components/Butler.svelte` im Repo Waenu/max-butler), statt der Haube eine rote Kreditkarte auf dem Tablett. Gewählt ist Entwurf C (grosse, schräge Karte mit Glanz), Quelle `design/butler-karte.svg`. Für das App-Symbol braucht es eine quadratische Fassung, die Wänu vorher als Bild sieht.
@@ -56,6 +56,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar, Tresor bleibt 2 Minuten im Hintergrund offen, Sicherung Format 5. Fingerabdruck-Test (PRF) unter Einstellungen → Info (fertig, nur Testversion). Fingerabdruck-Entsperren erst nach Wänus Testergebnis. Mastercard ohne CVC, ID-Kopie |
 | 0.17.0.0 | Kartenfotos in echter Grösse mit Eichschieber (fertig, normale App) |
 | 0.18.0.0 | Drive-Hub-Knopf und Abschnitt entfernt, Hub-Daten werden vom Gerät gelöscht (fertig, normale App) |
+| 0.19.0.0 | Kartenart Bankkarte (Nummer, Name, Bank, Debit/Kredit mit i-Button, Ablauf, CVC, IBAN, Kartenservice, immer gesperrt) und Führerausweis (Kategorien mit i-Button), Pfeilknöpfe im Foto-Editor, Sicherung Format 6 (fertig, nur Testversion). Offen: Auto-Einpassung verbessern (Beispielbild nötig) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Code in `src/lib/hub/` ist ungenutzt.
 

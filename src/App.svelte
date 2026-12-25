@@ -285,6 +285,8 @@
 
   /** Bei gesperrten Karten: mit dem Tresor-Schlüssel verschlüsseln. `null`: abgebrochen, nichts speichern. */
   async function vorbereiten(e: KartenEntwurf): Promise<Entwurf | null> {
+    if (e.art === 'bank') e = { ...e, sperren: true };
+    else if (e.bank) e = { ...e, bank: undefined };
     if (!e.sperren) return e;
     const s = await tresor.holeSchluessel();
     if (!s) return null;

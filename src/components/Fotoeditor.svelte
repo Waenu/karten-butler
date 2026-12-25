@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { VERSCHIEBEN_SICHTBAR } from '../lib/variante';
   import { GRUNDLAGE, KARTE_VERHAELTNIS, TRAPEZ_MAX, begrenze, entzerre, erzeugeKartenfoto, fuellMass, passeEin, trapezEcken, zeichneAngepasst, type Anpassung } from '../lib/foto';
   import { erkenneKarte } from '../lib/kartenerkennung';
 
@@ -196,6 +197,15 @@
         <input type="range" min={20} max={600} step={1} value={zoomProzent} aria-label="Zoom in Prozent" data-zoom oninput={(e) => setze({ zoom: Number(e.currentTarget.value) / 100 })} />
         <button class="knopf klein" type="button" aria-label="Zoom 1 Prozent grösser" data-zoom-plus onclick={() => setze({ zoom: a.zoom + 0.01 })}>+1 %</button>
       </div>
+      {#if VERSCHIEBEN_SICHTBAR}
+        <div class="reihe pfeile" data-pfeile>
+          <span class="name">Verschieben <strong data-pos>{Math.round(a.x * 100)} / {Math.round(a.y * 100)} %</strong></span>
+          <button class="knopf klein" type="button" aria-label="Bild 1 Prozent nach links" data-pf-links onclick={() => setze({ x: a.x - 0.01 })}>←</button>
+          <button class="knopf klein" type="button" aria-label="Bild 1 Prozent nach oben" data-pf-oben onclick={() => setze({ y: a.y - 0.01 })}>↑</button>
+          <button class="knopf klein" type="button" aria-label="Bild 1 Prozent nach unten" data-pf-unten onclick={() => setze({ y: a.y + 0.01 })}>↓</button>
+          <button class="knopf klein" type="button" aria-label="Bild 1 Prozent nach rechts" data-pf-rechts onclick={() => setze({ x: a.x + 0.01 })}>→</button>
+        </div>
+      {/if}
       <div class="reihe">
         <span class="name">Drehung <strong data-drehwert>{a.drehung} °</strong></span>
         <button class="knopf klein" type="button" aria-label="1 Grad gegen den Uhrzeigersinn" data-dreh-minus onclick={() => setze({ drehung: a.drehung - 1 })}>−1 °</button>
@@ -330,6 +340,15 @@
   }
   .reihe button:last-of-type {
     grid-area: plus;
+  }
+  /* Vier gleich breite Pfeilknöpfe unter der Beschriftung */
+  .reihe.pfeile {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-areas: 'name name name name';
+  }
+  .reihe.pfeile button:first-of-type,
+  .reihe.pfeile button:last-of-type {
+    grid-area: auto;
   }
   .zusatz {
     display: flex;

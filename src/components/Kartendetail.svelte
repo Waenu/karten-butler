@@ -4,6 +4,9 @@
   import { typInfo } from '../lib/codes';
   import { ECHT_SICHTBAR, FOTOS_SICHTBAR } from '../lib/variante';
   import { ladePxMm, speicherePxMm, PXMM_MIN, PXMM_MAX } from '../lib/geraet';
+  import { ZAHLART_TEXT, abgelaufen, gruppiere } from '../lib/arten';
+  import Infoknopf from './Infoknopf.svelte';
+  import Fuehrerliste from './Fuehrerliste.svelte';
   import Barcode from './Barcode.svelte';
 
   let {
@@ -14,6 +17,7 @@
   }: { karte: Karte; onBearbeiten: () => void; onLoeschen: () => void | Promise<void>; onZurueck: () => void } = $props();
 
   let sicher = $state(false);
+  let cvcZeigen = $state(false);
   /** Echte Grösse: Fotos in 85,6 mm Breite, geeicht mit einer echten Bankkarte */
   let echt = $state(false);
   let pxmm = $state(ladePxMm());
@@ -55,7 +59,33 @@
 
 <h1 style:--farbe={karte.farbe}><span class="punkt" aria-hidden="true"></span>{karte.name}</h1>
 
-{#if karte.nummer}
+{#if karte.art === 'bank'}
+  <dl class="bank" data-bankdaten>
+    {#if karte.nummer}<dt>Kartennummer</dt><dd class="gross" data-bank-nr>{gruppiere(karte.nummer)}</dd>{/if}
+    {#if karte.bank?.inhaber}<dt>Name auf der Karte</dt><dd>{karte.bank.inhaber}</dd>{/if}
+    {#if karte.bank?.bank}<dt>Bank</dt><dd>{karte.bank.bank}</dd>{/if}
+    {#if karte.bank?.zahlart}
+      <dt>Art</dt>
+      <dd>{ZAHLART_TEXT[karte.bank.zahlart].name}
+        <Infoknopf titel={ZAHLART_TEXT[karte.bank.zahlart].name}><span>{ZAHLART_TEXT[karte.bank.zahlart].erklaerung}</span></Infoknopf>
+      </dd>
+    {/if}
+    {#if karte.bank?.ablauf}<dt>Gültig bis</dt><dd class:abgelaufen={abgelaufen(karte.bank.ablauf)}>{karte.bank.ablauf}{abgelaufen(karte.bank.ablauf) ? ' (abgelaufen)' : ''}</dd>{/if}
+    {#if karte.bank?.cvc}
+      <dt>CVC</dt>
+      <dd><button class="knopf klein" type="button" onclick={() => (cvcZeigen = !cvcZeigen)} data-cvc aria-pressed={cvcZeigen}>{cvcZeigen ? karte.bank.cvc : '••• anzeigen'}</button></dd>
+    {/if}
+    {#if karte.bank?.iban}<dt>IBAN</dt><dd data-bank-iban>{karte.bank.iban.replace(/(.{4})/g, '$1 ').trim()}</dd>{/if}
+    {#if karte.bank?.service}<dt>Kartenservice</dt><dd><a href={'tel:' + karte.bank.service.replace(/[^\d+]/g, '')}>{karte.bank.service}</a></dd>{/if}
+  </dl>
+{:else if karte.art === 'fuehrer'}
+  <div class="fuehrer" data-fuehrer>
+    <p class="kategorienzeile">
+      {#each karte.kategorien ?? [] as k (k)}<span class="chip">{k}</span>{:else}<em>Keine Kategorien eingetragen.</em>{/each}
+      <Infoknopf titel="Kategorien nachschlagen"><Fuehrerliste markiert={karte.kategorien ?? []} /></Infoknopf>
+    </p>
+  </div>
+{:else if karte.nummer}
   <Barcode typ={karte.typ} nummer={karte.nummer} gross />
 
   <p class="nummer" aria-label="Nummer">{karte.nummer}</p>
@@ -99,6 +129,43 @@
 </div>
 
 <style>
+  .bank {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 14px;
+    margin: 14px 0;
+  }
+  .bank dt {
+    color: var(--text-leise);
+    font-size: 0.9rem;
+  }
+  .bank dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .bank dd.gross {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .bank dd.abgelaufen {
+    color: var(--fehler, #b3261e);
+  }
+  .kategorienzeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 14px 0;
+  }
+  .chip {
+    padding: 8px 14px;
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
   .fotos {
     display: flex;
     align-items: flex-start;

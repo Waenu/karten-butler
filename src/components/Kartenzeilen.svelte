@@ -16,7 +16,7 @@
         <span class="streifen" aria-hidden="true"></span>
         <span class="inhalt">
           <span class="name">{k.name}</span>
-          <span class="typ">{[zusatz?.(k), k.gesperrt ? '🔒 gesperrt' : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
+          <span class="typ">{[zusatz?.(k), k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
         </span>
       </button>
     </li>

@@ -2,6 +2,22 @@
 
 Neueste Version oben.
 
+## 0.19.0.0 (2026-12-25): Bankkarte, Führerausweis, Verschieben mit Pfeilen
+
+Art: neue Funktion (nur Testversion: Schalter `ARTEN_SICHTBAR` und `VERSCHIEBEN_SICHTBAR` in `variante.ts`, bis Wänus «übernehmen»)
+
+- **Kartenart im Formular:** «Karte» (wie bisher), «Bankkarte» oder «Führerausweis».
+- **Bankkarte:** Kartennummer (12 bis 19 Ziffern, Anzeige in Vierergruppen), Name auf der Karte, Bank, Debit oder Kredit mit **i-Button** (Erklärung des Unterschieds), Ablaufdatum MM/JJ (abgelaufene Karten werden rot markiert), **CVC**, IBAN (mit Prüfsumme), Telefon Kartenservice (antippbar zum Anrufen). **Alles ist immer gesperrt**, also im Tresor verschlüsselt (die Sperre lässt sich bei Bankkarten nicht abschalten). Der CVC ist im Detail zuerst verdeckt und erscheint erst nach Tippen. In der Datenbank steht nichts davon im Klartext, nur die Kartenart.
+- **CVC wird jetzt gespeichert (Entscheid Wänu, 2026-12-25, ändert den Entscheid vom 2026-12-13):** nur verschlüsselt im Tresor, nie im Klartext, nie im Repo. Er steht damit auch in der Sicherungsdatei (doppelt verschlüsselt).
+- **Führerausweis:** Kategorien antippen (M, A1, A, B, BE, C1, C1E, C, CE, D1, D1E, D, DE, F, G). Im Detail erscheinen sie als Karten, der **i-Button** zeigt zu jeder Kategorie ein Stichwort, was man fahren darf (deine sind markiert). Die Stichworte sind kurz und ohne Gewähr, verbindlich ist der Ausweis. Der Führerausweis braucht keinen Tresor (die Kategorien sind kein Geheimnis), man kann ihn aber zusätzlich sperren. In den Listen stehen die Kategorien statt des Codetyps.
+- **Foto-Editor:** Vier **Pfeilknöpfe** schieben das Bild links, rechts, oben und unten in 1-Prozent-Schritten (zusätzlich zum Ziehen mit dem Finger).
+- Sicherung Format 6 (`BACKUP_SCHEMA = 6`): Kartenart und Kategorien kommen dazu, Formate 1 bis 5 werden weiter gelesen.
+- Die Auto-Einpassung ist noch nicht verbessert: Dafür fehlt ein Beispielbild, wo sie danebenliegt.
+
+Geprüft: Typprüfung, 198 Unit-Tests (IBAN-Prüfsumme, Kartennummer, Ablauf, Bankdaten verschlüsselt und zurück, kein Klartext in der Datenbank, Kategorien, Sicherung Format 6), Browser mit erfundenen Karten: Bankkarte komplett eingeben (falsches Datum und falsche IBAN werden gemeldet), Tresor einrichten, Detail, CVC verdeckt und nach Tippen sichtbar, kein Klartext in IndexedDB, Name in der Liste ohne Nummer, Führerausweis mit A, B, D1, BE, D1E, i-Button, Pfeile verschieben richtig.
+
+Nicht geprüft: Samsung Internet, echte Karten, ob die Stichworte zu den Kategorien in allen Punkten dem aktuellen Recht entsprechen (aus meinem Wissen, nicht aus dem Gesetz abgeschrieben), Auto-Einpassung mit schwierigen Fotos.
+
 ## 0.18.0.0 (2026-12-25): Drive-Hub entfernt, echte Grösse übernommen
 
 Art: funktionelle Änderung (Wänu: «Hub-Knopf ganz entfernen, echte Grösse übernehmen»)
