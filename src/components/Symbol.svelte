@@ -1,10 +1,12 @@
 <script lang="ts">
-  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu';
+  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu' | 'haken';
   let { name }: { name: SymbolName } = $props();
 </script>
 
 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  {#if name === 'auge'}
+  {#if name === 'haken'}
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  {:else if name === 'auge'}
     <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
   {:else if name === 'augezu'}
     <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" />

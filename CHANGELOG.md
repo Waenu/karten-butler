@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.32.0.0 (2026-12-25): Oberfläche im Max-Butler-Stil
+
+Art: neue Funktion und Layout (nur Testversion, Schalter `MAXSTIL` in `variante.ts`; Wänu: «Max-Butler-Stil bauen, Reiter gold gefüllt muss jede Farbe sein können», Vorlage `Waenu/max-butler`, `docs/einstellungen-vorlage`)
+
+- **Schriften** Manrope (Text) und Fraunces (Titel), als Datei mitgeliefert, also offline.
+- **Farben** hell und dunkel wie in Max Butler. **Akzentfarbe frei wählbar** (Einstellungen → Allgemein, ersetzt die Rahmenfarbe aus 0.30.0.0): sie färbt gewählten Reiter, Knöpfe, Symbole und die Schalter «Ein».
+- **Startseite:** Kacheln mit Radius 22, Symbol oben links, Name und Anzahl unten links, Kantenlänge 90 Prozent. Die Symbole passen zur Rubrik nach ihrem Namen (Einkaufen: Warenkorb, Kreditkarten: Kreditkarte, ID und Pass: Ausweis, Krankenkasse: Kreuz, Tanken: Zapfsäule, Reisen: Koffer, Mitglied/Abo: Ticket, sonst Kartenstapel; Diverses: Raster).
+- **Einstellungen:** Fenster von unten (höchstens 440 breit, 90 Prozent hoch, oben Radius 22, Hintergrund abgedunkelt), Titel «Einstellungen» in Fraunces, Häkchen statt Haus zum Schliessen, Reiterband mit gefülltem gewähltem Reiter, Knöpfe mit 2 px Rand.
+- Funktionen, Reiter und Daten bleiben wie sie waren. Die normale App bleibt unverändert.
+
+Geprüft: Typprüfung, Unit-Tests, Browser (Bildschirmfotos dunkel angesehen), alle bisherigen Suiten (angepasst: Titel «Einstellungen», Reiterfarbe).
+
+Nicht geprüft: auf dem Handy, helles Thema, 3 Spalten mit Symbol, Akzentfarben mit sehr heller oder sehr dunkler Farbe auf dem Handy, Kachel-Symbol von Hand wählen (gibt es noch nicht, die Symbole kommen aus dem Namen).
+
 ## 0.31.0.0 (2026-12-25): Vorschau erkennbar, Handy-Sperre zuerst, Rubrik fest, Kategorien zugeklappt
 
 Art: neue Funktion und Layout (nur Testversion, Schalter `SICHERHEIT_OPTIONEN_SICHTBAR`, `RUBRIKWAHL_VERSTECKEN`, `KATEGORIEN_KOMPAKT` in `variante.ts`)

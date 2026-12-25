@@ -9,6 +9,8 @@
   import Startleiste from './Startleiste.svelte';
   import Kartenzeilen from './Kartenzeilen.svelte';
   import Butler from './Butler.svelte';
+  import KachelSymbol, { symbolFuerRubrik } from './KachelSymbol.svelte';
+  import { MAXSTIL } from '../lib/variante';
 
   let {
     kopfName,
@@ -194,8 +196,9 @@
     oncontextmenu={(e) => e.preventDefault()}
     aria-label="{r.name}, {zahlText(n)}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
   >
-    <span class="kn">{r.name}</span>
-    <span class="kz">{zahlText(n)}</span>
+    {#if MAXSTIL}<KachelSymbol name={symbolFuerRubrik(r.name)} />{/if}
+    <span class="kt"><span class="kn">{r.name}</span>
+    <span class="kz">{zahlText(n)}</span></span>
   </button>
   {#if ziehen.gehobenId === r.id}
     <div class="kachel platzhalter" style="order:{ziehen.platz(r.id)}" aria-hidden="true"></div>

@@ -65,3 +65,6 @@ export const RUBRIKWAHL_VERSTECKEN: boolean = TESTVERSION;
 
 /** Kategorien im Führerausweis-Formular zugeklappt: nur die gewählten, Rest auf Tippen (0.31.0.0): nur Testversion */
 export const KATEGORIEN_KOMPAKT: boolean = TESTVERSION;
+
+/** Oberfläche im Max-Butler-Stil (0.32.0.0): Schriften, Kacheln mit Symbol, Einstellungen als Fenster von unten, Akzentfarbe frei wählbar: nur Testversion, bis Wänu «übernehmen» sagt */
+export const MAXSTIL: boolean = TESTVERSION;

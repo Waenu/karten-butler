@@ -1,0 +1,217 @@
+/* Oberfläche im Max-Butler-Stil (0.32.0.0). Nur aktiv mit html[data-stil='max'] (Testversion).
+   Werte aus Waenu/max-butler, docs/einstellungen-vorlage (einstellungen.css, startseite.css). */
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+html:root[data-stil='max'] {
+  --font-ui: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Hell (Vorgabe) */
+  --bg: #f6f7f4;
+  --flaeche: #ffffff;
+  --knopf: #edf0eb;
+  --linie: #d7dcd4;
+  --text: #1a2130;
+  --text-leise: #586172;
+  --gold: #8a6420;
+  --akzent: var(--gold);
+  --symbol: var(--gold);
+  --akzent-text: #ffffff;
+  --radius: 16px;
+  font-family: var(--font-ui);
+}
+@media (prefers-color-scheme: dark) {
+  html:root[data-stil='max']:not([data-thema='hell']) {
+    --bg: #11151b;
+    --flaeche: #1a212b;
+    --knopf: #232b37;
+    --linie: #303a48;
+    --text: #e9ecf1;
+    --text-leise: #99a3b3;
+    --gold: #d6b471;
+    --akzent-text: #10141a;
+  }
+}
+html:root[data-stil='max'][data-thema='dunkel'] {
+  --bg: #11151b;
+  --flaeche: #1a212b;
+  --knopf: #232b37;
+  --linie: #303a48;
+  --text: #e9ecf1;
+  --text-leise: #99a3b3;
+  --gold: #d6b471;
+  --akzent-text: #10141a;
+}
+html[data-stil='max'] body,
+html[data-stil='max'] button,
+html[data-stil='max'] input,
+html[data-stil='max'] select,
+html[data-stil='max'] textarea {
+  font-family: var(--font-ui);
+}
+html[data-stil='max'] h1,
+html[data-stil='max'] h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* Knöpfe: 44 hoch, Radius 16, Rand 2 in Akzentfarbe */
+html[data-stil='max'] .knopf,
+html[data-stil='max'] .wertknopf {
+  background: var(--knopf);
+  border: 2px solid var(--gold);
+  font-weight: 600;
+}
+html[data-stil='max'] .knopf.haupt,
+html[data-stil='max'] .wertknopf[aria-checked='true'] {
+  background: var(--gold);
+  color: var(--akzent-text);
+}
+html[data-stil='max'] .iconknopf {
+  background: var(--knopf);
+  border: 0;
+  border-radius: 12px;
+  color: var(--gold);
+}
+
+/* Startseite: Kacheln mit Symbol, Radius 22, Name und Anzahl unten links */
+html[data-stil='max'] .kachel {
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 22px;
+  gap: 0;
+}
+html[data-stil='max'] .kachel .kt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+html[data-stil='max'] .kachel .kn {
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  hyphens: manual;
+  overflow-wrap: normal;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+html[data-stil='max'] .kachel .kz {
+  font-size: calc(0.85rem * 0.9);
+}
+html[data-stil='max'] .kachel .ksym {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+html[data-stil='max'] .grid.drei .kachel {
+  padding: 10px;
+  border-radius: 16px;
+}
+html[data-stil='max'] .grid.drei .kachel .ksym {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+html[data-stil='max'] .kachel.ohne,
+html[data-stil='max'] .kachel.platzhalter {
+  border-radius: 22px;
+}
+html[data-stil='max'] .grid {
+  gap: 12px;
+}
+/* Kantenlänge 90 Prozent der vollen Breite, wie in Max Butler */
+html[data-stil='max'] .grid:not(.drei) {
+  grid-template-columns: repeat(2, calc((100% - 12px) * 0.9 / 2));
+  justify-content: center;
+}
+html[data-stil='max'] .grid.drei {
+  grid-template-columns: repeat(3, calc((100% - 24px) * 0.92 / 3));
+  justify-content: center;
+}
+
+/* Einstellungen: Fenster von unten, höchstens 440 breit und 90 Prozent hoch, oben 22 Radius, Hintergrund abgedunkelt */
+html[data-stil='max'] .seite-einst {
+  inset: auto;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  max-height: 90dvh;
+  margin: 0;
+  padding: 16px 16px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--flaeche);
+  box-shadow: 0 0 0 100vmax rgb(12 16 22 / 0.5);
+  clip-path: inset(-100vmax -100vmax 0 -100vmax);
+}
+html[data-stil='max'] .kopfzeile {
+  grid-template-columns: 1fr 44px 44px;
+  padding: 0 0 6px;
+}
+html[data-stil='max'] .kopfzeile h2 {
+  order: 0;
+  text-align: left;
+  font-size: 1.35rem;
+  color: var(--text);
+}
+html[data-stil='max'] .kopfzeile .iconknopf {
+  order: 1;
+  background: transparent;
+}
+html[data-stil='max'] .kopfzeile .iconknopf:first-child {
+  order: 2;
+}
+html[data-stil='max'] .seite-einst .gruppe h3,
+html[data-stil='max'] .seite-einst .hilfe {
+  color: var(--text-leise);
+}
+html[data-stil='max'] .seite-einst .gruppe h3 {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+html[data-stil='max'] .seite-einst .sucheingabe {
+  background: var(--bg);
+  border: 1.5px solid var(--linie);
+  border-radius: 12px;
+}
+
+/* Reiterleiste: Band in Hellgrau/Dunkelgrau, gewählter Reiter in der Akzentfarbe gefüllt */
+html[data-stil='max'] .zeile.kompakt .leiste {
+  background: var(--knopf);
+  border-radius: 13px;
+  padding: 3px;
+  gap: 2px;
+}
+html[data-stil='max'] .zeile.kompakt .reiter {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-leise);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+html[data-stil='max'] .zeile.kompakt .reiter.an {
+  background: var(--gold);
+  color: var(--akzent-text);
+}
+html[data-stil='max'] .zeile.kompakt .pfeil {
+  color: var(--text);
+}

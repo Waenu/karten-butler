@@ -64,7 +64,8 @@
     type Thema,
   } from './lib/einstellungen';
   import { kodiere, plaetze } from './lib/startleiste';
-  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR } from './lib/variante';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR, MAXSTIL } from './lib/variante';
+  import { textfarbe } from './lib/farben';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
   import Rubrikformular from './components/Rubrikformular.svelte';
@@ -241,6 +242,19 @@
     const sn = await schnappschussLesen();
     letzter = sn ? { erstellt: sn.erstellt, karten: sn.karten.filter((k) => k.geloescht === null).length } : null;
   }
+
+  // Akzentfarbe (Max-Butler-Stil): ersetzt Gold in Reitern, Knöpfen, Symbolen und Schaltern
+  $effect(() => {
+    if (!MAXSTIL) return;
+    const w = document.documentElement.style;
+    if (rahmen) {
+      w.setProperty('--gold', rahmen);
+      w.setProperty('--akzent-text', textfarbe(rahmen));
+    } else {
+      w.removeProperty('--gold');
+      w.removeProperty('--akzent-text');
+    }
+  });
 
   // Hell/Dunkel und Schriftgrösse wirken auf die ganze App.
   $effect(() => {

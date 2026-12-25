@@ -1,6 +1,6 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { MAXSTIL, KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex } from '../lib/farben';
@@ -191,7 +191,7 @@
     </div>
     {#if SICHERHEIT_SICHTBAR}
       <div class="rahmenwahl" data-rahmenwahl>
-        <div class="text"><strong>Rahmenfarbe</strong><span>So sieht der gewählte Reiter aus. Gilt nur für dieses Gerät.</span></div>
+        <div class="text"><strong>{MAXSTIL ? 'Akzentfarbe' : 'Rahmenfarbe'}</strong><span>{MAXSTIL ? 'Gewählter Reiter, Knöpfe, Symbole und Schalter. Gilt nur für dieses Gerät.' : 'So sieht der gewählte Reiter aus. Gilt nur für dieses Gerät.'}</span></div>
         <div class="rahmenfarben">
           <button type="button" class="rfarbe gold" class:an={rahmen === ''} aria-label="Rahmenfarbe Standard (Gold)" data-rahmen="" onclick={() => onRahmen('')}></button>
           {#each FARBEN as f (f)}
@@ -326,8 +326,8 @@
 
 <div class="seite-einst" role="dialog" aria-modal="true" aria-label="Einstellungen">
   <header class="kopfzeile">
-    <button class="iconknopf" onclick={onSchliessen} aria-label="Zur Startseite"><Symbol name="haus" /></button>
-    <h2>{suche ? 'Suche' : uebersicht ? 'Einstellungen' : alleReiter.find((r) => r.id === aktiv)?.name}</h2>
+    <button class="iconknopf" onclick={onSchliessen} aria-label="Zur Startseite"><Symbol name={MAXSTIL ? 'haken' : 'haus'} /></button>
+    <h2>{suche ? 'Suche' : uebersicht || MAXSTIL ? 'Einstellungen' : alleReiter.find((r) => r.id === aktiv)?.name}</h2>
     <button class="iconknopf" onclick={() => (suche ? schliesseSuche() : (suche = true))} aria-label={suche ? 'Suche schliessen' : 'Suchen'}><Symbol name={suche ? 'schliessen' : 'suche'} /></button>
   </header>
 
