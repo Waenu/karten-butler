@@ -50,3 +50,6 @@ export const KOMFORT_AUTO_SICHTBAR: boolean = TESTVERSION;
 
 /** Schalter «Rückmeldung beim Antippen» (Aus, Vibration, Ton, beides) (0.28.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const RUECKMELDUNG_SICHTBAR: boolean = TESTVERSION;
+
+/** Reiter «Kacheln» wie Zeit Butler mit Auswahl, Farbe inline und «Auf der Startseite: Sichtbar» (0.29.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const KACHELREITER_SICHTBAR: boolean = TESTVERSION;

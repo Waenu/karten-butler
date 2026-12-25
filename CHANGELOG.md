@@ -2,6 +2,22 @@
 
 Neueste Version oben.
 
+## 0.29.0.0 (2026-12-25): Reiter «Kacheln» wie Zeit Butler
+
+Art: neue Funktion (nur Testversion, Schalter `KACHELREITER_SICHTBAR` in `variante.ts`; Wänu: «einen Reiter Kacheln mit Farbmischer», Bau bestätigt am 2026-12-25)
+
+- Einstellungen → Reiter «Kacheln»: oben alle Kacheln als Raster (3 pro Zeile), die gewählte ist umrandet. Darunter **Name**, **Auf der Startseite: Sichtbar / Versteckt**, **Farbe** (acht Farben, Farbmischer mit Helligkeit, «Meine Farben», Farbe merken) und **Rubrik löschen**.
+- Änderungen gelten sofort (Name beim Verlassen des Felds, Farbe beim Loslassen), ein Speichern-Knopf entfällt.
+- **＋ Neue Rubrik** legt sofort eine Kachel «Neue Rubrik» an und wählt sie zum Umbenennen aus.
+- Versteckte Kacheln fehlen auf der Startseite. Ihre Karten bleiben unter «Alle Karten» und «Alle Rubriken» erreichbar, die Kachel erscheint im Raster blass.
+- Löschen geht nur bei leeren Rubriken, mit Rückfrage (wie bisher).
+- Sicherung: Format 8, geschrieben nur wenn eine Rubrik versteckt ist (sonst weiter 7 oder 6). Ältere Dateien bleiben lesbar. Der Abgleich nimmt «versteckt» wie jede andere Änderung der Rubrik (neuere gewinnt).
+- Die normale App behält den alten Reiter, bis du «übernehmen» sagst.
+
+Geprüft: Typprüfung, 199 Unit-Tests (neu: Verstecken bleibt beim Umbenennen, Format 8), Browser mit erfundenen Daten: Raster, Auswahl, Umbenennen, Farbe, Verstecken und wieder zeigen (Startseite 2 beziehungsweise 3 Kacheln), Löschen gesperrt bei Karten, Neue Rubrik, Löschen mit Rückfrage, normale App unverändert; Bildschirmfoto angesehen; alle bisherigen Suiten.
+
+Nicht geprüft: auf deinem Handy, Farbmischer per Finger im neuen Reiter, Sicherung mit versteckter Rubrik gegen eine zweite App-Installation.
+
 ## 0.28.0.0 (2026-12-25): Tasten-Rückmeldung
 
 Art: neue Funktion (nur Testversion, Schalter `RUECKMELDUNG_SICHTBAR` in `variante.ts`; Wänu: «einen Schalter für Feedback bei Klick: Vibration, Geräusch, aus, beides»)

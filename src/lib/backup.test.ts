@@ -440,6 +440,15 @@ describe('Vorschaubild gesperrter Karten (Format 7)', () => {
     expect(() => pruefeKarte({ ...basis, vorschau: 'https://example.org/x.png' })).toThrow();
     expect(() => pruefeKarte({ ...basis, vorschau: vor + 'A'.repeat(5000) })).toThrow();
   });
+  it('Format 8 nur mit versteckter Rubrik, die Rubrik kommt zurück', async () => {
+    const r = { id: 'rubrik-xx1', name: 'Reisen', farbe: '#112233', position: 0, erstellt: 1, geaendert: 1, geloescht: null };
+    expect(schemaFuer([], [r])).toBe(6);
+    expect(schemaFuer([], [{ ...r, versteckt: true }])).toBe(8);
+    const text = await verschluessle([], PW, ITER, 1, [{ ...r, versteckt: true }, { ...r, id: 'rubrik-xx2' }]);
+    const z = await entschluessle(text, PW);
+    expect(z.rubriken.find((x) => x.id === 'rubrik-xx1')?.versteckt).toBe(true);
+    expect('versteckt' in z.rubriken.find((x) => x.id === 'rubrik-xx2')!).toBe(false);
+  });
   it('Format 7 wird nur mit Vorschaubild geschrieben, sonst bleibt es Format 6', async () => {
     const mit = [pruefeKarte({ ...basis, vorschau: vor })];
     expect(schemaFuer(mit)).toBe(7);

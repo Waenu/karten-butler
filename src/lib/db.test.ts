@@ -134,6 +134,15 @@ describe('Rubriken', () => {
     expect(umbenannt.position).toBe(3);
     expect(umbenannt.erstellt).toBe(neu.erstellt);
   });
+  it('Verstecken bleibt beim Umbenennen und Färben erhalten und lässt sich zurücknehmen', async () => {
+    await standardRubrikenAnlegen(d);
+    const r = await rubrikSpeichern({ name: 'Reisen', farbe: '#112233', versteckt: true }, undefined, d);
+    expect(r.versteckt).toBe(true);
+    const umbenannt = await rubrikSpeichern({ name: 'Ferien', farbe: '#445566' }, r.id, d);
+    expect(umbenannt.versteckt).toBe(true);
+    const sichtbar = await rubrikSpeichern({ name: 'Ferien', farbe: '#445566', versteckt: false }, r.id, d);
+    expect('versteckt' in sichtbar).toBe(false);
+  });
   it('Ordnen setzt die Plätze und fasst Unveränderte nicht an', async () => {
     await standardRubrikenAnlegen(d);
     const [a, b, c] = sortiereRubriken(await alleRubrikenRoh(d));

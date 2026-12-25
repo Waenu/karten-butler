@@ -64,7 +64,7 @@
     type Thema,
   } from './lib/einstellungen';
   import { kodiere, plaetze } from './lib/startleiste';
-  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR } from './lib/variante';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
   import Rubrikformular from './components/Rubrikformular.svelte';
@@ -336,6 +336,16 @@
     await laden();
     zurueck();
   }
+  /** Aus dem Reiter «Kacheln»: speichert und lädt neu, bleibt in den Einstellungen */
+  async function kachelSpeichern(e: RubrikEntwurf, id?: string): Promise<Rubrik> {
+    const r = await rubrikSpeichern(e, id);
+    await laden();
+    return r;
+  }
+  async function kachelLoeschen(id: string) {
+    await rubrikLoeschen(id);
+    await laden();
+  }
   async function rubrikWeg(id: string) {
     await rubrikLoeschen(id);
     await laden();
@@ -505,7 +515,7 @@
   {:else if RUBRIKEN_SICHTBAR}
     <Startseite
       {kopfName}
-      {rubriken}
+      rubriken={KACHELREITER_SICHTBAR ? rubriken.filter((r) => !r.versteckt) : rubriken}
       {karten}
       {zahlen}
       ohneRubrik={zahlen[OHNE_RUBRIK] ?? 0}
@@ -569,6 +579,12 @@
         onStart={setzeStart}
         {rueckmeldung}
         onRueckmeldung={setzeRueckmeldungWahl}
+        {zahlen}
+        meineFarben={farbenListe}
+        onMerken={farbeBehalten}
+        onVergessen={farbeEntfernen}
+        onKachelSpeichern={kachelSpeichern}
+        onKachelLoeschen={kachelLoeschen}
         onRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
         onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
         onSicherung={() => gehe({ art: 'sicherung' })}

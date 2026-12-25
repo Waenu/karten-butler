@@ -63,9 +63,11 @@ export interface Rubrik {
   erstellt: number;
   geaendert: number;
   geloescht: number | null;
+  /** Kachel auf der Startseite ausgeblendet (0.29.0.0). Die Karten bleiben erreichbar. */
+  versteckt?: boolean;
 }
 
-export type RubrikEntwurf = Pick<Rubrik, 'name' | 'farbe'>;
+export type RubrikEntwurf = Pick<Rubrik, 'name' | 'farbe' | 'versteckt'>;
 
 /** Feste Kennungen: Auf jedem Gerät dieselben, damit der Abgleich keine doppelten Rubriken erzeugt. */
 export const STANDARD_RUBRIKEN: readonly Pick<Rubrik, 'id' | 'name' | 'farbe'>[] = [
@@ -351,6 +353,8 @@ export async function rubrikSpeichern(entwurf: RubrikEntwurf, id?: string, d: Ka
     geaendert: jetzt,
     geloescht: null,
   };
+  const versteckt = entwurf.versteckt ?? bisher?.versteckt;
+  if (versteckt) rubrik.versteckt = true;
   await d.rubriken.put(rubrik);
   return rubrik;
 }

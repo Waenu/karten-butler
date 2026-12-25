@@ -1,8 +1,9 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { KACHELREITER_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
-  import type { Rubrik } from '../lib/db';
+  import type { Rubrik, RubrikEntwurf } from '../lib/db';
+  import Kachelreiter from './Kachelreiter.svelte';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
@@ -45,6 +46,12 @@
     onAnsicht,
     onSpalten,
     onKnopf,
+    zahlen,
+    meineFarben,
+    onMerken,
+    onVergessen,
+    onKachelSpeichern,
+    onKachelLoeschen,
     onRubrik,
     onNeueRubrik,
     onSicherung,
@@ -90,6 +97,12 @@
     onAnsicht: (a: KartenAnsicht) => void;
     onSpalten: (n: 2 | 3) => void;
     onKnopf: (id: KnopfId) => void;
+    zahlen: Record<string, number>;
+    meineFarben: string[];
+    onMerken: (hex: string) => void | Promise<void>;
+    onVergessen: (hex: string) => void | Promise<void>;
+    onKachelSpeichern: (e: RubrikEntwurf, id?: string) => Promise<Rubrik>;
+    onKachelLoeschen: (id: string) => void | Promise<void>;
     onRubrik: (id: string) => void;
     onNeueRubrik: () => void;
     onSicherung: () => void;
@@ -208,6 +221,10 @@
     </div>
   {/snippet}
 {#snippet inhaltKacheln()}
+  {#if KACHELREITER_SICHTBAR}
+    <p class="hilfe">Kachel antippen, dann Name, Sichtbarkeit und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>
+    <Kachelreiter {rubriken} {zahlen} {meineFarben} {onMerken} {onVergessen} onSpeichern={onKachelSpeichern} onLoeschen={onKachelLoeschen} />
+  {:else}
     <p class="hilfe">Tippen: Name und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>
     <ul class="rubriken">
       {#each rubriken as r (r.id)}
@@ -220,6 +237,7 @@
       {/each}
     </ul>
     <button class="knopf haupt voll" onclick={onNeueRubrik}>＋ Neue Rubrik</button>
+  {/if}
   {/snippet}
 {#snippet inhaltKnoepfe()}
     <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. Neben jedem Schalter steht ein Haus-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht. «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
