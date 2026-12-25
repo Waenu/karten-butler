@@ -27,6 +27,7 @@
   })();
 
   // ---- Backup erstellen ----
+  import PasswortFeld from './PasswortFeld.svelte';
   import { ladePwHinweis, speicherePwHinweis } from '../lib/geraet';
   let hinweisEin = $state(ladePwHinweis());
   let pw1 = $state('');
@@ -322,11 +323,11 @@
   <form onsubmit={(e) => { e.preventDefault(); void sichern('datei'); }}>
     <label>
       <span>Passwort (mindestens {MIN_PASSWORT} Zeichen)</span>
-      <input type={zeigen ? 'text' : 'password'} bind:value={pw1} autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+      <PasswortFeld bind:wert={pw1} bind:zeigen beschriftung="Passwort (mindestens 10 Zeichen)" />
     </label>
     <label>
       <span>Passwort wiederholen</span>
-      <input type={zeigen ? 'text' : 'password'} bind:value={pw2} autocomplete="new-password" autocapitalize="off" spellcheck="false" />
+      <PasswortFeld bind:wert={pw2} bind:zeigen beschriftung="Passwort wiederholen" />
     </label>
     <label>
       <span>Name der Sicherung (freiwillig, kommt in den Dateinamen)</span>
@@ -337,7 +338,6 @@
       <input type="text" bind:value={hinweisEin} maxlength={MAX_HINWEIS} autocomplete="off" data-pwhinweis placeholder="z. B. Strasse der Kindheit plus Jahr" />
     </label>
     <p class="klein" data-pwhinweis-info>Der Hinweis steht <strong>lesbar</strong> im Kopf der Sicherungsdatei und wird auf diesem Gerät gemerkt, nicht im Backup-Hub. Schreib nie das Passwort selbst oder Teile davon hinein, nur eine Erinnerungshilfe.</p>
-    <label class="reihe"><input type="checkbox" bind:checked={zeigen} /> <span>Passwort anzeigen</span></label>
     <div class="aktionen">
       <button class="knopf haupt" type="submit" disabled={sichereLaeuft}>{sichereLaeuft ? 'Verschlüsselt …' : 'Als Datei speichern'}</button>
       {#if kannTeilen}
@@ -397,7 +397,7 @@
   {/if}
   <label>
     <span>Passwort der Datei</span>
-    <input type="password" bind:value={pwI} autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <PasswortFeld bind:wert={pwI} bind:zeigen beschriftung="Passwort der Datei" />
   </label>
   <div class="aktionen">
     <button class="knopf haupt" type="button" disabled={liestLaeuft} onclick={pruefen}>{liestLaeuft && !plan ? 'Entschlüsselt …' : 'Prüfen'}</button>

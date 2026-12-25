@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.14.1.0 (2026-12-25): Passwortfeld mit Auge und kurzer Buchstabenanzeige
+
+Art: funktionelle Änderung (direkt in der normalen App)
+
+- Die Passwortfelder der Sicherung (Passwort, Wiederholung, Passwort der Datei) haben rechts ein **Auge**: Tippen macht das Passwort ganz sichtbar, nochmals Tippen verbirgt es. Das Auge gilt für alle drei Felder zugleich.
+- Ist es verborgen, erscheint beim Tippen **jeder Buchstabe kurz** (etwa 1 Sekunde), danach wird er zum Punkt, wie bei Handy-Tastaturen. Löschen, Einfügen mitten im Text und Einfügen aus der Zwischenablage funktionieren.
+- Das Feld ist ein Textfeld mit eigener Maskierung: Der Passwort-Manager des Browsers bietet dort nichts an, Autokorrektur und Grossschreiben sind aus.
+
+Geprüft: Typprüfung, 173 Unit-Tests (Maskierung, Tippen, Löschen, Einfügen in der Mitte, Umlaute), Browser (Buchstabe kurz sichtbar, dann Punkt, Auge macht alles sichtbar, Löschen, alle älteren Suiten).
+
+Nicht geprüft: echte Handy-Tastatur auf Samsung Internet (Android-Tastaturen mit Vorschlägen und Wortvervollständigung können die Eingabe anders melden als der Browser-Test), Bildschirmleser.
+
 ## 0.14.0.0 (2026-12-25): Passwort-Hinweis für die Sicherung
 
 Art: neue Funktion (Wänu: «mache es», «pushe übernimm»: direkt in der normalen App)

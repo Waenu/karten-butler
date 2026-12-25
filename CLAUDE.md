@@ -51,6 +51,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.12.1.0 | Karte automatisch einpassen, Trapezkorrektur (fertig) |
 | 0.13.0.0 | Schriftgrösse in Prozent mit Vorschau, Reiter «Startseite» mit Haus-Schaltern; **alle Funktionen in die normale App übernommen** (Wänu, 2026-12-24) |
 | 0.14.0.0 | Passwort-Hinweis für die Sicherung (Dateikopf und Gerät; fertig, in der normalen App) |
+| 0.14.1.0 | Passwortfeld mit Auge und kurzer Anzeige jedes Buchstabens (fertig, in der normalen App) |
 | 0.15.0.0 | Strichcode mit der Kamera scannen (wo der Browser es kann) |
 | 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar. Vorher PRF-Prüfung für Fingerabdruck auf Wänus Handy. Mastercard ohne CVC, ID-Kopie |
 
