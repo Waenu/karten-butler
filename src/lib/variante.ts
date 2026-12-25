@@ -29,3 +29,6 @@ export const ECHT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «
 export const ARTEN_SICHTBAR: boolean = TESTVERSION;
 /** Verschieben des Kartenfotos mit Pfeilknöpfen (0.19.0.0): zuerst nur in der Testversion. */
 export const VERSCHIEBEN_SICHTBAR: boolean = TESTVERSION;
+
+/** Komfort-Entsperren des Tresors mit der Handy-Sperre (0.20.0.0): zuerst nur in der Testversion. */
+export const KOMFORT_SICHTBAR: boolean = TESTVERSION;

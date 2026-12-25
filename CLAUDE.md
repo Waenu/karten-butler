@@ -57,6 +57,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.17.0.0 | Kartenfotos in echter Grösse mit Eichschieber (fertig, normale App) |
 | 0.18.0.0 | Drive-Hub-Knopf und Abschnitt entfernt, Hub-Daten werden vom Gerät gelöscht (fertig, normale App) |
 | 0.19.0.0 | Kartenart Bankkarte (Nummer, Name, Bank, Debit/Kredit mit i-Button, Ablauf, CVC, IBAN, Kartenservice, immer gesperrt) und Führerausweis (Kategorien mit i-Button), Pfeilknöpfe im Foto-Editor, Sicherung Format 6 (fertig, nur Testversion). Offen: Auto-Einpassung verbessern (Beispielbild nötig) |
+| 0.20.0.0 | Tresor mit der Handy-Sperre entsperren (Komfort, kein echter Schlüssel, da PRF auf Wänus Handy fehlt: Samsung Internet und Chrome getestet 2026-12-25; fertig, nur Testversion) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Code in `src/lib/hub/` ist ungenutzt.
 
@@ -70,7 +71,7 @@ Wänu gibt seine Karten (etwa 10 bis 50) selbst von Hand ein, sobald 0.2.0.0 mit
 
 - Annahme: Technik wie Max Butler (Svelte, TypeScript, Vite, GitHub Pages). Nicht bestätigt, Wänu sagte «alles andere ist egal».
 - Catima-Import: gestrichen. Falls er später kommt, ist das Exportformat ungeprüft (das ZIP ist AES-verschlüsselt, laut Dateinamen mit `catima.csv` und PNG-Bildern pro Karte).
-- Ob WebAuthn mit der PRF-Erweiterung auf Wänus Handy einen Schlüssel liefert, ist ungeprüft. Sonst schützt der Fingerabdruck nur die Anzeige.
+- WebAuthn mit PRF liefert auf Wänus Handy keinen Schlüssel (Samsung Internet und Chrome getestet, 2026-12-25). Darum nur Komfort-Entsperren mit der Handy-Sperre (0.20.0.0), das Passwort bleibt der echte Schlüssel.
 - Eine Screenshot-Sperre ist als PWA nicht machbar (nur native Apps).
 - Ob der Abgleich später direkt per WLAN (WebRTC) laufen soll, ist offen. Zuerst Datei.
 

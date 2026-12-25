@@ -50,7 +50,7 @@ export function pruefeTresorPasswort(pw: string): string | null {
 
 async function leite(pw: string, salt: Uint8Array<ArrayBuffer>, iter: number): Promise<CryptoKey> {
   const roh = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, roh, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, roh, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
 }
 
 export async function verschluesselText(key: CryptoKey, id: string, text: string): Promise<string> {
@@ -199,4 +199,20 @@ export function entscheideTresor(lokal: TresorDaten | null, fremd: TresorDaten |
   if (fremdeGesperrte === 0) return { art: 'behalten' };
   if (lokaleGesperrte === 0) return { art: 'uebernehmen' };
   return { art: 'fehler', meldung: 'Dieses Gerät und die Datei haben verschiedene Tresor-Passwörter mit gesperrten Karten. Das lässt sich nicht mischen. Entsperre die gesperrten Karten auf einem der beiden Geräte (Karte bearbeiten, Sperre aus), mache eine neue Sicherung und lies sie dann ein.' };
+}
+
+/** Rohbytes des Tresor-Schlüssels (nur für das Komfort-Entsperren, siehe komfort.ts) */
+export async function exportiereSchluessel(key: CryptoKey): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await crypto.subtle.exportKey('raw', key));
+}
+export async function importiereSchluessel(roh: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
+  return crypto.subtle.importKey('raw', roh, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+/** Prüft, ob ein Schlüssel zu diesem Tresor gehört (entschlüsselt den Prüftext) */
+export async function schluesselPasst(daten: TresorDaten, key: CryptoKey): Promise<boolean> {
+  try {
+    return (await entschluesselText(key, daten.id, daten.pruef)) === PRUEFTEXT;
+  } catch {
+    return false;
+  }
 }

@@ -1,4 +1,6 @@
 import { tresorLesen, tresorSchreiben } from './db';
+import { komfortAus, komfortEinrichten, komfortGilt, komfortOeffnen } from './komfort';
+import { KOMFORT_SICHTBAR } from './variante';
 import { erzeugeTresor, oeffneTresor, type TresorDaten } from './tresor';
 
 /**
@@ -13,6 +15,8 @@ class Sitzung {
   daten = $state<TresorDaten | null>(null);
   key = $state<CryptoKey | null>(null);
   dialog = $state<Dialog | null>(null);
+  /** Komfort-Entsperren mit der Handy-Sperre ist für diesen Tresor eingeschaltet */
+  komfort = $state(false);
   private wartende: ((r: { key: CryptoKey; id: string } | null) => void)[] = [];
   private timer: ReturnType<typeof setTimeout> | undefined;
   private weg: number | null = null;
@@ -23,6 +27,40 @@ class Sitzung {
 
   async laden(): Promise<void> {
     this.daten = await tresorLesen();
+    this.komfort = KOMFORT_SICHTBAR && (await komfortGilt(this.daten));
+  }
+
+  /** Schaltet das Komfort-Entsperren ein (Tresor muss offen sein) oder aus. Gibt eine Fehlermeldung oder null. */
+  async schalteKomfort(an: boolean): Promise<string | null> {
+    try {
+      if (!an) {
+        await komfortAus();
+        this.komfort = false;
+        return null;
+      }
+      if (!this.daten || !this.key) return 'Der Tresor muss offen sein. Öffne zuerst eine gesperrte Karte.';
+      await komfortEinrichten(this.daten, this.key);
+      this.komfort = true;
+      return null;
+    } catch (e) {
+      return e instanceof DOMException && e.name === 'NotAllowedError' ? 'Die Handy-Sperre wurde nicht bestätigt. Nichts eingeschaltet.' : e instanceof Error ? e.message : 'Das Einschalten ist fehlgeschlagen.';
+    }
+  }
+
+  /** Entsperren mit der Handy-Sperre aus dem Dialog */
+  async komfortEntsperren(): Promise<void> {
+    if (!this.dialog || !this.daten) return;
+    this.dialog.laeuft = true;
+    this.dialog.fehler = '';
+    const key = await komfortOeffnen(this.daten);
+    if (!this.dialog) return;
+    if (!key) {
+      this.dialog.fehler = 'Handy-Sperre nicht bestätigt. Du kannst das Passwort eintippen.';
+      this.dialog.laeuft = false;
+      return;
+    }
+    this.key = key;
+    this.fertig({ key, id: this.daten.id });
   }
 
   /** Nach dem Einlesen einer Sicherung mit anderem Tresor: Schlüssel verwerfen, Daten neu lesen */

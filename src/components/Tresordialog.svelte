@@ -57,6 +57,9 @@
       {:else}
         <h2>Tresor entsperren</h2>
         {#if tresor.daten?.hinweis}<p class="klein" data-tresorhinweis-anzeige>Hinweis: <strong>{tresor.daten.hinweis}</strong></p>{/if}
+        {#if tresor.komfort}
+          <button class="knopf haupt" type="button" disabled={d.laeuft} onclick={() => void tresor.komfortEntsperren()} data-komfort>Mit Handy-Sperre entsperren</button>
+        {/if}
         <label>
           <span>Tresor-Passwort</span>
           <PasswortFeld bind:wert={pw} bind:zeigen beschriftung="Tresor-Passwort" />

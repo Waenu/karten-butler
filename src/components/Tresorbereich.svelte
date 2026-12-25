@@ -5,6 +5,8 @@
   import { tresor } from '../lib/tresorSitzung.svelte';
   import { pruefePrf, type PrfErgebnis } from '../lib/prf';
   import { MAX_HINWEIS } from '../lib/backup';
+  import { komfortNeuVerpacken, webauthnDa } from '../lib/komfort';
+  import { KOMFORT_SICHTBAR } from '../lib/variante';
 
   let { onAktualisiert }: { onAktualisiert: () => void | Promise<void> } = $props();
 
@@ -50,6 +52,7 @@
       await kartenSchreiben(r.karten);
       await tresorSchreiben(r.daten);
       tresor.setze(r.daten, r.key);
+      if (tresor.komfort) await komfortNeuVerpacken(r.daten, r.key);
       meldung = `Passwort geändert, ${r.karten.length} gesperrte ${r.karten.length === 1 ? 'Karte' : 'Karten'} neu verschlüsselt.`;
       aendern = false;
       alt = neu = neu2 = hinweis = '';
@@ -59,6 +62,11 @@
     } finally {
       laeuft = false;
     }
+  }
+
+  let komfortMeldung = $state('');
+  async function komfortSchalten(an: boolean) {
+    komfortMeldung = (await tresor.schalteKomfort(an)) ?? (an ? 'Eingeschaltet. Beim Entsperren erscheint «Mit Handy-Sperre entsperren».' : 'Ausgeschaltet. Ab jetzt nur noch mit dem Passwort.');
   }
 
   async function testen() {
@@ -93,6 +101,26 @@
         <label><span>Neuer Hinweis (freiwillig)</span><input type="text" bind:value={hinweis} maxlength={MAX_HINWEIS} autocomplete="off" /></label>
         <button class="knopf haupt" type="submit" disabled={laeuft} data-tresor-speichern>{laeuft ? 'Verschlüsselt neu …' : 'Passwort ändern'}</button>
       </form>
+    {/if}
+    {#if KOMFORT_SICHTBAR}
+      <div class="komfort" data-komfortbereich>
+        <h3>Mit Handy-Sperre entsperren</h3>
+        <p class="hilfe">
+          Fingerabdruck, Gesicht, PIN oder Muster deines Handys entsperren den Tresor, ohne das Passwort einzutippen. Das ist nur eine Türsperre der
+          App: Der Browser liefert aus der Handy-Sperre keinen Schlüssel (der Test zeigt: PRF fehlt). Wer den App-Speicher gezielt ausliest
+          (Schadsoftware, Root), kommt daran vorbei. Die Sicherungsdatei kennt nur das Passwort. Gilt nur auf diesem Handy.
+        </p>
+        {#if !webauthnDa()}
+          <p class="fehler">Dieser Browser bietet die Handy-Sperre für Web-Apps nicht an.</p>
+        {:else if tresor.komfort}
+          <p class="ok" data-komfortstatus>Eingeschaltet.</p>
+          <button class="knopf" onclick={() => void komfortSchalten(false)} data-komfort-aus>Ausschalten</button>
+        {:else}
+          <button class="knopf" disabled={!tresor.offen} onclick={() => void komfortSchalten(true)} data-komfort-an>Einschalten</button>
+          {#if !tresor.offen}<p class="hilfe">Zum Einschalten muss der Tresor offen sein: Öffne zuerst eine gesperrte Karte.</p>{/if}
+        {/if}
+        {#if komfortMeldung}<p class="hilfe" role="status" data-komfortmeldung>{komfortMeldung}</p>{/if}
+      </div>
     {/if}
     {#if fehler}<p class="fehler" role="alert">{fehler}</p>{/if}
     {#if meldung}<p class="ok" role="status">{meldung}</p>{/if}
@@ -154,6 +182,10 @@
   .fehler {
     margin: 0;
     color: var(--fehler, #b3261e);
+  }
+  .komfort {
+    display: grid;
+    gap: 8px;
   }
   .ok {
     margin: 0;

@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.20.0.0 (2026-12-25): Tresor mit der Handy-Sperre entsperren
+
+Art: neue Funktion (nur Testversion, Schalter `KOMFORT_SICHTBAR` in `variante.ts`, bis Wänus «übernehmen»)
+
+- Der Fingerabdruck-Test (0.16.0.0) zeigte auf Wänus Handy: Samsung Internet und Chrome liefern **keinen Schlüssel** aus der Handy-Sperre (PRF fehlt). Ein echter Fingerabdruck-Schlüssel ist dort nicht möglich.
+- Darum **Komfort-Entsperren**: Einstellungen → Info → Tresor → «Mit Handy-Sperre entsperren» → Einschalten (der Tresor muss offen sein). Danach bietet der Entsperr-Dialog den Knopf **«Mit Handy-Sperre entsperren»**. Welche Sperre abgefragt wird (Fingerabdruck, Gesicht, PIN oder Muster), bestimmt dein Handy.
+- Technik: Der Tresor-Schlüssel wird mit einem geräteeigenen, nicht auslesbaren Schlüssel verpackt und nur auf diesem Handy abgelegt (Datenbank Version 7). Die Handy-Sperre wird per WebAuthn mit Benutzerprüfung verlangt. Nie in der Sicherungsdatei. «Passwort ändern» verpackt den neuen Schlüssel von selbst neu, ein anderer Tresor (zum Beispiel nach einem Abgleich) schaltet das Komfort-Entsperren aus.
+- **Schwäche, offen gesagt:** Das ist eine Türsperre der App. Wer den App-Speicher gezielt ausliest (Schadsoftware, Root), kommt am verpackten Schlüssel vorbei. Das Passwort bleibt der eigentliche Schutz (und der einzige für die Sicherungsdatei). Ausschalten jederzeit mit «Ausschalten».
+- Der Tresor-Schlüssel ist im Arbeitsspeicher jetzt auslesbar (nötig zum Verpacken), er verlässt die App nie.
+
+Geprüft: Typprüfung, 198 Unit-Tests, Browser mit virtuellem WebAuthn-Gerät: Einschalten, Entsperren ohne Passwort, «nicht bestätigt» lässt die Karte zu, Passwort geht weiter, nach «Passwort ändern» geht die Handy-Sperre weiter, Ausschalten.
+
+Nicht geprüft: dein echtes Handy mit Samsung Internet (ob der Dialog dort mit Fingerabdruck, Gesicht oder PIN erscheint und der Schlüssel überlebt), Verhalten nach Browser-Updates oder Wechsel der Handy-Sperre (dann geht das Passwort).
+
 ## 0.19.0.0 (2026-12-25): Bankkarte, Führerausweis, Verschieben mit Pfeilen
 
 Art: neue Funktion (nur Testversion: Schalter `ARTEN_SICHTBAR` und `VERSCHIEBEN_SICHTBAR` in `variante.ts`, bis Wänus «übernehmen»)

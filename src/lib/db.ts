@@ -123,6 +123,15 @@ export interface Schnappschuss {
 /** Der Tresor in der Datenbank: höchstens ein Eintrag mit dem festen Schlüssel «tresor» */
 export type TresorDatensatz = TresorDaten & { schluessel: 'tresor' };
 
+/** Komfort-Entsperren: WebAuthn-Kennung, geräteeigener nicht auslesbarer Schlüssel und der damit verpackte Tresor-Schlüssel */
+export interface KomfortDatensatz {
+  schluessel: 'komfort';
+  tresorId: string;
+  credId: ArrayBuffer;
+  geraeteKey: CryptoKey;
+  verpackt: string;
+}
+
 export class KartenDb extends Dexie {
   schnappschuss!: Table<Schnappschuss, string>;
   karten!: Table<Karte, string>;
@@ -130,6 +139,7 @@ export class KartenDb extends Dexie {
   rubriken!: Table<Rubrik, string>;
   farben!: Table<MeineFarbe, string>;
   tresor!: Table<TresorDatensatz, string>;
+  komfort!: Table<KomfortDatensatz, string>;
   constructor(name: string) {
     super(name);
     this.version(1).stores({ karten: 'id, geaendert' });
@@ -153,6 +163,8 @@ export class KartenDb extends Dexie {
     this.version(5).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex' });
     // Version 6 (0.16.0.0): Tresor für gesperrte Karten (höchstens ein Eintrag, Kennung 'tresor').
     this.version(6).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex', tresor: 'schluessel' });
+    // Version 7 (0.20.0.0): Komfort-Entsperren mit der Handy-Sperre, nur auf diesem Gerät (nie in der Sicherung).
+    this.version(7).stores({ karten: 'id, geaendert', meta: 'key', rubriken: 'id, geaendert', schnappschuss: 'id', farben: 'hex', tresor: 'schluessel', komfort: 'schluessel' });
   }
 }
 
