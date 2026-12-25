@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.26.0.0 (2026-12-25): Übernommen in die normale App
+
+Art: Übernahme (Wänu 2026-12-25: «7 ja, 8 ja»)
+
+- Aus der Testversion in die normale App übernommen: Sortierung «Häufig», Miniatur-Ansicht (jetzt die Vorgabe beim Öffnen einer Rubrik), Sortierung «Alle Rubriken», verwischtes Vorschaubild gesperrter Karten, Suchfeld wahlweise oben oder unten (Zeile «Suche» im Reiter «Startseite»).
+- Die normale App liest und schreibt damit auch Sicherungen im Format 7 (nur wenn eine gesperrte Karte ein Vorschaubild hat, sonst weiter Format 6).
+- Aufgeräumt: die ungenutzte Funktion `ohneFotos()` (gehörte zum gelöschten Hub) samt zwei Tests entfernt.
+
+Geprüft: siehe unten (Typprüfung, Unit-Tests, Browser-Suiten gegen die normale App).
+
+Nicht geprüft: auf deinem Handy; die normale App behält ihre eigene Datenbank, bestehende Karten bleiben unverändert.
+
 ## 0.25.0.0 (2026-12-25): Suchfeld wahlweise unten
 
 Art: neue Funktion (nur Testversion, Schalter `SUCHE_UNTEN_SICHTBAR` in `variante.ts`; Wänu: «Karte suchen muss wahlweise auch unten verfügbar sein, als Lupe oder wie im Bild, gemäss Einstellung»)

@@ -37,7 +37,8 @@ describe('Sortierung', () => {
   it('der Sortierknopf läuft im Kreis', () => {
     expect(naechste(SORTIERUNGEN, 0).id).toBe(1);
     expect(naechste(SORTIERUNGEN, 1).id).toBe(2);
-    expect(naechste(SORTIERUNGEN, 2).id).toBe(0);
+    expect(naechste(SORTIERUNGEN, 2).id).toBe(3);
+    expect(naechste(SORTIERUNGEN, 4).id).toBe(0);
     expect(naechste(ALLE, 2).id).toBe(3);
     expect(naechste(ALLE, 3).id).toBe(4);
     expect(naechste(ALLE, 4).id).toBe(0);

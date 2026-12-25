@@ -63,6 +63,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.23.0.0 | Miniatur-Ansicht der Rubrik: zwei Karten pro Zeile, Kartenname als Titel mit Umbruch, gesperrte Karten als unscharfe Fläche (fertig, Testversion; ab 0.23.1.0 die Vorgabe beim Öffnen einer Rubrik). Noch geplant (Wänu 2026-12-25): Seiten mit selbst vergebenem Titel und Zuordnung pro Karte (Entscheid A), Einzelansicht (Hochformat Vorderseite oben/Rückseite unten in voller Breite, Querformat volle Kartengrösse mit Wischen, weitere Seiten Strichcode und Notiz; als Option), Tippen auf gesperrte Karte öffnet Entsperr-Dialog |
 | 0.24.0.0 | Verwischtes Vorschaubild gesperrter Karten (24 × 15 Punkte, unverschlüsselt, Sicherung Format 7 nur bei Bedarf), Sortierung «Alle Rubriken» (fertig, Testversion). Die Lupe gibt es schon (Einstellungen → Knöpfe → Suche) |
 | 0.25.0.0 | Suchfeld wahlweise unten, ein Knopf mit vier Möglichkeiten (Feld oben, Feld unten, Lupe mit Feld oben, Lupe mit Feld unten; fertig, Testversion) |
+| 0.26.0.0 | Häufig, Miniaturen, Alle Rubriken, Vorschaubild und Suche unten in die normale App übernommen (Wänu 2026-12-25), `ohneFotos()` entfernt (fertig, normale App) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Hub-Code (`src/lib/hub/`) ist am 2026-12-25 auf Wänus Ja gelöscht (0.21.0.1).
 

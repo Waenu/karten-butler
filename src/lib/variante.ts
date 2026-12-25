@@ -34,13 +34,13 @@ export const VERSCHIEBEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (W�
 export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 
 /** Sortierung «Häufig» mit Aufrufzähler (0.22.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const HAEUFIG_SICHTBAR: boolean = TESTVERSION;
+export const HAEUFIG_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
 
 /** Miniatur-Ansicht der Karten mit Foto und Titel (0.23.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const MINIATUR_SICHTBAR: boolean = TESTVERSION;
+export const MINIATUR_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
 
 /** Sortierung «Alle Rubriken» und Vorschaubild gesperrter Karten (0.24.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const ALLE_RUBRIKEN_SICHTBAR: boolean = TESTVERSION;
+export const ALLE_RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
 
 /** Suchfeld wahlweise unten (0.25.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const SUCHE_UNTEN_SICHTBAR: boolean = TESTVERSION;
+export const SUCHE_UNTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)

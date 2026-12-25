@@ -14,7 +14,6 @@ import {
   pruefeRubrik,
   verschluesseleInhalt,
   verschluessle,
-  ohneFotos,
   fotosBehalten,
   schemaFuer,
 } from './backup';
@@ -343,12 +342,6 @@ describe('Fotos (Format 4)', () => {
     const k = karte('aaaaaaaa', 1, { foto1: 'javascript:alert(1)' });
     await expect(entschluessle(await verschluessle([k], PW, ITER), PW)).rejects.toThrow(BackupFehler);
   });
-  it('ohneFotos entfernt beide Fotos, sonst nichts', () => {
-    const k = karte('aaaaaaaa', 1, { foto1: FOTO, foto2: FOTO });
-    const o = ohneFotos([k])[0]!;
-    expect('foto1' in o || 'foto2' in o).toBe(false);
-    expect(o.name).toBe(k.name);
-  });
   it('fotosBehalten: eigenes Foto bleibt, wenn die fremde Karte keins hat', () => {
     const lokal = karte('aaaaaaaa', 1, { foto1: FOTO });
     const fremd = karte('aaaaaaaa', 9, { name: 'Neuer Name' });
@@ -408,15 +401,6 @@ describe('Tresor in der Sicherung (Format 5)', () => {
     expect(innen.karten[0]!.gesperrt).toBe(k.gesperrt);
     expect(innen.karten[0]!.gesperrtFotos).toBe(k.gesperrtFotos);
     expect(innen.karten[0]!.nummer).toBe('');
-  });
-  it('ohneFotos entfernt auch die verschlüsselten Fotos', async () => {
-    const t = await erzeugeTresor('ein-langes-passwort-2026', '', 1000);
-    const db = new KartenDb('bk-tresor-' + Math.random());
-    const k = await karteSpeichern(await sperreEntwurf({ name: 'x', nummer: '1', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', foto1: 'data:image/jpeg;base64,/9j/4AAQ' }, t.key, t.daten.id), undefined, db);
-    expect(k.gesperrtFotos).toBeTruthy();
-    const [o] = ohneFotos([k]);
-    expect(o!.gesperrtFotos).toBeUndefined();
-    expect(o!.gesperrt).toBe(k.gesperrt);
   });
   it('eine gesperrte Karte mit Klartext-Nummer wird abgelehnt', () => {
     const ok = { id: 'karte-1234', name: 'x', nummer: '', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', position: 0, zuletzt: 0, erstellt: 1, geaendert: 1, geloescht: null, gesperrt: 'v1.AAAAAAAAAAAAAAAA.AAAA' };

@@ -220,14 +220,6 @@ function istFoto(x: unknown): boolean {
   return typeof x === 'string' && x.length <= MAX_FOTO && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x);
 }
 
-/** Karten ohne Fotos, für den Drive-Hub (Fotos bleiben auf dem Handy und in der Sicherungsdatei). */
-export function ohneFotos(karten: readonly Karte[]): Karte[] {
-  return karten.map((k) => {
-    const { foto1: _1, foto2: _2, gesperrtFotos: _3, ...rest } = k;
-    return rest;
-  });
-}
-
 /** Beim Einlesen: Hat die fremde Karte kein Foto (Sicherung vom Hub), bleibt das eigene Foto erhalten. */
 export function fotosBehalten(schreiben: readonly Karte[], lokal: readonly Karte[]): Karte[] {
   const hier = new Map(lokal.map((k) => [k.id, k] as const));
