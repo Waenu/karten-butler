@@ -1,6 +1,7 @@
 import { tresorLesen, tresorSchreiben } from './db';
 import { komfortAus, komfortEinrichten, komfortGilt, komfortOeffnen, webauthnDa } from './komfort';
-import { KOMFORT_AUTO_SICHTBAR, KOMFORT_SICHTBAR } from './variante';
+import { KOMFORT_AUTO_SICHTBAR, KOMFORT_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR } from './variante';
+import { ladeKomfortSofort } from './sicherheitEinst';
 import { ladeKomfortNichtMehr, speichereKomfortNichtMehr } from './geraet';
 import { erzeugeTresor, oeffneTresor, type TresorDaten } from './tresor';
 
@@ -114,7 +115,7 @@ class Sitzung {
       if (!this.dialog) {
         this.dialog = { modus: this.daten ? 'entsperren' : 'einrichten', fehler: '', laeuft: false };
         // Mit Handy-Sperre gleich fragen, das Passwort bleibt darunter als Ausweg
-        if (KOMFORT_AUTO_SICHTBAR && this.daten && this.komfort) void this.komfortEntsperren();
+        if (KOMFORT_AUTO_SICHTBAR && this.daten && this.komfort && (!SICHERHEIT_OPTIONEN_SICHTBAR || ladeKomfortSofort())) void this.komfortEntsperren();
       }
     });
   }

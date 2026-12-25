@@ -1,11 +1,12 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { KACHELREITER_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex } from '../lib/farben';
   import Farbmischer from './Farbmischer.svelte';
   import Kachelreiter from './Kachelreiter.svelte';
+  import Sicherheitsoptionen from './Sicherheitsoptionen.svelte';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
   import { BACKUP_SICHTBAR } from '../lib/variante';
@@ -308,6 +309,7 @@
 {#snippet inhaltSicherheit()}
     <p class="hilfe">Tresor und Handy-Sperre. Gesperrte Karten sind mit einem gemeinsamen Passwort verschlüsselt. Die Handy-Sperre (Fingerabdruck, Gesicht, PIN oder Muster) öffnet den Tresor ohne Passwort.</p>
     <Tresorbereich onAktualisiert={onTresorGeaendert} />
+    {#if SICHERHEIT_OPTIONEN_SICHTBAR}<Sicherheitsoptionen onAktualisiert={onTresorGeaendert} />{/if}
   {/snippet}
 
 {#snippet bereich(id: string)}

@@ -1,3 +1,4 @@
+import { VORSCHAU_STUFEN } from './sicherheitEinst';
 /**
  * Fotos der Karten (0.10.0.0): Das Bild wird auf dem Handy verkleinert (längste Seite höchstens 2400 Punkte, JPEG; das spätere Kartenfoto im Editor ist 1011 × 638 Punkte gross) und als
  * Daten-Adresse in der Karte gespeichert. Es verlässt das Handy nur in der verschlüsselten Sicherungsdatei.
@@ -233,32 +234,40 @@ export function entzerre(
   }
 }
 
-/** Grösse des Vorschaubilds gesperrter Karten (Punkte). Bewusst so klein, dass keine Schrift und keine Zahl erkennbar bleibt. */
-export const VORSCHAU_B = 24;
-export const VORSCHAU_H = 15;
+/** Grösse des Vorschaubilds gesperrter Karten: siehe `VORSCHAU_STUFEN` (Stufe 0 = 24 x 15, wie seit 0.24.0.0). */
+const MAX_VORSCHAU_ZEICHEN = 3900;
 
-/** Rechnet ein Kartenfoto zu einem winzigen JPEG herunter (0.24.0.0). Ohne Browser (Tests) oder bei einem Fehler: undefined. */
-export async function erzeugeVorschau(url: string): Promise<string | undefined> {
+/**
+ * Rechnet ein Kartenfoto zu einem kleinen JPEG herunter (0.24.0.0, Stufen ab 0.31.0.0). Passt es nicht unter die Grenze der Sicherung
+ * (4000 Zeichen), wird die Qualität gesenkt, dann die nächstkleinere Stufe genommen. Ohne Browser (Tests) oder bei einem Fehler: undefined.
+ */
+export async function erzeugeVorschau(url: string, stufe = 0): Promise<string | undefined> {
   if (typeof document === 'undefined' || typeof createImageBitmap === 'undefined') return undefined;
   try {
     const blob = await (await fetch(url)).blob();
     const bild = await createImageBitmap(blob);
     try {
-      const c = document.createElement('canvas');
-      c.width = VORSCHAU_B;
-      c.height = VORSCHAU_H;
-      const z = c.getContext('2d');
-      if (!z) return undefined;
-      z.imageSmoothingQuality = 'high';
-      // Ausschnitt im Kartenformat, damit nichts verzerrt wird
-      const ziel = VORSCHAU_B / VORSCHAU_H;
-      let sw = bild.width;
-      let sh = bild.height;
-      if (sw / sh > ziel) sw = sh * ziel;
-      else sh = sw / ziel;
-      z.drawImage(bild, (bild.width - sw) / 2, (bild.height - sh) / 2, sw, sh, 0, 0, VORSCHAU_B, VORSCHAU_H);
-      const u = c.toDataURL('image/jpeg', 0.6);
-      return u.startsWith('data:image/jpeg;base64,') ? u : undefined;
+      for (let st = Math.min(stufe, VORSCHAU_STUFEN.length - 1); st >= 0; st--) {
+        const { b, h } = VORSCHAU_STUFEN[st]!;
+        const c = document.createElement('canvas');
+        c.width = b;
+        c.height = h;
+        const z = c.getContext('2d');
+        if (!z) return undefined;
+        z.imageSmoothingQuality = 'high';
+        // Ausschnitt im Kartenformat, damit nichts verzerrt wird
+        const ziel = b / h;
+        let sw = bild.width;
+        let sh = bild.height;
+        if (sw / sh > ziel) sw = sh * ziel;
+        else sh = sw / ziel;
+        z.drawImage(bild, (bild.width - sw) / 2, (bild.height - sh) / 2, sw, sh, 0, 0, b, h);
+        for (const q of [0.6, 0.45, 0.3]) {
+          const u = c.toDataURL('image/jpeg', q);
+          if (u.startsWith('data:image/jpeg;base64,') && u.length <= MAX_VORSCHAU_ZEICHEN) return u;
+        }
+      }
+      return undefined;
     } finally {
       bild.close();
     }

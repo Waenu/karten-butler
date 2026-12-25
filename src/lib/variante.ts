@@ -56,3 +56,12 @@ export const KACHELREITER_SICHTBAR: boolean = TESTVERSION;
 
 /** Reiter «Sicherheit», kompakte Reiterleiste mit Rahmen und wählbarer Rahmenfarbe (0.30.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const SICHERHEIT_SICHTBAR: boolean = TESTVERSION;
+
+/** Vorschau-Schärfe gesperrter Karten und «Handy-Sperre sofort anbieten» als Option (0.31.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const SICHERHEIT_OPTIONEN_SICHTBAR: boolean = TESTVERSION;
+
+/** Neue Karte aus einer Rubrik heraus: keine Rubrik-Auswahl im Formular (0.31.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const RUBRIKWAHL_VERSTECKEN: boolean = TESTVERSION;
+
+/** Kategorien im Führerausweis-Formular zugeklappt: nur die gewählten, Rest auf Tippen (0.31.0.0): nur Testversion */
+export const KATEGORIEN_KOMPAKT: boolean = TESTVERSION;

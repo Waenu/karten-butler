@@ -68,6 +68,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.28.0.0 | Tasten-Rückmeldung: Aus, Vibration, Ton, Vibration + Ton, ein Knopf in Einstellungen → Allgemein (fertig, Testversion) |
 | 0.29.0.0 | Reiter «Kacheln» wie Zeit Butler: Raster, Name, Sichtbar/Versteckt, Farbmischer inline, Neue Rubrik, Löschen; Sicherung Format 8 nur bei versteckter Rubrik (fertig, Testversion) |
 | 0.30.0.0 | Reiter «Sicherheit» (Tresor und Handy-Sperre statt unter Info), kompakte Reiterleiste mit Rahmen am gewählten Reiter, Rahmenfarbe wählbar (fertig, Testversion). Noch offen (Wänu 2026-12-25): Schriftarten und Grösse pro Texttyp wählbar (Entwurf wartet auf Antworten) |
+| 0.31.0.0 | Vorschau-Stufen gesperrter Karten, Handy-Sperre zuerst als Option, keine Rubrikwahl bei neuer Karte aus Rubrik, Kategorien zugeklappt (fertig, Testversion). Offen: Felder einzeln unlesbar (mit Kartenvorlagen) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Hub-Code (`src/lib/hub/`) ist am 2026-12-25 auf Wänus Ja gelöscht (0.21.0.1).
 

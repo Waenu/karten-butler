@@ -2,6 +2,21 @@
 
 Neueste Version oben.
 
+## 0.31.0.0 (2026-12-25): Vorschau erkennbar, Handy-Sperre zuerst, Rubrik fest, Kategorien zugeklappt
+
+Art: neue Funktion und Layout (nur Testversion, Schalter `SICHERHEIT_OPTIONEN_SICHTBAR`, `RUBRIKWAHL_VERSTECKEN`, `KATEGORIEN_KOMPAKT` in `variante.ts`)
+
+- **Vorschau gesperrter Karten** (Sicherheit): drei Stufen «Sehr undeutlich» (24 x 15), «Undeutlich» (48 x 30, Vorgabe) und «Erkennbar» (72 x 45). Die Karte bleibt an Farbe und Logo erkennbar, Schrift und Zahlen sind nicht lesbar. Weichzeichnung in der Anzeige schwächer. Knopf «Vorschaubilder neu erzeugen» für schon gesperrte Karten (braucht offenen Tresor). Die Vorschau bleibt unter 4000 Zeichen (Grenze der Sicherung), sonst sinkt die Qualität oder die Stufe.
+- **Handy-Sperre zuerst anbieten** (Sicherheit): Ein/Aus. Aus: Der Dialog wartet mit Passwortfeld, die Handy-Sperre startet erst auf «Mit Handy-Sperre entsperren».
+- **Neue Karte aus einer Rubrik**: keine Rubrik-Auswahl mehr, die Rubrik steht fest (von der Startseite aus bleibt die Auswahl).
+- **Führerausweis-Kategorien** zugeklappt: nur die gewählten, «Wählen …/Ändern …» zeigt alle.
+- Reiterleiste in den Einstellungen noch kleiner: Höhe 32, Schrift 0.8 rem (Testversion).
+- Noch nicht umgesetzt: einzelne Felder unlesbar machen (kommt mit den Kartenvorlagen und «Schloss pro Feld»).
+
+Geprüft: Typprüfung, Unit-Tests, Browser (siehe Antwort an Wänu).
+
+Nicht geprüft: auf dem Handy, echte Handy-Sperre (nur virtueller Authenticator).
+
 ## 0.30.0.0 (2026-12-25): Reiter «Sicherheit», kompakte Reiterleiste, Rahmenfarbe
 
 Art: neue Funktion und Layout (nur Testversion, Schalter `SICHERHEIT_SICHTBAR` in `variante.ts`; Wänu: «für Fingerprint den Reiter Sicherheit benutzen und nicht Info», «die Menüliste kleiner, gewählt hat Rahmen, Rahmenfarbe wählbar»)

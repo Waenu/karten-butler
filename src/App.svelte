@@ -73,6 +73,7 @@
   import Einstellungen from './components/Einstellungen.svelte';
   import Rubrikansicht from './components/Rubrikansicht.svelte';
   import { installiereRueckmeldung, ladeRueckmeldung, setzeRueckmeldung, speichereRueckmeldung, type Rueckmeldung } from './lib/rueckmeldung';
+  import { ladeVorschauStufe } from './lib/sicherheitEinst';
   import { bereinigeRahmen, ladeRahmen, speichereRahmen } from './lib/geraet';
   import { START_ALLE, START_KACHELN, bereinigeName, ladeName, ladeStart, speichereName, speichereStart } from './lib/geraet';
   import Info from './components/Info.svelte';
@@ -310,7 +311,7 @@
     if (!e.sperren) return e;
     const s = await tresor.holeSchluessel();
     if (!s) return null;
-    return sperreEntwurf(e, s.key, s.id);
+    return sperreEntwurf(e, s.key, s.id, ladeVorschauStufe());
   }
 
   async function neuSpeichern(roh: KartenEntwurf) {

@@ -131,7 +131,7 @@ interface GeheimFotos {
 }
 
 /** Aus einem Entwurf einen gesperrten Entwurf machen: Nummer, Typ, Notiz und Fotos verschwinden aus den Klartextfeldern. */
-export async function sperreEntwurf(e: Entwurf, key: CryptoKey, id: string): Promise<Entwurf> {
+export async function sperreEntwurf(e: Entwurf, key: CryptoKey, id: string, vorschauStufe = 0): Promise<Entwurf> {
   const geheim: Geheim = { nummer: e.nummer, typ: e.typ, notiz: e.notiz };
   if (e.art === 'bank' && e.bank) geheim.bank = bereinigeBankdaten(e.bank);
   const gesperrt = await verschluesselText(key, id, JSON.stringify(geheim));
@@ -139,7 +139,7 @@ export async function sperreEntwurf(e: Entwurf, key: CryptoKey, id: string): Pro
   if (e.foto1) f.foto1 = e.foto1;
   if (e.foto2) f.foto2 = e.foto2;
   const gesperrtFotos = f.foto1 || f.foto2 ? await verschluesselText(key, id, JSON.stringify(f)) : undefined;
-  const vorschau = e.foto1 ? await erzeugeVorschau(e.foto1) : undefined;
+  const vorschau = e.foto1 ? await erzeugeVorschau(e.foto1, vorschauStufe) : undefined;
   return { name: e.name, farbe: e.farbe, rubrikId: e.rubrikId, nummer: '', typ: 'code128', notiz: '', ...(e.art ? { art: e.art } : {}), ...(e.kategorien && e.kategorien.length > 0 ? { kategorien: e.kategorien } : {}), gesperrt, ...(gesperrtFotos ? { gesperrtFotos } : {}), ...(vorschau ? { vorschau } : {}) };
 }
 
@@ -156,6 +156,28 @@ export async function entsperreKarte(k: Karte, key: CryptoKey, id: string): Prom
     if (typeof f.foto2 === 'string') klar.foto2 = f.foto2;
   }
   return klar;
+}
+
+/**
+ * Vorschaubilder aller gesperrten Karten mit der gewählten Schärfe neu erzeugen (0.31.0.0). Öffnet jede Karte mit dem Schlüssel im
+ * Arbeitsspeicher, rechnet das Vorderseitenfoto herunter und gibt die geänderten Karten zurück (nichts wird im Klartext gespeichert).
+ * Karten ohne Foto oder ohne Browser-Unterstützung bleiben unverändert. `fehler` zählt Karten, die sich nicht öffnen liessen.
+ */
+export async function erneuereVorschauBilder(karten: readonly Karte[], key: CryptoKey, id: string, stufe: number, jetzt = Date.now()): Promise<{ karten: Karte[]; fehler: number }> {
+  const aus: Karte[] = [];
+  let fehler = 0;
+  for (const k of karten) {
+    if (!k.gesperrt || !k.gesperrtFotos) continue;
+    try {
+      const klar = await entsperreKarte(k, key, id);
+      if (!klar.foto1) continue;
+      const v = await erzeugeVorschau(klar.foto1, stufe);
+      if (v && v !== k.vorschau) aus.push({ ...k, vorschau: v, geaendert: jetzt });
+    } catch {
+      fehler++;
+    }
+  }
+  return { karten: aus, fehler };
 }
 
 /**

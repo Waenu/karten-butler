@@ -164,7 +164,7 @@
     width: 124%;
     height: 124%;
     object-fit: cover;
-    filter: blur(8px);
+    filter: blur(3px);
     image-rendering: auto;
   }
   .schloss {

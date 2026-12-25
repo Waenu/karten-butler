@@ -83,9 +83,9 @@
     gap: 4px;
   }
   .kompakt .reiter {
-    height: 36px;
-    padding: 0 12px;
-    font-size: 0.9rem;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.8rem;
     border: 2px solid transparent;
   }
   .kompakt .reiter.an {
@@ -94,7 +94,7 @@
     border-color: var(--rahmen, var(--gold));
   }
   .kompakt .pfeil {
-    height: 36px;
+    height: 32px;
   }
   .pfeil {
     flex: 0 0 32px;

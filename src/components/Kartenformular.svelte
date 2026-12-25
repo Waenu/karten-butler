@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, STANDARD_RUBRIK_ID, type KartenEntwurf, type Karte, type Rubrik } from '../lib/db';
-  import { ARTEN_SICHTBAR, FOTOS_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { ARTEN_SICHTBAR, FOTOS_SICHTBAR, KATEGORIEN_KOMPAKT, RUBRIKWAHL_VERSTECKEN, TRESOR_SICHTBAR } from '../lib/variante';
   import { FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
   import Infoknopf from './Infoknopf.svelte';
   import Fuehrerliste from './Fuehrerliste.svelte';
@@ -39,6 +39,7 @@
   let art = $state<KartenArt | ''>(start?.art ?? '');
   let bank = $state<Bankdaten>({ ...LEERE_BANKDATEN, ...(start?.bank ?? {}) });
   let kategorien = $state<string[]>([...(start?.kategorien ?? [])]);
+  let alleKat = $state(!KATEGORIEN_KOMPAKT);
   const istBank = $derived(art === 'bank');
   const istFuehrer = $derived(art === 'fuehrer');
   // Bankdaten gehören immer in den Tresor.
@@ -245,9 +246,12 @@
     <fieldset class="kategorien" data-kategorien>
       <legend>Kategorien<Infoknopf titel="Führerausweis-Kategorien"><Fuehrerliste markiert={kategorien} /></Infoknopf></legend>
       <div class="chips">
-        {#each FUEHRER_KATEGORIEN as k (k.id)}
+        {#each FUEHRER_KATEGORIEN.filter((x) => alleKat || kategorien.includes(x.id)) as k (k.id)}
           <button type="button" class="knopf klein chip" class:aktiv={kategorien.includes(k.id)} aria-pressed={kategorien.includes(k.id)} onclick={() => kategorieSchalten(k.id)} data-kat={k.id}>{k.id}</button>
         {/each}
+        {#if KATEGORIEN_KOMPAKT}
+          <button type="button" class="knopf klein chip" data-kat-alle aria-expanded={alleKat} onclick={() => (alleKat = !alleKat)}>{alleKat ? 'Weniger' : kategorien.length === 0 ? 'Wählen …' : 'Ändern …'}</button>
+        {/if}
       </div>
       <em class="tipp">{kategorien.length === 0 ? 'Tippe die Kategorien an, die du hast.' : kategorien.join(', ')}</em>
     </fieldset>
@@ -338,7 +342,8 @@
   {/if}
   {/if}
 
-  {#if rubriken.length > 0}
+  <!-- Neue Karte aus einer Rubrik heraus: die Rubrik steht fest, keine Auswahl (0.31.0.0) -->
+  {#if rubriken.length > 0 && !(RUBRIKWAHL_VERSTECKEN && !start && rubrikId && rubriken.some((r) => r.id === rubrikId))}
     <div class="rubrikzeile">
       <span class="etikett">Rubrik</span>
       <button class="knopf rubrikwahl" type="button" onclick={naechsteRubrik} aria-label={'Rubrik: ' + rubrikName + '. Tippen für die nächste Rubrik.'}>
