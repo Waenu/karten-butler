@@ -41,3 +41,6 @@ export const MINIATUR_SICHTBAR: boolean = TESTVERSION;
 
 /** Sortierung «Alle Rubriken» und Vorschaubild gesperrter Karten (0.24.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const ALLE_RUBRIKEN_SICHTBAR: boolean = TESTVERSION;
+
+/** Suchfeld wahlweise unten (0.25.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const SUCHE_UNTEN_SICHTBAR: boolean = TESTVERSION;

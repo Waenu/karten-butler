@@ -1,6 +1,6 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { TRESOR_SICHTBAR } from '../lib/variante';
+  import { SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import type { Rubrik } from '../lib/db';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
@@ -16,6 +16,8 @@
     knoepfe,
     leisteOben,
     onLeisteOben,
+    sucheUnten,
+    onSucheUnten,
     name,
     onName,
     start,
@@ -51,6 +53,9 @@
     knoepfe: number;
     leisteOben: boolean;
     onLeisteOben: (oben: boolean) => void;
+    /** Suchfeld unten statt oben (nur wenn der Schalter sichtbar ist) */
+    sucheUnten: boolean;
+    onSucheUnten: (unten: boolean) => void;
     /** Name über «Karten Butler» (Gerät, nicht in der Sicherung) */
     name: string;
     onName: (n: string) => void;
@@ -86,6 +91,15 @@
     onTresorGeaendert: () => void | Promise<void>;
     onSchliessen: () => void;
   } = $props();
+
+  const SUCHE_MODI = ['Feld oben', 'Feld unten', 'Lupe, Feld oben', 'Lupe, Feld unten'];
+  /** Ein Knopf, vier Möglichkeiten: Bit 1 = unten, Bit 2 = Lupe-Knopf in der Leiste */
+  function weiterSuche() {
+    const jetzt = (sucheUnten ? 1 : 0) + (knopfAn(knoepfe, 'suche') ? 2 : 0);
+    const neu = (jetzt + 1) % 4;
+    if (((neu & 2) !== 0) !== ((jetzt & 2) !== 0)) onKnopf('suche');
+    if (((neu & 1) !== 0) !== ((jetzt & 1) !== 0)) onSucheUnten((neu & 1) !== 0);
+  }
 
   const alleReiter = $derived([
     { id: 'allgemein', name: 'Allgemein' },
@@ -205,6 +219,12 @@
         </button>
       </div>
     {/each}
+    {#if SUCHE_UNTEN_SICHTBAR}
+      <div class="zeile">
+        <div class="text"><strong>Suche</strong><span>Jedes Tippen wechselt: Feld oben, Feld unten (über der Knopfzeile, näher am Daumen), Lupe mit Feld oben, Lupe mit Feld unten. Beim Lupen-Knopf erscheint das Feld erst nach Tippen.</span></div>
+        <button class="wertknopf" data-suche-modus onclick={weiterSuche}>{SUCHE_MODI[(sucheUnten ? 1 : 0) + (knopfAn(knoepfe, 'suche') ? 2 : 0)]}</button>
+      </div>
+    {/if}
     <div class="zeile">
       <div class="text"><strong>Knopfzeile oben / unten</strong><span>Unten fest oder oben unter dem Kopf.</span></div>
       <button class="wertknopf" onclick={() => onLeisteOben(!leisteOben)}>{leisteOben ? 'Oben' : 'Unten'}</button>

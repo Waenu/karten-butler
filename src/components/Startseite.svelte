@@ -20,6 +20,7 @@
     knoepfe,
     leistePlaetze,
     leisteOben,
+    sucheUnten = false,
     sortierung,
     ansicht,
     thema,
@@ -51,6 +52,8 @@
     /** Die acht Plätze der Leiste (Knopfnummern, 0 = Lücke) */
     leistePlaetze: number[];
     leisteOben: boolean;
+    /** Suchfeld über der Knopfzeile statt über den Kacheln */
+    sucheUnten?: boolean;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -112,14 +115,14 @@
     if (!seitenEl) return;
     const oben = seitenEl.getBoundingClientRect().top;
     // Unten: die feste Leiste (Abstand 12, Knöpfe 56 oder 2 x 44 + 12, Abstand 14) und die Punkte
-    const leiste = leisteOben ? 0 : 12 + (reihen(leistePlaetze) === 1 ? 56 : 100) + 14 + 8;
+    const leiste = (leisteOben ? 0 : 12 + (reihen(leistePlaetze) === 1 ? 56 : 100) + 14 + 8) + (sucheUnten && feldSichtbar ? 64 : 0);
     const frei = window.innerHeight - oben - leiste - 34;
     const seite = (seitenEl.clientWidth - 12 - 12 * (spalten - 1)) / spalten;
     const n = reihenProSeite(frei, seite);
     if (n !== reihenSeite) reihenSeite = n;
   }
   $effect(() => {
-    void [spalten, schrift, hinweis, feldSichtbar, leisteOben, reihen(leistePlaetze), begriff === ''];
+    void [spalten, schrift, hinweis, feldSichtbar, sucheUnten, leisteOben, reihen(leistePlaetze), begriff === ''];
     void tick().then(messe);
   });
   onMount(() => {
@@ -171,7 +174,7 @@
 {/if}
 
 {#if feldSichtbar}
-  <input class="suche" type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
+  <input class="suche" class:unten={sucheUnten} class:leisteunten={sucheUnten && !leisteOben} class:zweireihig={reihen(leistePlaetze) > 1} type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
 {/if}
 
 {#snippet kachel(r: Rubrik, si: number)}
@@ -301,6 +304,22 @@
     border: 1px solid var(--linie);
     border-radius: var(--radius);
     background: var(--flaeche);
+  }
+  /* Suchfeld unten (0.25.0.0): fest über der Knopfzeile, bei Knopfzeile oben am unteren Rand */
+  .suche.unten {
+    position: fixed;
+    z-index: 19;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(404px, calc(100% - 36px));
+    margin: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .suche.unten.leisteunten {
+    bottom: calc(12px + 56px + 14px + 12px + env(safe-area-inset-bottom));
+  }
+  .suche.unten.leisteunten.zweireihig {
+    bottom: calc(12px + 100px + 14px + 12px + env(safe-area-inset-bottom));
   }
   .nichts {
     color: var(--text-leise);

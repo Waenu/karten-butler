@@ -14,6 +14,7 @@
     META_KNOEPFE,
     META_LEISTE_LAYOUT,
     META_LEISTE_OBEN,
+    META_SUCHE_UNTEN,
     META_LETZTES_BACKUP,
     META_SCHRIFT,
     META_SORTIERUNG,
@@ -63,7 +64,7 @@
     type Thema,
   } from './lib/einstellungen';
   import { kodiere, plaetze } from './lib/startleiste';
-  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR } from './lib/variante';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR } from './lib/variante';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
   import Rubrikformular from './components/Rubrikformular.svelte';
@@ -106,6 +107,7 @@
   let farbenListe = $state<string[]>([]);
   let leisteGespeichert = $state<number | undefined>(undefined);
   let leisteOben = $state(false);
+  let sucheUnten = $state(false);
   let spalten = $state<2 | 3>(2);
   // Einstellungen (0.4.0.0): nur auf diesem Gerät gespeichert
   let knoepfe = $state(STANDARD_KNOEPFE);
@@ -212,6 +214,7 @@
     knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
     leisteGespeichert = await metaLesen(META_LEISTE_LAYOUT);
     leisteOben = (await metaLesen(META_LEISTE_OBEN)) === 1;
+    sucheUnten = SUCHE_UNTEN_SICHTBAR && (await metaLesen(META_SUCHE_UNTEN)) === 1;
     sortierung = waehle(SORTIERUNGEN.map((s) => s.id) as Sortierung[], await metaLesen(META_SORTIERUNG), 0);
     kartenAnsicht = waehle(ANSICHTEN.map((a) => a.id) as KartenAnsicht[], await metaLesen(META_ANSICHT), (MINIATUR_SICHTBAR ? 2 : 0) as KartenAnsicht);
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
@@ -337,6 +340,10 @@
     leisteGespeichert = kodiere(neu);
     await metaSchreiben(META_LEISTE_LAYOUT, leisteGespeichert);
   }
+  async function setzeSucheUnten(unten: boolean) {
+    sucheUnten = unten;
+    await metaSchreiben(META_SUCHE_UNTEN, unten ? 1 : 0);
+  }
   async function setzeLeisteOben(oben: boolean) {
     leisteOben = oben;
     await metaSchreiben(META_LEISTE_OBEN, oben ? 1 : 0);
@@ -434,6 +441,7 @@
     {/key}
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'alle'}
     <Rubrikansicht
+      {sucheUnten}
       titel="Alle Karten"
       {karten}
       {knoepfe}
@@ -460,6 +468,7 @@
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
     <Rubrikansicht
+      {sucheUnten}
       titel={sortierung === SORT_ALLE_RUBRIKEN ? `${aktuelleRubrik.name} · alle Rubriken` : aktuelleRubrik.name}
       karten={sortierung === SORT_ALLE_RUBRIKEN ? karten : karten.filter((k) => rubrikVon(k) === rid)}
       {knoepfe}
@@ -494,6 +503,7 @@
       {knoepfe}
       {leistePlaetze}
       {leisteOben}
+      {sucheUnten}
       onLeisteLayout={setzeLeisteLayout}
       {sortierung}
       ansicht={kartenAnsicht}
@@ -541,6 +551,8 @@
         {leisteOben}
         belegt={leistePlaetze.filter((x) => x !== 0).length}
         onLeisteOben={setzeLeisteOben}
+        {sucheUnten}
+        onSucheUnten={setzeSucheUnten}
         name={kopfName}
         onName={setzeName}
         start={startOption}

@@ -90,6 +90,8 @@ export const META_KNOEPFE = 'knoepfe';
 export const META_LEISTE_LAYOUT = 'leisteLayout';
 /** 1 = Leiste oben unter dem Kopf, sonst unten */
 export const META_LEISTE_OBEN = 'leisteOben';
+/** Suchfeld unten statt oben (0.25.0.0): 1 = unten */
+export const META_SUCHE_UNTEN = 'sucheUnten';
 /** Nach so vielen Tagen ohne Backup (bei Änderungen) erinnert die App. 0 = nicht erinnern. */
 export const META_BACKUP_TAGE = 'backupTage';
 /** Bis dahin (Millisekunden) ist die Backup-Erinnerung mit «Später» ausgeblendet. */

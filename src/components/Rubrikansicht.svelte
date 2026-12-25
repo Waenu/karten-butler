@@ -16,6 +16,7 @@
     thema,
     schrift,
     spalten,
+    sucheUnten = false,
     onZurueck,
     onEinstellungen,
     onOeffne,
@@ -37,6 +38,8 @@
     thema: Thema;
     schrift: Schrift;
     spalten: 2 | 3;
+    /** Suchfeld über der Knopfzeile statt unter dem Titel */
+    sucheUnten?: boolean;
     onZurueck: () => void;
     /** Öffnet die Einstellungen gleich bei den Kacheln (hier wird auch die Rubrik bearbeitet) */
     onEinstellungen: () => void;
@@ -89,7 +92,7 @@
 />
 
 {#if feldSichtbar}
-  <input class="suche" type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
+  <input class="suche" class:unten={sucheUnten} type="search" placeholder="Karte suchen" aria-label="Karte suchen" autocomplete="off" autocapitalize="off" bind:value={begriff} />
 {/if}
 
 {#if karten.length === 0}
@@ -107,7 +110,9 @@
   {/if}
 {/if}
 
-<button class="neu knopf haupt" onclick={onNeu}>＋ Neue Karte</button>
+{#if sucheUnten && feldSichtbar}<div class="abstand" aria-hidden="true"></div>{/if}
+
+<button class="neu knopf haupt" class:hoch={sucheUnten && feldSichtbar} onclick={onNeu}>＋ Neue Karte</button>
 
 <style>
   .kopf {
@@ -133,6 +138,16 @@
     border-radius: var(--radius);
     background: var(--flaeche);
   }
+  /* Suchfeld unten (0.25.0.0): fest über der Knopfzeile (12 + 56 + 14) */
+  .suche.unten {
+    position: fixed;
+    z-index: 19;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(404px, calc(100% - 36px));
+    margin: 0;
+    bottom: calc(12px + 56px + 14px + 12px + env(safe-area-inset-bottom));
+  }
   .leer {
     text-align: center;
     padding: 24px 8px;
@@ -155,6 +170,12 @@
   .hinweis {
     padding: 12px 0 0;
     font-size: 0.85rem;
+  }
+  .abstand {
+    height: 70px;
+  }
+  .neu.hoch {
+    bottom: calc(164px + env(safe-area-inset-bottom));
   }
   .neu {
     position: fixed;

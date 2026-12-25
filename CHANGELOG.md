@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.25.0.0 (2026-12-25): Suchfeld wahlweise unten
+
+Art: neue Funktion (nur Testversion, Schalter `SUCHE_UNTEN_SICHTBAR` in `variante.ts`; Wänu: «Karte suchen muss wahlweise auch unten verfügbar sein, als Lupe oder wie im Bild, gemäss Einstellung»)
+
+- Einstellungen → Reiter «Startseite» → Zeile **Suche**: ein Knopf, jedes Tippen wechselt zur nächsten Möglichkeit (so wie in Zeit Butler): **Feld oben**, **Feld unten**, **Lupe, Feld oben**, **Lupe, Feld unten**.
+- «Feld unten» legt das Suchfeld fest über die Knopfzeile, näher am Daumen. Das gilt auf der Startseite und in der Rubrik. «Neue Karte» rutscht darüber, damit nichts überdeckt wird.
+- «Lupe» schaltet den Lupen-Knopf in der Knopfzeile ein (der Schalter «Suche» im selben Reiter bleibt gleichwertig). Das Feld erscheint dann erst nach Tippen, oben oder unten je nach Wahl.
+- Vorgabe bleibt «Feld oben», wie bisher.
+
+Geprüft: Typprüfung, 195 Unit-Tests, Browser mit erfundenen Karten: alle vier Möglichkeiten, Feld unten liegt über der Knopfzeile (Startseite und Rubrik), Suchen im unteren Feld filtert, «Neue Karte» überdeckt das Feld nicht, normale App ohne die Zeile, Bildschirmfotos angesehen.
+
+Nicht geprüft: auf deinem Handy (Tastatur öffnet sich bei einem festen unteren Feld, ob das Feld dann sichtbar bleibt), bei Knopfzeile oben, Schrift auf 150 Prozent.
+
 ## 0.24.0.0 (2026-12-25): Verwischtes Vorschaubild gesperrter Karten, Sortierung «Alle Rubriken»
 
 Art: neue Funktion (nur Testversion, Schalter `ALLE_RUBRIKEN_SICHTBAR` in `variante.ts`; Wänu: «Vorschaubild ja, Lupe und alle Rubriken bauen»)
