@@ -35,3 +35,6 @@ export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu:
 
 /** Sortierung «Häufig» mit Aufrufzähler (0.22.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const HAEUFIG_SICHTBAR: boolean = TESTVERSION;
+
+/** Miniatur-Ansicht der Karten mit Foto und Titel (0.23.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const MINIATUR_SICHTBAR: boolean = TESTVERSION;

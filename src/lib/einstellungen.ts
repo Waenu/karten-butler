@@ -1,5 +1,5 @@
 import type { Karte } from './db';
-import { HAEUFIG_SICHTBAR } from './variante';
+import { HAEUFIG_SICHTBAR, MINIATUR_SICHTBAR } from './variante';
 
 /** Reihenfolge der Karten in einer Rubrik. Der Sortierknopf schaltet bei jedem Tippen zum nächsten Eintrag. */
 export const ALLE_SORTIERUNGEN = [
@@ -12,11 +12,14 @@ export type Sortierung = 0 | 1 | 2 | 3;
 /** «Häufig» (0.22.0.0) gibt es zuerst nur in der Testversion */
 export const SORTIERUNGEN = ALLE_SORTIERUNGEN.filter((s) => s.id !== 3 || HAEUFIG_SICHTBAR);
 
-export const ANSICHTEN = [
+export const ALLE_ANSICHTEN = [
   { id: 0, name: 'Liste' },
   { id: 1, name: 'Karten' },
+  { id: 2, name: 'Miniaturen' },
 ] as const;
-export type KartenAnsicht = 0 | 1;
+export type KartenAnsicht = 0 | 1 | 2;
+/** «Miniaturen» (0.23.0.0) gibt es zuerst nur in der Testversion */
+export const ANSICHTEN = ALLE_ANSICHTEN.filter((a) => a.id !== 2 || MINIATUR_SICHTBAR);
 
 export const THEMEN = [
   { id: 0, name: 'System' },

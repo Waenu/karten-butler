@@ -14,8 +14,8 @@
   }: {
     /** Schon in der gewünschten Reihenfolge */
     karten: Karte[];
-    /** 0 = Liste, 1 = kleine Karten */
-    ansicht: 0 | 1;
+    /** 0 = Liste, 1 = kleine Karten, 2 = Miniaturen mit Foto und Titel */
+    ansicht: 0 | 1 | 2;
     spalten: 2 | 3;
     /** Bei freier Sortierung: 1 Sekunde halten und verschieben */
     frei: boolean;
@@ -40,16 +40,25 @@
       <span class="name">{k.name}</span>
       <span class="typ">{[k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
     </span>
-  {:else}
+  {:else if ansicht === 1}
     <span class="mname">{k.name}</span>
+  {:else}
+    <span class="titel">{k.name}</span>
+    {#if k.gesperrt}
+      <span class="bild sperr" style={`--farbe:${k.farbe}`} data-sperr-mini><span class="schloss" aria-hidden="true">🔒</span></span>
+    {:else if k.foto1}
+      <img class="bild" src={k.foto1} alt="" loading="lazy" draggable="false" />
+    {:else}
+      <span class="bild leer" style={`--farbe:${k.farbe}`} aria-hidden="true"></span>
+    {/if}
   {/if}
 {/snippet}
 
-<ul class="anzeige" class:karten={ansicht === 1} class:drei={ansicht === 1 && spalten === 3}>
+<ul class="anzeige" class:karten={ansicht === 1} class:drei={ansicht === 1 && spalten === 3} class:minis={ansicht === 2}>
   {#each karten as k (k.id)}
     <li class="eintrag" class:gehoben={frei && ziehen.gehobenId === k.id} data-id={k.id} data-gruppe="karten" style={stil(k.id)}>
       <button
-        class={ansicht === 0 ? 'zeile' : 'mini'}
+        class={ansicht === 0 ? 'zeile' : ansicht === 1 ? 'mini' : 'foto'}
         style={ansicht === 1 ? kachelStil(k.farbe) : `--farbe:${k.farbe}`}
         onclick={() => (frei ? ziehen.klick(() => onOeffne(k.id)) : onOeffne(k.id))}
         onpointerdown={frei ? (e) => ziehen.beginn(e, k.id) : undefined}
@@ -88,8 +97,71 @@
     gap: 8px;
     padding: 0 8px;
   }
+  .anzeige.minis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
   .eintrag {
     min-width: 0;
+  }
+  /* Miniatur: Titel über der Karte (umbricht, nie breiter als die Karte), darunter das Foto der Vorderseite */
+  .foto {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+  }
+  .titel {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    min-height: 2.4em;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bild {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.586 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--linie);
+    background: var(--flaeche);
+  }
+  .bild.leer {
+    background: var(--farbe);
+    opacity: 0.85;
+  }
+  /* Gesperrte Karte: unscharfe Fläche in der Kartenfarbe, kein echtes Foto (die Fotos sind verschlüsselt) */
+  .bild.sperr {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--farbe);
+  }
+  .bild.sperr::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.55), transparent 45%), radial-gradient(circle at 75% 70%, rgb(0 0 0 / 0.45), transparent 50%);
+    filter: blur(14px);
+  }
+  .schloss {
+    position: relative;
+    font-size: 1.8rem;
+  }
+  .minis .eintrag.platzhalter {
+    aspect-ratio: 1.586 / 1;
+    min-height: 0;
   }
   .eintrag.gehoben {
     opacity: 0.95;

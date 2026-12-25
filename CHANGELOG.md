@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.23.0.0 (2026-12-25): Miniatur-Ansicht der Karten
+
+Art: neue Funktion (nur Testversion, Schalter `MINIATUR_SICHTBAR` in `variante.ts`; zweites Paket der Rubrik-Ansicht)
+
+- Neue Ansicht **Miniaturen**: Der Ansichtsknopf in der Rubrik läuft jetzt im Kreis Liste, Karten, Miniaturen. Zwei Karten liegen nebeneinander, jede halb so breit wie der Bildschirm.
+- **Titel über jeder Karte:** der Kartenname, bis zu drei Zeilen mit Umbruch, nie breiter als die Karte. Darunter das Foto der Vorderseite im Kartenformat.
+- **Ohne Foto:** eine Fläche in der Kartenfarbe.
+- **Gesperrte Karten:** eine unscharfe Fläche in der Kartenfarbe mit Schloss. Das ist kein verwischtes Foto, denn die Fotos gesperrter Karten sind verschlüsselt und werden hier gar nicht entschlüsselt. Antippen öffnet die Karte und fragt nach dem Entsperren (Handy-Sperre oder Passwort).
+- Noch nicht in dieser Version: Lupe als Option, Sortierung «alle Rubriken», Einzelansicht mit Wischen, Seiten mit Titel.
+
+Geprüft: Typprüfung, 191 Unit-Tests, Browser mit erfundenen Karten (Foto, ohne Foto, gesperrt, langer Name): zwei pro Zeile, Titel nie breiter als die Karte, Kartenformat, kein verschlüsselter Block im Seitentext, Antippen öffnet die Karte. Bildschirmfoto angesehen.
+
+Nicht geprüft: auf deinem Handy, mit echten Kartenfotos, mit vielen Karten (Ladezeit der Bilder).
+
 ## 0.22.0.0 (2026-12-25): Sortierung «Häufig»
 
 Art: neue Funktion (erstes Paket der Miniatur-Ansicht, siehe CLAUDE.md; nur Testversion, Schalter `HAEUFIG_SICHTBAR` in `variante.ts`). Der Zähler läuft in beiden Versionen mit, sichtbar ist «Häufig» nur in der Testversion.

@@ -174,7 +174,7 @@
     </div>
     <div class="zeile">
       <div class="text"><strong>Ansicht</strong><span>Karten als Liste oder als kleine Karten.</span></div>
-      <button class="wertknopf" onclick={() => onAnsicht(weiter(ANSICHTEN, ansicht) as KartenAnsicht)}>{ANSICHTEN[ansicht].name}</button>
+      <button class="wertknopf" onclick={() => onAnsicht(weiter(ANSICHTEN, ansicht) as KartenAnsicht)}>{(ANSICHTEN.find((a) => a.id === ansicht) ?? ANSICHTEN[0])?.name}</button>
     </div>
     <div class="zeile">
       <div class="text"><strong>Spalten</strong><span>Für Kacheln und kleine Karten.</span></div>
