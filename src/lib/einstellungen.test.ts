@@ -129,3 +129,22 @@ describe('Tasten-Rückmeldung', () => {
     expect(ladeRueckmeldung(s)).toBe(3);
   });
 });
+
+import { bereinigeRahmen, ladeRahmen, speichereRahmen } from './geraet';
+describe('Rahmenfarbe des Reiters', () => {
+  it('nur gültige Farben, sonst Standard', () => {
+    expect(bereinigeRahmen('#D32F36')).toBe('#d32f36');
+    expect(bereinigeRahmen('rot')).toBe('');
+    expect(bereinigeRahmen('#12345')).toBe('');
+    expect(bereinigeRahmen(null)).toBe('');
+  });
+  it('speichern und laden', () => {
+    const d = new Map<string, string>();
+    const s = { getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => void d.set(k, v) };
+    expect(ladeRahmen(s)).toBe('');
+    speichereRahmen('#3568C9', s);
+    expect(ladeRahmen(s)).toBe('#3568c9');
+    speichereRahmen('', s);
+    expect(ladeRahmen(s)).toBe('');
+  });
+});

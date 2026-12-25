@@ -1,8 +1,10 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { KACHELREITER_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { KACHELREITER_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
-  import type { Rubrik, RubrikEntwurf } from '../lib/db';
+  import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
+  import { hexZuHsv, hsvZuHex } from '../lib/farben';
+  import Farbmischer from './Farbmischer.svelte';
   import Kachelreiter from './Kachelreiter.svelte';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
@@ -24,6 +26,8 @@
     onName,
     start,
     onStart,
+    rahmen,
+    onRahmen,
     rueckmeldung,
     onRueckmeldung,
     sortierung,
@@ -72,6 +76,9 @@
     /** Startoption: «kacheln», «alle» oder die Kennung einer Rubrik */
     start: string;
     onStart: (wert: string) => void;
+    /** Rahmenfarbe des gewählten Reiters, leer = Standard */
+    rahmen: string;
+    onRahmen: (farbe: string) => void;
     /** Rückmeldung beim Antippen (nur sichtbar, wenn der Schalter an ist) */
     rueckmeldung: Rueckmeldung;
     onRueckmeldung: (m: Rueckmeldung) => void;
@@ -125,6 +132,7 @@
     { id: 'kacheln', name: 'Kacheln' },
     { id: 'knoepfe', name: 'Startseite' },
     ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Sicherung' }] : []),
+    ...(SICHERHEIT_SICHTBAR && TRESOR_SICHTBAR ? [{ id: 'sicherheit', name: 'Sicherheit' }] : []),
     { id: 'info', name: 'Info' },
   ]);
   const aktiv = $derived(alleReiter.some((r) => r.id === reiter) ? reiter : 'allgemein');
@@ -180,9 +188,21 @@
       <div class="text"><strong>Beim Öffnen zeigen</strong><span>Was die App nach dem Start zuerst zeigt. «Zurück» führt zu den Kacheln.</span></div>
       <button class="wertknopf" data-start onclick={() => onStart(naechsterStart(start, rubriken.map((r) => r.id)))}>{startName}</button>
     </div>
+    {#if SICHERHEIT_SICHTBAR}
+      <div class="rahmenwahl" data-rahmenwahl>
+        <div class="text"><strong>Rahmenfarbe</strong><span>So sieht der gewählte Reiter aus. Gilt nur für dieses Gerät.</span></div>
+        <div class="rahmenfarben">
+          <button type="button" class="rfarbe gold" class:an={rahmen === ''} aria-label="Rahmenfarbe Standard (Gold)" data-rahmen="" onclick={() => onRahmen('')}></button>
+          {#each FARBEN as f (f)}
+            <button type="button" class="rfarbe" class:an={rahmen === f.toLowerCase()} style:--f={f} aria-label={'Rahmenfarbe ' + f} data-rahmen={f} onclick={() => onRahmen(f.toLowerCase())}></button>
+          {/each}
+        </div>
+        <Farbmischer wert={hexZuHsv(rahmen || '#b8892a')} onAendern={() => {}} onFertig={(c) => onRahmen(hsvZuHex(c))} />
+      </div>
+    {/if}
     {#if RUECKMELDUNG_SICHTBAR}
       <div class="zeile">
-        <div class="text"><strong>Tasten-Rückmeldung</strong><span>Beim Antippen eines Knopfs: Aus, Vibration, Ton oder beides. Jedes Tippen wechselt zur nächsten Möglichkeit.</span></div>
+        <div class="text"><strong>Tasten-Rückmeldung</strong><span>Beim Antippen eines Knopfs: Aus, Vibration, Ton oder beides. Jedes Tippen wechselt zur nächsten Möglichkeit. Der Ton folgt der Medienlautstärke. Gilt nur für dieses Gerät.</span></div>
         <button class="wertknopf" data-rueckmeldung onclick={() => onRueckmeldung(naechsteRueckmeldung(rueckmeldung))}>{(RUECKMELDUNGEN.find((r) => r.id === rueckmeldung) ?? RUECKMELDUNGEN[0])?.name}</button>
       </div>
     {/if}
@@ -283,7 +303,11 @@
 {#snippet inhaltInfo()}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>
     <button class="knopf haupt voll" onclick={onInfo}>Kurzanleitung und Info</button>
-    {#if TRESOR_SICHTBAR}<Tresorbereich onAktualisiert={onTresorGeaendert} />{/if}
+    {#if TRESOR_SICHTBAR && !SICHERHEIT_SICHTBAR}<Tresorbereich onAktualisiert={onTresorGeaendert} />{/if}
+  {/snippet}
+{#snippet inhaltSicherheit()}
+    <p class="hilfe">Tresor und Handy-Sperre. Gesperrte Karten sind mit einem gemeinsamen Passwort verschlüsselt. Die Handy-Sperre (Fingerabdruck, Gesicht, PIN oder Muster) öffnet den Tresor ohne Passwort.</p>
+    <Tresorbereich onAktualisiert={onTresorGeaendert} />
   {/snippet}
 
 {#snippet bereich(id: string)}
@@ -291,6 +315,7 @@
   {:else if id === 'kacheln'}{@render inhaltKacheln()}
   {:else if id === 'knoepfe'}{@render inhaltKnoepfe()}
   {:else if id === 'backup'}{@render inhaltSicherung()}
+  {:else if id === 'sicherheit'}{@render inhaltSicherheit()}
   {:else}{@render inhaltInfo()}
   {/if}
 {/snippet}
@@ -307,7 +332,7 @@
   {#if suche}
     <input class="sucheingabe" type="search" placeholder="Einstellung suchen" aria-label="Einstellung suchen" autocomplete="off" bind:value={begriff} bind:this={sucheFeld} />
   {:else if !uebersicht}
-    <ReiterLeiste reiter={alleReiter} {aktiv} onWaehle={(id) => { uebersicht = false; onReiter(id); }} />
+    <ReiterLeiste reiter={alleReiter} {aktiv} kompakt={SICHERHEIT_SICHTBAR} {rahmen} onWaehle={(id) => { uebersicht = false; onReiter(id); }} />
   {/if}
 
   <div class="liste" bind:this={liste}>
@@ -337,6 +362,39 @@
 </div>
 
 <style>
+  .rahmenwahl {
+    display: grid;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linie);
+  }
+  .rahmenwahl .text {
+    display: grid;
+    gap: 2px;
+  }
+  .rahmenwahl .text span {
+    font-size: 0.85rem;
+    color: var(--text-leise);
+  }
+  .rahmenfarben {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rfarbe {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--f);
+  }
+  .rfarbe.gold {
+    background: var(--gold);
+  }
+  .rfarbe.an {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold);
+  }
   .namenfeld {
     flex: 0 1 150px;
     min-width: 0;

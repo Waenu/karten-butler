@@ -73,6 +73,7 @@
   import Einstellungen from './components/Einstellungen.svelte';
   import Rubrikansicht from './components/Rubrikansicht.svelte';
   import { installiereRueckmeldung, ladeRueckmeldung, setzeRueckmeldung, speichereRueckmeldung, type Rueckmeldung } from './lib/rueckmeldung';
+  import { bereinigeRahmen, ladeRahmen, speichereRahmen } from './lib/geraet';
   import { START_ALLE, START_KACHELN, bereinigeName, ladeName, ladeStart, speichereName, speichereStart } from './lib/geraet';
   import Info from './components/Info.svelte';
   import Sicherung from './components/Sicherung.svelte';
@@ -94,6 +95,11 @@
   // Geräteeinstellungen mit Text (0.11.0.0): Name im Kopf, Startoption
   let kopfName = $state(ladeName());
   let startOption = $state(ladeStart());
+  let rahmen = $state(ladeRahmen());
+  function setzeRahmen(f: string) {
+    rahmen = bereinigeRahmen(f);
+    speichereRahmen(rahmen);
+  }
   let rueckmeldung = $state<Rueckmeldung>(ladeRueckmeldung());
   function setzeRueckmeldungWahl(m: Rueckmeldung) {
     rueckmeldung = m;
@@ -577,6 +583,8 @@
         onName={setzeName}
         start={startOption}
         onStart={setzeStart}
+        {rahmen}
+        onRahmen={setzeRahmen}
         {rueckmeldung}
         onRueckmeldung={setzeRueckmeldungWahl}
         {zahlen}

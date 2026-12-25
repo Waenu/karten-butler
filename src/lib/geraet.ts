@@ -89,6 +89,26 @@ export function speichereKomfortNichtMehr(nein: boolean, s: Speicher | null = st
   }
 }
 
+/** Rahmenfarbe des gewählten Reiters (0.30.0.0): «#RRGGBB», leer = Standard (Gold). Nur auf diesem Gerät. */
+export const KEY_RAHMEN = TESTVERSION ? 'kb-rahmen-test' : 'kb-rahmen';
+export function bereinigeRahmen(x: unknown): string {
+  return typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x) ? x.toLowerCase() : '';
+}
+export function ladeRahmen(s: Speicher | null = standardSpeicher()): string {
+  try {
+    return bereinigeRahmen(s?.getItem(KEY_RAHMEN));
+  } catch {
+    return '';
+  }
+}
+export function speichereRahmen(farbe: string, s: Speicher | null = standardSpeicher()): void {
+  try {
+    s?.setItem(KEY_RAHMEN, bereinigeRahmen(farbe));
+  } catch {
+    // bleibt nur bis zum Schliessen der App
+  }
+}
+
 /** Passwort-Hinweis zur Sicherung: nur auf diesem Gerät (zusätzlich steht er lesbar im Kopf der Sicherungsdatei). */
 export function ladePwHinweis(s: Speicher | null = standardSpeicher()): string {
   try {

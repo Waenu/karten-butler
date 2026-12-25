@@ -1,7 +1,13 @@
 <script lang="ts">
   import Symbol from './Symbol.svelte';
 
-  let { reiter, aktiv, onWaehle }: { reiter: { id: string; name: string }[]; aktiv: string; onWaehle: (id: string) => void } = $props();
+  let {
+    reiter,
+    aktiv,
+    onWaehle,
+    kompakt = false,
+    rahmen = '',
+  }: { reiter: { id: string; name: string }[]; aktiv: string; onWaehle: (id: string) => void; kompakt?: boolean; rahmen?: string } = $props();
 
   let leiste: HTMLElement | undefined = $state();
   let links = $state(false);
@@ -27,7 +33,7 @@
   });
 </script>
 
-<div class="zeile">
+<div class="zeile" class:kompakt style:--rahmen={rahmen || undefined}>
   <button class="pfeil" onclick={() => schiebe(-1)} disabled={!links} aria-label="Reiter nach links schieben"><Symbol name="links" /></button>
   <div class="leiste" role="tablist" aria-label="Einstellungen" bind:this={leiste} onscroll={pruefe}>
     {#each reiter as r (r.id)}
@@ -71,6 +77,24 @@
   .reiter.an {
     background: var(--akzent);
     color: var(--akzent-text);
+  }
+  /* Kompakt (0.30.0.0): niedriger, der gewählte Reiter hat einen Rahmen in wählbarer Farbe statt einer Füllung */
+  .kompakt .leiste {
+    gap: 4px;
+  }
+  .kompakt .reiter {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    border: 2px solid transparent;
+  }
+  .kompakt .reiter.an {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--rahmen, var(--gold));
+  }
+  .kompakt .pfeil {
+    height: 36px;
   }
   .pfeil {
     flex: 0 0 32px;

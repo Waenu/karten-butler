@@ -53,3 +53,6 @@ export const RUECKMELDUNG_SICHTBAR: boolean = TESTVERSION;
 
 /** Reiter «Kacheln» wie Zeit Butler mit Auswahl, Farbe inline und «Auf der Startseite: Sichtbar» (0.29.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const KACHELREITER_SICHTBAR: boolean = TESTVERSION;
+
+/** Reiter «Sicherheit», kompakte Reiterleiste mit Rahmen und wählbarer Rahmenfarbe (0.30.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const SICHERHEIT_SICHTBAR: boolean = TESTVERSION;

@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.30.0.0 (2026-12-25): Reiter «Sicherheit», kompakte Reiterleiste, Rahmenfarbe
+
+Art: neue Funktion und Layout (nur Testversion, Schalter `SICHERHEIT_SICHTBAR` in `variante.ts`; Wänu: «für Fingerprint den Reiter Sicherheit benutzen und nicht Info», «die Menüliste kleiner, gewählt hat Rahmen, Rahmenfarbe wählbar»)
+
+- Neuer Reiter **Sicherheit** (nach «Sicherung»): Tresor-Status, Jetzt sperren, Passwort ändern, Fingerabdruck-Test und **Mit Handy-Sperre entsperren**. Unter «Info» steht der Tresor in der Testversion nicht mehr, dort bleiben Kurzanleitung und Version.
+- Reiterleiste kompakter: Höhe 36 statt 44, kleinere Schrift. Der gewählte Reiter hat einen **Rahmen** statt einer Füllung.
+- **Rahmenfarbe** (Allgemein): Gold (Standard), die acht Kachelfarben oder frei gemischt. Gilt sofort, nur auf diesem Handy gespeichert. Sie färbt zurzeit nur den Rahmen des gewählten Reiters.
+- Beschreibung der Tasten-Rückmeldung ergänzt: «Der Ton folgt der Medienlautstärke».
+- Die normale App behält bis zu deinem «übernehmen» den Tresor unter Info und die alte Leiste.
+
+Geprüft: Typprüfung, Unit-Tests (neu: Rahmenfarbe), Browser: Reiterliste inklusive «Sicherheit», Höhe 36, Rahmen in Gold und ohne Füllung, Rot gilt sofort und bleibt nach dem Neuladen, Standard stellt Gold her, Tresorbereich unter Sicherheit und nicht mehr unter Info, normale App unverändert; Bildschirmfotos angesehen; alle bisherigen Suiten (die Suiten für Handy-Sperre und Tresor wurden auf den neuen Reiter umgestellt; Rubriken-, Farben-, Leisten- und Abgleich-Suiten laufen jetzt gegen die normale App, weil dort der alte Weg über das Rubrikformular bleibt).
+
+Nicht geprüft: auf deinem Handy, dunkles Thema mit gewählter Rahmenfarbe, sehr helle Rahmenfarben auf hellem Grund.
+
 ## 0.29.0.0 (2026-12-25): Reiter «Kacheln» wie Zeit Butler
 
 Art: neue Funktion (nur Testversion, Schalter `KACHELREITER_SICHTBAR` in `variante.ts`; Wänu: «einen Reiter Kacheln mit Farbmischer», Bau bestätigt am 2026-12-25)
