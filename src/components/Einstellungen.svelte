@@ -170,7 +170,7 @@
     </div>
     <div class="zeile">
       <div class="text"><strong>Sortierung</strong><span>Reihenfolge der Karten in einer Rubrik. «Frei»: Karte 1 Sekunde halten und verschieben.</span></div>
-      <button class="wertknopf" onclick={() => onSortierung(weiter(SORTIERUNGEN, sortierung) as Sortierung)}>{SORTIERUNGEN[sortierung].name}</button>
+      <button class="wertknopf" onclick={() => onSortierung(weiter(SORTIERUNGEN, sortierung) as Sortierung)}>{(SORTIERUNGEN.find((s) => s.id === sortierung) ?? SORTIERUNGEN[0])?.name}</button>
     </div>
     <div class="zeile">
       <div class="text"><strong>Ansicht</strong><span>Karten als Liste oder als kleine Karten.</span></div>

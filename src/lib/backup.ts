@@ -166,6 +166,7 @@ export function pruefeKarte(x: unknown): Karte {
     !(k.rubrikId === undefined || (typeof k.rubrikId === 'string' && k.rubrikId.length >= 1 && k.rubrikId.length <= 64)) ||
     !(k.position === undefined || istZahl(k.position)) ||
     !(k.zuletzt === undefined || istZahl(k.zuletzt)) ||
+    !(k.aufrufe === undefined || istZahl(k.aufrufe)) ||
     !(k.foto1 === undefined || istFoto(k.foto1)) ||
     !(k.foto2 === undefined || istFoto(k.foto2)) ||
     !(k.art === undefined || istKartenArt(k.art)) ||
@@ -196,6 +197,7 @@ export function pruefeKarte(x: unknown): Karte {
     geaendert: k.geaendert,
     geloescht: k.geloescht,
   };
+  if (istZahl(k.aufrufe) && k.aufrufe > 0) karte.aufrufe = k.aufrufe;
   if (typeof k.foto1 === 'string') karte.foto1 = k.foto1;
   if (typeof k.foto2 === 'string') karte.foto2 = k.foto2;
   if (istKartenArt(k.art)) karte.art = k.art;

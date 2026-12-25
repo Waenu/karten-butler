@@ -1,12 +1,16 @@
 import type { Karte } from './db';
+import { HAEUFIG_SICHTBAR } from './variante';
 
 /** Reihenfolge der Karten in einer Rubrik. Der Sortierknopf schaltet bei jedem Tippen zum nächsten Eintrag. */
-export const SORTIERUNGEN = [
+export const ALLE_SORTIERUNGEN = [
   { id: 0, name: 'Alphabet', kurz: 'A–Z' },
   { id: 1, name: 'Zuletzt benutzt', kurz: 'Zuletzt' },
   { id: 2, name: 'Frei', kurz: 'Frei' },
+  { id: 3, name: 'Häufig', kurz: 'Häufig' },
 ] as const;
-export type Sortierung = 0 | 1 | 2;
+export type Sortierung = 0 | 1 | 2 | 3;
+/** «Häufig» (0.22.0.0) gibt es zuerst nur in der Testversion */
+export const SORTIERUNGEN = ALLE_SORTIERUNGEN.filter((s) => s.id !== 3 || HAEUFIG_SICHTBAR);
 
 export const ANSICHTEN = [
   { id: 0, name: 'Liste' },
@@ -99,6 +103,7 @@ function nach(a: string, b: string): number {
 export function sortiereKarten(karten: readonly Karte[], modus: Sortierung): Karte[] {
   const k = [...karten];
   if (modus === 1) return k.sort((a, b) => b.zuletzt - a.zuletzt || nach(a.name, b.name));
+  if (modus === 3) return k.sort((a, b) => (b.aufrufe ?? 0) - (a.aufrufe ?? 0) || b.zuletzt - a.zuletzt || nach(a.name, b.name));
   if (modus === 2) return k.sort((a, b) => a.position - b.position || nach(a.name, b.name));
   return k.sort((a, b) => nach(a.name, b.name));
 }

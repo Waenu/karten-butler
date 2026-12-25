@@ -32,3 +32,6 @@ export const VERSCHIEBEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (W�
 
 /** Komfort-Entsperren des Tresors mit der Handy-Sperre (0.20.0.0): zuerst nur in der Testversion. */
 export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
+
+/** Sortierung «Häufig» mit Aufrufzähler (0.22.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const HAEUFIG_SICHTBAR: boolean = TESTVERSION;

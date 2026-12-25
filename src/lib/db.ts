@@ -22,6 +22,8 @@ export interface Karte {
   position: number;
   /** Wann die Karte zuletzt geöffnet wurde (0 = noch nie). Ändert `geaendert` bewusst nicht. */
   zuletzt: number;
+  /** Wie oft die Karte geöffnet wurde (0.22.0.0), für die Sortierung «Häufig». Ändert `geaendert` bewusst nicht. */
+  aufrufe?: number;
   /** Foto der Vorderseite und der Rückseite (0.10.0.0): verkleinertes JPEG als Daten-Adresse. Nur auf dem Gerät und in der Sicherungsdatei, nie im Drive-Hub. */
   foto1?: string;
   foto2?: string;
@@ -267,6 +269,7 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
   if (entwurf.art) karte.art = entwurf.art;
   if (entwurf.kategorien && entwurf.kategorien.length > 0) karte.kategorien = entwurf.kategorien;
   // Bankdaten (entwurf.bank) werden nie gespeichert, nur verschlüsselt im Block `gesperrt`.
+  if (bisher?.aufrufe) karte.aufrufe = bisher.aufrufe;
   if (entwurf.gesperrt) karte.gesperrt = entwurf.gesperrt;
   if (entwurf.gesperrtFotos) karte.gesperrtFotos = entwurf.gesperrtFotos;
   await d.karten.put(karte);
@@ -278,7 +281,7 @@ export async function karteGeoeffnet(id: string, d: KartenDb = db): Promise<numb
   const k = await d.karten.get(id);
   if (!k || k.geloescht !== null) return undefined;
   const jetzt = Date.now();
-  await d.karten.put({ ...normiereKarte(k), zuletzt: jetzt });
+  await d.karten.put({ ...normiereKarte(k), zuletzt: jetzt, aufrufe: (k.aufrufe ?? 0) + 1 });
   return jetzt;
 }
 

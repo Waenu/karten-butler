@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.22.0.0 (2026-12-25): Sortierung «Häufig»
+
+Art: neue Funktion (erstes Paket der Miniatur-Ansicht, siehe CLAUDE.md; nur Testversion, Schalter `HAEUFIG_SICHTBAR` in `variante.ts`). Der Zähler läuft in beiden Versionen mit, sichtbar ist «Häufig» nur in der Testversion.
+
+- Neue Sortierung **Häufig**: Karten, die du am öftesten öffnest, stehen oben (bei Gleichstand die zuletzt benutzten, dann nach Name). Der Sortierknopf läuft jetzt im Kreis Alphabet, Zuletzt, Frei, Häufig.
+- Die App zählt ab jetzt, wie oft eine Karte geöffnet wird (Feld `aufrufe`). Die Zählung beginnt bei null, alte Öffnungen sind nicht bekannt. Das Zählen ändert den Änderungszeitpunkt nicht, löst also keinen Backup-Hinweis aus. Der Zähler steht in der Sicherungsdatei (ältere Dateien ohne Zähler lassen sich weiter lesen).
+- Rubriken umbenennen und umfärben (mit Mischer) ging schon: Einstellungen → Kacheln → Rubrik antippen.
+
+Geprüft: Typprüfung, 191 Unit-Tests (Sortierung, Zählen, Zähler bleibt beim Bearbeiten), Browser: Sortierknopf bis «Häufig», Coop steht nach dem Öffnen oben, übrige Suiten ohne Fehler.
+
+Nicht geprüft: auf deinem Handy.
+
 ## 0.21.0.1 (2026-12-25): Ungenutzten Hub-Code gelöscht
 
 Art: Aufräumen (Wänu: «Hub-Code löschen, ja»)

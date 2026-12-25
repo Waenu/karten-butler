@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Karte } from './db';
-import { KNOEPFE, STANDARD_KNOEPFE, knopfAn, knopfSchalten, naechste, SORTIERUNGEN, sortiereKarten, waehle } from './einstellungen';
+import { ALLE_SORTIERUNGEN as ALLE, KNOEPFE, STANDARD_KNOEPFE, knopfAn, knopfSchalten, naechste, SORTIERUNGEN, sortiereKarten, waehle } from './einstellungen';
 
 const k = (name: string, position: number, zuletzt: number): Karte => ({
   id: name + '-id-xx',
@@ -38,6 +38,15 @@ describe('Sortierung', () => {
     expect(naechste(SORTIERUNGEN, 0).id).toBe(1);
     expect(naechste(SORTIERUNGEN, 1).id).toBe(2);
     expect(naechste(SORTIERUNGEN, 2).id).toBe(0);
+    expect(naechste(ALLE, 2).id).toBe(3);
+    expect(naechste(ALLE, 3).id).toBe(0);
+  });
+  it('«Häufig» sortiert nach Aufrufen, dann zuletzt, dann Name', () => {
+    const a = { ...k('Alpha', 0, 5), aufrufe: 2 };
+    const b = { ...k('Beta', 1, 9), aufrufe: 7 };
+    const c = { ...k('Citro', 2, 1) };
+    const d = { ...k('Delta', 3, 1) };
+    expect(sortiereKarten([a, c, d, b], 3).map((x) => x.name)).toEqual(['Beta', 'Alpha', 'Citro', 'Delta']);
   });
 });
 

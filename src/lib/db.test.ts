@@ -212,6 +212,11 @@ describe('Reihenfolge und zuletzt benutzt (0.4.0.0)', () => {
     const t = await karteGeoeffnet(a.id, d);
     const roh = await alleKartenRoh(d);
     expect(roh[0]!.zuletzt).toBe(t);
+    expect(roh[0]!.aufrufe).toBe(1);
+    await karteGeoeffnet(roh[0]!.id, d);
+    expect((await d.karten.toArray())[0]!.aufrufe).toBe(2);
+    await karteSpeichern(entwurf('A2'), a.id, d);
+    expect((await d.karten.toArray())[0]!.aufrufe).toBe(2);
     expect(roh[0]!.geaendert).toBe(a.geaendert);
     expect(ungesichert(roh, a.geaendert, [])).toBe(0);
   });

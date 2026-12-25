@@ -211,7 +211,7 @@
     knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
     leisteGespeichert = await metaLesen(META_LEISTE_LAYOUT);
     leisteOben = (await metaLesen(META_LEISTE_OBEN)) === 1;
-    sortierung = waehle([0, 1, 2] as const, await metaLesen(META_SORTIERUNG), 0);
+    sortierung = waehle(SORTIERUNGEN.map((s) => s.id) as Sortierung[], await metaLesen(META_SORTIERUNG), 0);
     kartenAnsicht = waehle([0, 1] as const, await metaLesen(META_ANSICHT), 0);
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
     schrift = schriftAusMeta(await metaLesen(META_SCHRIFT));
@@ -382,7 +382,7 @@
   async function oeffneKarte(id: string) {
     gehe({ art: 'detail', id });
     const t = await karteGeoeffnet(id);
-    if (t !== undefined) roh = roh.map((k) => (k.id === id ? { ...k, zuletzt: t } : k));
+    if (t !== undefined) roh = roh.map((k) => (k.id === id ? { ...k, zuletzt: t, aufrufe: (k.aufrufe ?? 0) + 1 } : k));
   }
 
   async function loeschen(id: string) {
