@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.23.1.0 (2026-12-25): Miniaturen als Vorgabe
+
+Art: funktionelle Änderung (nur Testversion; Wänu: «nach Kachel direkt die Vorderansicht der Auswahl»)
+
+- Tippst du eine Kachel (Rubrik) an, siehst du **sofort die Miniaturen** (Vorderseite mit Titel, zwei pro Zeile). Vorher war die Liste die Vorgabe.
+- Hast du die Ansicht auf deinem Gerät schon einmal selbst umgestellt (Liste oder Karten), bleibt deine Wahl. Der Ansichtsknopf wechselt weiter im Kreis.
+- In der normalen App ändert sich nichts, dort gibt es die Miniaturen noch nicht.
+
+Geprüft: Typprüfung, Unit-Tests, Browser mit erfundenen Karten.
+
+Nicht geprüft: auf deinem Handy.
+
 ## 0.23.0.1 (2026-12-25): Querformat erlaubt
 
 Art: Fehlerkorrektur (Wänu: «Landscape geht nicht, obwohl im Handy auf on»)
