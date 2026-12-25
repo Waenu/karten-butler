@@ -98,3 +98,34 @@ describe('Schriftgrösse in Prozent', () => {
     expect(naechsteSchriftStufe(125)).toBe(130);
   });
 });
+
+import { RUECK_BEIDES, RUECK_STANDARD, bereinigeRueckmeldung, ladeRueckmeldung, naechsteRueckmeldung, speichereRueckmeldung, toenBei, vibriertBei } from './rueckmeldung';
+describe('Tasten-Rückmeldung', () => {
+  it('die Möglichkeiten laufen im Kreis: Aus, Vibration, Ton, beides', () => {
+    expect(naechsteRueckmeldung(0)).toBe(1);
+    expect(naechsteRueckmeldung(1)).toBe(2);
+    expect(naechsteRueckmeldung(2)).toBe(3);
+    expect(naechsteRueckmeldung(3)).toBe(0);
+  });
+  it('Vibration und Ton sind getrennte Bits', () => {
+    expect([vibriertBei(0), toenBei(0)]).toEqual([false, false]);
+    expect([vibriertBei(1), toenBei(1)]).toEqual([true, false]);
+    expect([vibriertBei(2), toenBei(2)]).toEqual([false, true]);
+    expect([vibriertBei(RUECK_BEIDES), toenBei(RUECK_BEIDES)]).toEqual([true, true]);
+  });
+  it('fremde Werte fallen auf die Vorgabe zurück', () => {
+    expect(bereinigeRueckmeldung('7')).toBe(RUECK_STANDARD);
+    expect(bereinigeRueckmeldung('abc')).toBe(RUECK_STANDARD);
+    expect(bereinigeRueckmeldung(null)).toBe(RUECK_STANDARD);
+    expect(bereinigeRueckmeldung('2')).toBe(2);
+  });
+  it('speichern und laden', () => {
+    const d = new Map<string, string>();
+    const s = { getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => void d.set(k, v) };
+    expect(ladeRueckmeldung(s)).toBe(RUECK_STANDARD);
+    speichereRueckmeldung(0, s);
+    expect(ladeRueckmeldung(s)).toBe(0);
+    speichereRueckmeldung(3, s);
+    expect(ladeRueckmeldung(s)).toBe(3);
+  });
+});

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
   import type { Rubrik } from '../lib/db';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
@@ -22,6 +23,8 @@
     onName,
     start,
     onStart,
+    rueckmeldung,
+    onRueckmeldung,
     sortierung,
     ansicht,
     thema,
@@ -62,6 +65,9 @@
     /** Startoption: «kacheln», «alle» oder die Kennung einer Rubrik */
     start: string;
     onStart: (wert: string) => void;
+    /** Rückmeldung beim Antippen (nur sichtbar, wenn der Schalter an ist) */
+    rueckmeldung: Rueckmeldung;
+    onRueckmeldung: (m: Rueckmeldung) => void;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -161,6 +167,12 @@
       <div class="text"><strong>Beim Öffnen zeigen</strong><span>Was die App nach dem Start zuerst zeigt. «Zurück» führt zu den Kacheln.</span></div>
       <button class="wertknopf" data-start onclick={() => onStart(naechsterStart(start, rubriken.map((r) => r.id)))}>{startName}</button>
     </div>
+    {#if RUECKMELDUNG_SICHTBAR}
+      <div class="zeile">
+        <div class="text"><strong>Tasten-Rückmeldung</strong><span>Beim Antippen eines Knopfs: Aus, Vibration, Ton oder beides. Jedes Tippen wechselt zur nächsten Möglichkeit.</span></div>
+        <button class="wertknopf" data-rueckmeldung onclick={() => onRueckmeldung(naechsteRueckmeldung(rueckmeldung))}>{(RUECKMELDUNGEN.find((r) => r.id === rueckmeldung) ?? RUECKMELDUNGEN[0])?.name}</button>
+      </div>
+    {/if}
     <div class="zeile">
       <div class="text"><strong>Darstellung</strong><span>Hell, Dunkel oder wie das Handy.</span></div>
       <button class="wertknopf" onclick={() => onThema(weiter(THEMEN, thema) as Thema)}>{THEMEN[thema].name}</button>

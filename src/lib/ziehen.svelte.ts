@@ -1,3 +1,4 @@
+import { vibriere } from './rueckmeldung';
 /**
  * Halten und Ziehen für Kacheln (übernommen aus Max Butler).
  * 1 Sekunde halten hebt das Element an. Loslassen ohne Bewegung ruft `onHalten`, Ziehen verschiebt:
@@ -76,7 +77,7 @@ export class Ziehen {
       this.vorschau = [...this.opt.ids()];
       this.gehobenId = id;
       this.schluckeKlick = true;
-      navigator.vibrate?.(30);
+      vibriere(30);
       try {
         el.setPointerCapture(pid);
       } catch {

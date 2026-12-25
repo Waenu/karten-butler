@@ -47,3 +47,6 @@ export const SUCHE_UNTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (W�
 
 /** Handy-Sperre automatisch anbieten und beim Öffnen sofort fragen (0.27.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const KOMFORT_AUTO_SICHTBAR: boolean = TESTVERSION;
+
+/** Schalter «Rückmeldung beim Antippen» (Aus, Vibration, Ton, beides) (0.28.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const RUECKMELDUNG_SICHTBAR: boolean = TESTVERSION;

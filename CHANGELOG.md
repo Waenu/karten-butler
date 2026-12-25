@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.28.0.0 (2026-12-25): Tasten-Rückmeldung
+
+Art: neue Funktion (nur Testversion, Schalter `RUECKMELDUNG_SICHTBAR` in `variante.ts`; Wänu: «einen Schalter für Feedback bei Klick: Vibration, Geräusch, aus, beides»)
+
+- Einstellungen → Allgemein → Zeile **Tasten-Rückmeldung**: ein Knopf, jedes Tippen wechselt: **Aus**, **Vibration**, **Ton**, **Vibration + Ton** (wie in Zeit Butler).
+- Gilt für jedes Antippen eines Knopfs, Reiters, Schalters oder Links. Der Ton ist ein kurzer, leiser Klick (1200 Hz, 45 ms), die Vibration dauert 12 ms.
+- Auch die bisherigen Vibrationen beim Halten zum Verschieben und beim Fund eines Strichcodes folgen jetzt dieser Einstellung (bei «Aus» und «Ton» vibriert nichts mehr).
+- Vorgabe ist «Vibration» (Annahme von mir, wie bisher beim Verschieben). Nur auf diesem Handy gespeichert, nicht in der Sicherung.
+
+Geprüft: Typprüfung, 197 Unit-Tests, Browser mit nachgebauter Vibration und nachgebautem Ton (gezählt): jede der vier Möglichkeiten gibt genau die erwartete Rückmeldung, Auswahl bleibt nach dem Neuladen, normale App ohne die Zeile.
+
+Nicht geprüft: echte Vibration und echter Ton auf deinem Handy (Lautstärke des Klicks, ob Samsung Internet den Ton schon beim ersten Tippen freigibt, Vibration bei aktivem Spar- oder Nicht-stören-Modus).
+
 ## 0.27.0.0 (2026-12-25): Handy-Sperre automatisch
 
 Art: neue Funktion (nur Testversion, Schalter `KOMFORT_AUTO_SICHTBAR` in `variante.ts`; Wänu: «einmalig ein PW eingeben, danach Fingerprint oder Gesicht, beim Anlegen wie beim Öffnen», Ja am 2026-12-25)

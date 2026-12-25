@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { vibriere } from '../lib/rueckmeldung';
   import { onMount } from 'svelte';
   import { typInfo } from '../lib/codes';
   import { erzeugeLeser, type Leser, type Treffer } from '../lib/scan';
@@ -93,7 +94,7 @@
     treffer = t;
     status = 'Gefunden.';
     try {
-      navigator.vibrate?.(60);
+      vibriere(60);
     } catch {
       // ohne Vibration
     }

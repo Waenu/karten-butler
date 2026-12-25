@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { vibriere } from '../lib/rueckmeldung';
   import Symbol, { type SymbolName } from './Symbol.svelte';
   import { THEMEN, type Schrift, type Thema } from '../lib/einstellungen';
   import { LUECKE, PRO_REIHE, SL, reihen, verschiebe } from '../lib/startleiste';
@@ -114,7 +115,7 @@
         /* Zeiger schon weg */
       }
       window.addEventListener('touchmove', sperre, { passive: false });
-      navigator.vibrate?.(30);
+      vibriere(30);
     }, HALTEN_MS);
   }
   function bewegt(e: PointerEvent) {

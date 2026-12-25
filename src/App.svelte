@@ -72,6 +72,7 @@
   import Kartenformular from './components/Kartenformular.svelte';
   import Einstellungen from './components/Einstellungen.svelte';
   import Rubrikansicht from './components/Rubrikansicht.svelte';
+  import { installiereRueckmeldung, ladeRueckmeldung, setzeRueckmeldung, speichereRueckmeldung, type Rueckmeldung } from './lib/rueckmeldung';
   import { START_ALLE, START_KACHELN, bereinigeName, ladeName, ladeStart, speichereName, speichereStart } from './lib/geraet';
   import Info from './components/Info.svelte';
   import Sicherung from './components/Sicherung.svelte';
@@ -93,6 +94,12 @@
   // Geräteeinstellungen mit Text (0.11.0.0): Name im Kopf, Startoption
   let kopfName = $state(ladeName());
   let startOption = $state(ladeStart());
+  let rueckmeldung = $state<Rueckmeldung>(ladeRueckmeldung());
+  function setzeRueckmeldungWahl(m: Rueckmeldung) {
+    rueckmeldung = m;
+    setzeRueckmeldung(m);
+    speichereRueckmeldung(m);
+  }
   function setzeName(n: string) {
     kopfName = bereinigeName(n);
     speichereName(kopfName);
@@ -254,6 +261,7 @@
   }
 
   onMount(() => {
+    const abmelden = installiereRueckmeldung();
     const s = history.state as Ansicht | null;
     if (s && typeof s === 'object' && 'art' in s) ansicht = s;
     else history.replaceState(startAnsicht, '');
@@ -285,6 +293,7 @@
     return () => {
       window.removeEventListener('popstate', beiZurueck);
       document.removeEventListener('visibilitychange', sichtbarkeit);
+      abmelden();
     };
   });
 
@@ -558,6 +567,8 @@
         onName={setzeName}
         start={startOption}
         onStart={setzeStart}
+        {rueckmeldung}
+        onRueckmeldung={setzeRueckmeldungWahl}
         onRubrik={(id) => gehe({ art: 'rubrikBearbeiten', id })}
         onNeueRubrik={() => gehe({ art: 'rubrikNeu' })}
         onSicherung={() => gehe({ art: 'sicherung' })}
