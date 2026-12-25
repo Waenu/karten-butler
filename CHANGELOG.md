@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.23.0.1 (2026-12-25): Querformat erlaubt
+
+Art: Fehlerkorrektur (Wänu: «Landscape geht nicht, obwohl im Handy auf on»)
+
+- Die App-Beschreibung (Manifest) verlangte fest «Hochformat». Darum drehte sich die installierte App nicht, auch wenn die automatische Drehung am Handy an war. Jetzt steht dort «beliebig» (`orientation: 'any'`).
+- **Wichtig:** Android übernimmt das Manifest einer schon installierten App nur verzögert. Falls sich die App nicht dreht, die App-Verknüpfung vom Startbildschirm entfernen und neu hinzufügen («Zum Startbildschirm hinzufügen»). Die Daten bleiben dabei erhalten, sie liegen im Browser und nicht in der Verknüpfung. Sicherheitshalber vorher sichern.
+
+Geprüft: Typprüfung, Manifest im Bau enthält `"orientation":"any"` (normal und Testversion), Bildschirmfotos im Querformat (915 × 412): Startseite, Rubrik und Karte erscheinen als schmale, zentrierte Spalte und lassen sich scrollen. Ein eigenes Querformat-Layout gibt es noch nicht (kommt mit der Einzelansicht).
+
+Nicht geprüft: Drehen auf deinem Handy, wie lange Samsung Internet das alte Manifest behält.
+
 ## 0.23.0.0 (2026-12-25): Miniatur-Ansicht der Karten
 
 Art: neue Funktion (nur Testversion, Schalter `MINIATUR_SICHTBAR` in `variante.ts`; zweites Paket der Rubrik-Ansicht)

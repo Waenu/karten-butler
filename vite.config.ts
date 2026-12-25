@@ -25,7 +25,7 @@ export default defineConfig({
         description: 'Kundenkarten offline auf dem Handy',
         lang: 'de-CH',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: base,
         scope: base,
         theme_color: '#1E2432',
