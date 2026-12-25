@@ -232,3 +232,37 @@ export function entzerre(
     }
   }
 }
+
+/** Grösse des Vorschaubilds gesperrter Karten (Punkte). Bewusst so klein, dass keine Schrift und keine Zahl erkennbar bleibt. */
+export const VORSCHAU_B = 24;
+export const VORSCHAU_H = 15;
+
+/** Rechnet ein Kartenfoto zu einem winzigen JPEG herunter (0.24.0.0). Ohne Browser (Tests) oder bei einem Fehler: undefined. */
+export async function erzeugeVorschau(url: string): Promise<string | undefined> {
+  if (typeof document === 'undefined' || typeof createImageBitmap === 'undefined') return undefined;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const bild = await createImageBitmap(blob);
+    try {
+      const c = document.createElement('canvas');
+      c.width = VORSCHAU_B;
+      c.height = VORSCHAU_H;
+      const z = c.getContext('2d');
+      if (!z) return undefined;
+      z.imageSmoothingQuality = 'high';
+      // Ausschnitt im Kartenformat, damit nichts verzerrt wird
+      const ziel = VORSCHAU_B / VORSCHAU_H;
+      let sw = bild.width;
+      let sh = bild.height;
+      if (sw / sh > ziel) sw = sh * ziel;
+      else sh = sw / ziel;
+      z.drawImage(bild, (bild.width - sw) / 2, (bild.height - sh) / 2, sw, sh, 0, 0, VORSCHAU_B, VORSCHAU_H);
+      const u = c.toDataURL('image/jpeg', 0.6);
+      return u.startsWith('data:image/jpeg;base64,') ? u : undefined;
+    } finally {
+      bild.close();
+    }
+  } catch {
+    return undefined;
+  }
+}

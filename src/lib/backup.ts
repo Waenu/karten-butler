@@ -17,7 +17,12 @@ export const STANDARD_ITER = 600_000;
 const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
 /** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
-export const BACKUP_SCHEMA = 6;
+/** Neuestes Format. Geschrieben wird 7 nur, wenn eine Karte ein Vorschaubild trägt, sonst 6 (ältere App-Stände bleiben lesefähig). */
+export const BACKUP_SCHEMA = 7;
+export const BACKUP_SCHEMA_OHNE_VORSCHAU = 6;
+export function schemaFuer(karten: readonly Karte[]): number {
+  return karten.some((k) => k.vorschau) ? BACKUP_SCHEMA : BACKUP_SCHEMA_OHNE_VORSCHAU;
+}
 
 export class BackupFehler extends Error {
   constructor(message: string) {
@@ -118,7 +123,7 @@ export async function verschluessle(
   hinweis = '',
   tresor: TresorDaten | null = null,
 ): Promise<string> {
-  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben, tresor }, passwort, iter, hinweis);
+  return verschluesseleInhalt({ format: schemaFuer(karten), exportiertAm: jetzt, karten, rubriken, farben, tresor }, passwort, iter, hinweis);
 }
 
 /** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */
@@ -173,6 +178,7 @@ export function pruefeKarte(x: unknown): Karte {
     !(k.kategorien === undefined || (Array.isArray(k.kategorien) && k.kategorien.length <= 20 && k.kategorien.every((x) => typeof x === 'string'))) ||
     !(k.gesperrt === undefined || istBlock(k.gesperrt)) ||
     !(k.gesperrtFotos === undefined || istBlock(k.gesperrtFotos, MAX_FOTO_BLOCK)) ||
+    !(k.vorschau === undefined || (typeof k.vorschau === 'string' && k.vorschau.length <= 4000 && k.vorschau.startsWith('data:image/jpeg;base64,'))) ||
     // Eine gesperrte Karte trägt Nummer und Notiz nur im Block, nie im Klartext
     (k.gesperrt !== undefined && (k.nummer !== '' || k.notiz !== '')) ||
     !istZahl(k.erstellt) ||
@@ -205,6 +211,7 @@ export function pruefeKarte(x: unknown): Karte {
   if (kat.length > 0) karte.kategorien = kat;
   if (typeof k.gesperrt === 'string') karte.gesperrt = k.gesperrt;
   if (typeof k.gesperrtFotos === 'string') karte.gesperrtFotos = k.gesperrtFotos;
+  if (k.gesperrt !== undefined && typeof k.vorschau === 'string') karte.vorschau = k.vorschau;
   return karte;
 }
 
@@ -289,13 +296,13 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
   // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben», Format 4 (ab 0.10.0.0) Fotos der Karten.
-  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4 && inhalt.format !== 5 && inhalt.format !== 6) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4 && inhalt.format !== 5 && inhalt.format !== 6 && inhalt.format !== 7) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
-  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4 || inhalt.format === 5 || inhalt.format === 6) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4 || inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
   let tresor: TresorDaten | null;
   try {
-    tresor = inhalt.format === 5 || inhalt.format === 6 ? pruefeTresorDaten(inhalt.tresor) : null;
+    tresor = inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7 ? pruefeTresorDaten(inhalt.tresor) : null;
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }

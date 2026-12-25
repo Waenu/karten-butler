@@ -45,7 +45,10 @@
   {:else}
     <span class="titel">{k.name}</span>
     {#if k.gesperrt}
-      <span class="bild sperr" style={`--farbe:${k.farbe}`} data-sperr-mini><span class="schloss" aria-hidden="true">🔒</span></span>
+      <span class="bild sperr" style={`--farbe:${k.farbe}`} data-sperr-mini>
+        {#if k.vorschau}<img class="verwischt" src={k.vorschau} alt="" draggable="false" data-vorschau />{/if}
+        <span class="schloss" aria-hidden="true">🔒</span>
+      </span>
     {:else if k.foto1}
       <img class="bild" src={k.foto1} alt="" loading="lazy" draggable="false" />
     {:else}
@@ -154,6 +157,15 @@
     inset: -20%;
     background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.55), transparent 45%), radial-gradient(circle at 75% 70%, rgb(0 0 0 / 0.45), transparent 50%);
     filter: blur(14px);
+  }
+  .verwischt {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    object-fit: cover;
+    filter: blur(8px);
+    image-rendering: auto;
   }
   .schloss {
     position: relative;

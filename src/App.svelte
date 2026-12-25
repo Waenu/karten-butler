@@ -50,6 +50,7 @@
     begrenzeSchrift,
     naechsteSchriftStufe,
     SORTIERUNGEN,
+    SORT_ALLE_RUBRIKEN,
     STANDARD_KNOEPFE,
     THEMEN,
     knopfSchalten,
@@ -459,8 +460,8 @@
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'rubrik' && aktuelleRubrik}
     {@const rid = aktuelleRubrik.id}
     <Rubrikansicht
-      titel={aktuelleRubrik.name}
-      karten={karten.filter((k) => rubrikVon(k) === rid)}
+      titel={sortierung === SORT_ALLE_RUBRIKEN ? `${aktuelleRubrik.name} · alle Rubriken` : aktuelleRubrik.name}
+      karten={sortierung === SORT_ALLE_RUBRIKEN ? karten : karten.filter((k) => rubrikVon(k) === rid)}
       {knoepfe}
       {sortierung}
       ansicht={kartenAnsicht}

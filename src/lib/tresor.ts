@@ -1,6 +1,7 @@
 import type { Entwurf, Karte } from './db';
 import type { CodeTyp } from './codes';
 import { bereinigeBankdaten, type Bankdaten } from './arten';
+import { erzeugeVorschau } from './foto';
 
 /**
  * Tresor (0.16.0.0): gesperrte Karten sind verschlüsselt. Nummer, Codetyp und Notiz liegen in einem Block (`gesperrt`), die Fotos in
@@ -138,7 +139,8 @@ export async function sperreEntwurf(e: Entwurf, key: CryptoKey, id: string): Pro
   if (e.foto1) f.foto1 = e.foto1;
   if (e.foto2) f.foto2 = e.foto2;
   const gesperrtFotos = f.foto1 || f.foto2 ? await verschluesselText(key, id, JSON.stringify(f)) : undefined;
-  return { name: e.name, farbe: e.farbe, rubrikId: e.rubrikId, nummer: '', typ: 'code128', notiz: '', ...(e.art ? { art: e.art } : {}), ...(e.kategorien && e.kategorien.length > 0 ? { kategorien: e.kategorien } : {}), gesperrt, ...(gesperrtFotos ? { gesperrtFotos } : {}) };
+  const vorschau = e.foto1 ? await erzeugeVorschau(e.foto1) : undefined;
+  return { name: e.name, farbe: e.farbe, rubrikId: e.rubrikId, nummer: '', typ: 'code128', notiz: '', ...(e.art ? { art: e.art } : {}), ...(e.kategorien && e.kategorien.length > 0 ? { kategorien: e.kategorien } : {}), gesperrt, ...(gesperrtFotos ? { gesperrtFotos } : {}), ...(vorschau ? { vorschau } : {}) };
 }
 
 /** Entschlüsselte Fassung einer gesperrten Karte (nur im Arbeitsspeicher, nie speichern). Wirft bei falschem Schlüssel. */

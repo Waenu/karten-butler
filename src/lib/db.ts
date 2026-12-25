@@ -31,6 +31,8 @@ export interface Karte {
   gesperrt?: string;
   /** Verschlüsselter Block mit den Fotos einer gesperrten Karte (geht nie ins Hub) */
   gesperrtFotos?: string;
+  /** Nur gesperrte Karten (0.24.0.0): winziges Vorschaubild (24 × 15 Punkte) der Vorderseite, unverschlüsselt, nur zum verschwommenen Anzeigen. Zu klein, um etwas zu lesen. */
+  vorschau?: string;
   /** Kartenart (0.19.0.0): Bankkarte oder Führerausweis, sonst gewöhnliche Karte. Die Art selbst ist kein Geheimnis. */
   art?: KartenArt;
   /** Nur Führerausweis: die Kategorien (kein Geheimnis) */
@@ -42,7 +44,7 @@ export interface Karte {
   geloescht: number | null;
 }
 
-export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2' | 'gesperrt' | 'gesperrtFotos' | 'art' | 'kategorien' | 'bank'>>;
+export type Entwurf = Pick<Karte, 'name' | 'nummer' | 'typ' | 'farbe' | 'notiz' | 'rubrikId'> & Partial<Pick<Karte, 'foto1' | 'foto2' | 'gesperrt' | 'gesperrtFotos' | 'vorschau' | 'art' | 'kategorien' | 'bank'>>;
 
 /** Was das Formular liefert: der Entwurf und ob die Karte gesperrt (verschlüsselt) werden soll */
 export type KartenEntwurf = Entwurf & { sperren?: boolean };
@@ -272,6 +274,7 @@ export async function karteSpeichern(entwurf: Entwurf, id?: string, d: KartenDb 
   if (bisher?.aufrufe) karte.aufrufe = bisher.aufrufe;
   if (entwurf.gesperrt) karte.gesperrt = entwurf.gesperrt;
   if (entwurf.gesperrtFotos) karte.gesperrtFotos = entwurf.gesperrtFotos;
+  if (entwurf.gesperrt && entwurf.vorschau) karte.vorschau = entwurf.vorschau;
   await d.karten.put(karte);
   return karte;
 }

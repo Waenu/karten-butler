@@ -38,3 +38,6 @@ export const HAEUFIG_SICHTBAR: boolean = TESTVERSION;
 
 /** Miniatur-Ansicht der Karten mit Foto und Titel (0.23.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const MINIATUR_SICHTBAR: boolean = TESTVERSION;
+
+/** Sortierung «Alle Rubriken» und Vorschaubild gesperrter Karten (0.24.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const ALLE_RUBRIKEN_SICHTBAR: boolean = TESTVERSION;

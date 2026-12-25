@@ -16,6 +16,7 @@ import {
   verschluessle,
   ohneFotos,
   fotosBehalten,
+  schemaFuer,
 } from './backup';
 import { KartenDb, alleKartenRoh, kartenSchreiben, metaLesen, metaSchreiben, ungesichert, type Karte, type Rubrik } from './db';
 
@@ -438,5 +439,29 @@ describe('Kartenarten in der Sicherung (Format 6)', () => {
     expect(k.kategorien).toEqual(['B', 'D1']);
     expect(() => pruefeKarte({ ...basis, art: 'geheim' })).toThrow();
     expect(pruefeKarte({ ...basis, bank: { cvc: '123' } }).bank).toBeUndefined();
+  });
+});
+
+describe('Vorschaubild gesperrter Karten (Format 7)', () => {
+  const basis = { id: 'karte-1234', name: 'x', nummer: '', typ: 'code128', farbe: '#D32F36', notiz: '', rubrikId: 'r', position: 0, zuletzt: 0, erstellt: 1, geaendert: 1, geloescht: null, gesperrt: 'v1.AAAAAAAAAAAAAAAA.AAAA' };
+  const vor = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+  it('bleibt bei gesperrten Karten erhalten', () => {
+    expect(pruefeKarte({ ...basis, vorschau: vor }).vorschau).toBe(vor);
+  });
+  it('wird bei Karten ohne Sperre verworfen', () => {
+    const { gesperrt: _g, ...offen } = basis;
+    expect(pruefeKarte({ ...offen, vorschau: vor }).vorschau).toBeUndefined();
+  });
+  it('ein fremdes oder zu grosses Vorschaubild wird abgelehnt', () => {
+    expect(() => pruefeKarte({ ...basis, vorschau: 'https://example.org/x.png' })).toThrow();
+    expect(() => pruefeKarte({ ...basis, vorschau: vor + 'A'.repeat(5000) })).toThrow();
+  });
+  it('Format 7 wird nur mit Vorschaubild geschrieben, sonst bleibt es Format 6', async () => {
+    const mit = [pruefeKarte({ ...basis, vorschau: vor })];
+    expect(schemaFuer(mit)).toBe(7);
+    expect(schemaFuer([pruefeKarte(basis)])).toBe(6);
+    // und Format 7 mit Tresor und Farben wird gelesen
+    const text = await verschluesseleInhalt({ format: 7, exportiertAm: 1, karten: mit, rubriken: [], farben: [], tresor: null }, PW, ITER);
+    await expect(entschluessle(text, PW)).resolves.toBeTruthy();
   });
 });

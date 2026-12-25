@@ -39,7 +39,8 @@ describe('Sortierung', () => {
     expect(naechste(SORTIERUNGEN, 1).id).toBe(2);
     expect(naechste(SORTIERUNGEN, 2).id).toBe(0);
     expect(naechste(ALLE, 2).id).toBe(3);
-    expect(naechste(ALLE, 3).id).toBe(0);
+    expect(naechste(ALLE, 3).id).toBe(4);
+    expect(naechste(ALLE, 4).id).toBe(0);
   });
   it('«Häufig» sortiert nach Aufrufen, dann zuletzt, dann Name', () => {
     const a = { ...k('Alpha', 0, 5), aufrufe: 2 };

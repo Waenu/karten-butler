@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.24.0.0 (2026-12-25): Verwischtes Vorschaubild gesperrter Karten, Sortierung «Alle Rubriken»
+
+Art: neue Funktion (nur Testversion, Schalter `ALLE_RUBRIKEN_SICHTBAR` in `variante.ts`; Wänu: «Vorschaubild ja, Lupe und alle Rubriken bauen»)
+
+- **Vorschaubild für gesperrte Karten:** Beim Sperren rechnet die App das Foto der Vorderseite auf **24 × 15 Punkte** herunter und legt dieses winzige Bild **unverschlüsselt** bei der Karte ab. Die Miniatur zeigt es stark verwischt: Man erkennt Farbe und grobe Flächen der Karte, aber keine Schrift und keine Zahl. Das echte Foto bleibt verschlüsselt. Die Karte braucht dafür ein Foto der Vorderseite, sonst bleibt die Fläche in der Kartenfarbe. Bereits gesperrte Karten bekommen das Vorschaubild erst, wenn du sie entsperrt änderst und wieder speicherst (beim Passwort-Ändern bleibt die vorhandene Vorschau erhalten).
+- **Sortierung «Alle Rubriken»:** Der Sortierknopf läuft jetzt im Kreis Alphabet, Zuletzt, Frei, Häufig, Alle Rubriken. Bei «Alle Rubriken» zeigt die geöffnete Rubrik die Karten **aller** Rubriken zusammen, nach Alphabet. Der Titel heisst dann «Einkaufen · alle Rubriken».
+- **Lupe:** gibt es schon. Einstellungen → Knöpfe → «Suche» einschalten (Haus-Symbol leuchtet), dann steht in der Rubrik unten ein Lupenknopf, und das Suchfeld erscheint erst nach Tippen. Ohne diesen Schalter bleibt das Feld immer sichtbar. In einer Rubrik liegen höchstens vier Knöpfe unten, ein fünfter verdrängt den letzten.
+- **Sicherung:** Format 7 wird nur geschrieben, wenn mindestens eine Karte ein Vorschaubild trägt, sonst bleibt es Format 6. So bleiben Dateien ohne Vorschau für ältere Stände der App lesbar. Format 7 wird gelesen.
+
+Geprüft: Typprüfung, 195 Unit-Tests (Vorschaubild erhalten oder verworfen, fremde oder zu grosse Vorschau abgelehnt, Format 6 oder 7, Format 7 wird gelesen), Browser mit erfundener Karte: Sperren mit Foto erzeugt eine Vorschau von 24 × 15 Punkten (1095 Zeichen), die Miniatur zeigt sie verwischt, im Seitentext steht keine Nummer, «Alle Rubriken» zeigt Karten aus beiden Rubriken, Bildschirmfoto angesehen.
+
+Nicht geprüft: auf deinem Handy, mit echten Kartenfotos (wie viel von der Karte man in der Verwischung noch erkennt), Abgleich einer Datei mit Format 7 in der normalen App (die liest sie noch nicht).
+
 ## 0.23.1.0 (2026-12-25): Miniaturen als Vorgabe
 
 Art: funktionelle Änderung (nur Testversion; Wänu: «nach Kachel direkt die Vorderansicht der Auswahl»)
