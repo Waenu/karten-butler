@@ -34,6 +34,26 @@ interface Kopf {
 }
 interface Datei extends Kopf {
   daten: string;
+  /** Freiwilliger Passwort-Hinweis, lesbar im Dateikopf (gehört nicht zum verschlüsselten Teil und nicht zur Prüfsumme) */
+  hinweis?: string;
+}
+
+export const MAX_HINWEIS = 120;
+/** Bereinigt den Hinweis: keine Steuerzeichen, Leerraum zusammengefasst, höchstens 120 Zeichen. */
+export function bereinigeHinweis(t: unknown): string {
+  if (typeof t !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return t.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_HINWEIS);
+}
+
+/** Liest den Passwort-Hinweis aus einer Sicherungsdatei, ohne Passwort. Ohne Hinweis oder bei einer fremden Datei: leer. */
+export function leseHinweis(text: string): string {
+  try {
+    const d = JSON.parse(text) as Partial<Datei>;
+    return d && d.kb === KENNUNG ? bereinigeHinweis(d.hinweis) : '';
+  } catch {
+    return '';
+  }
 }
 
 export interface Inhalt {
@@ -91,12 +111,13 @@ export async function verschluessle(
   jetzt = Date.now(),
   rubriken: readonly Rubrik[] = [],
   farben: readonly string[] = [],
+  hinweis = '',
 ): Promise<string> {
-  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben }, passwort, iter);
+  return verschluesseleInhalt({ format: BACKUP_SCHEMA, exportiertAm: jetzt, karten, rubriken, farben }, passwort, iter, hinweis);
 }
 
 /** Verschlüsselt einen beliebigen Inhalt im Dateiformat. Eigene Funktion, damit Tests auch alte Formate erzeugen können. */
-export async function verschluesseleInhalt(inhalt: object, passwort: string, iter = STANDARD_ITER): Promise<string> {
+export async function verschluesseleInhalt(inhalt: object, passwort: string, iter = STANDARD_ITER, hinweis = ''): Promise<string> {
   const fehler = pruefePasswort(passwort);
   if (fehler) throw new BackupFehler(fehler);
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -105,7 +126,11 @@ export async function verschluesseleInhalt(inhalt: object, passwort: string, ite
   const klar = enc.encode(JSON.stringify(inhalt));
   const key = await schluessel(passwort, salt, iter);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(kopf) }, key, klar));
-  const datei: Datei = { ...kopf, daten: zuB64(ct) };
+  const h = bereinigeHinweis(hinweis);
+  if (h && passwort.length >= 4 && h.toLocaleLowerCase('de-CH').includes(passwort.toLocaleLowerCase('de-CH'))) {
+    throw new BackupFehler('Der Hinweis enthält das Passwort. Bitte einen anderen Hinweis wählen.');
+  }
+  const datei: Datei = { ...kopf, ...(h ? { hinweis: h } : {}), daten: zuB64(ct) };
   return JSON.stringify(datei);
 }
 

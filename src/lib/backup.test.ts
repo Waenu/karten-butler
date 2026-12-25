@@ -361,3 +361,34 @@ describe('Fotos (Format 4)', () => {
     expect(fotosBehalten([fremd], [lokal])[0]?.foto1).toBe(FOTO + 'BB');
   });
 });
+
+import { bereinigeHinweis, leseHinweis, MAX_HINWEIS } from './backup';
+describe('Passwort-Hinweis', () => {
+  it('steht lesbar im Dateikopf, die Karten bleiben verschlüsselt', async () => {
+    const text = await verschluessle([], 'geheimes-passwort', 1000, 1, [], [], 'Strasse der Kindheit plus Jahr');
+    expect(leseHinweis(text)).toBe('Strasse der Kindheit plus Jahr');
+    expect(text).not.toContain('geheimes-passwort');
+    const innen = await entschluessle(text, 'geheimes-passwort');
+    expect(innen.karten).toEqual([]);
+  });
+  it('ohne Hinweis kein Feld, alte Dateien lesen weiter', async () => {
+    const text = await verschluessle([], 'geheimes-passwort', 1000);
+    expect(JSON.parse(text).hinweis).toBeUndefined();
+    expect(leseHinweis(text)).toBe('');
+    expect(leseHinweis('kein json')).toBe('');
+    expect(leseHinweis(JSON.stringify({ kb: 'anders', hinweis: 'x' }))).toBe('');
+  });
+  it('bereinigt: Steuerzeichen, Länge', () => {
+    expect(bereinigeHinweis('  a\n\tb  ')).toBe('a b');
+    expect(bereinigeHinweis('x'.repeat(500)).length).toBe(MAX_HINWEIS);
+    expect(bereinigeHinweis(42)).toBe('');
+  });
+  it('verweigert einen Hinweis, der das Passwort enthält', async () => {
+    await expect(verschluessle([], 'geheimes-passwort', 1000, 1, [], [], 'es ist Geheimes-Passwort')).rejects.toThrow('enthält das Passwort');
+  });
+  it('ein verfälschter Hinweis stört die Entschlüsselung nicht', async () => {
+    const d = JSON.parse(await verschluessle([], 'geheimes-passwort', 1000, 1, [], [], 'alt'));
+    d.hinweis = 'neu';
+    expect((await entschluessle(JSON.stringify(d), 'geheimes-passwort')).karten).toEqual([]);
+  });
+});

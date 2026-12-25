@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, fotosBehalten, ohneFotos, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
+  import { BackupFehler, MIN_PASSWORT, backupDateiname, entschluessle, fotosBehalten, ohneFotos, plane, planeRubriken, pruefePasswort, pruefeVorUebernahme, leseHinweis, MAX_HINWEIS, verschluessle, type Plan, type RubrikPlan, type Warnung } from '../lib/backup';
   import { onMount } from 'svelte';
   import { VERSION } from '../lib/version';
   import { HUB_APP_NAME, ladeHubEinstellung, loescheHubEinstellung, normalisiereHubUrl, speichereHubEinstellung, type HubEinstellung } from '../lib/hub/hubEinstellung';
@@ -27,6 +27,8 @@
   })();
 
   // ---- Backup erstellen ----
+  import { ladePwHinweis, speicherePwHinweis } from '../lib/geraet';
+  let hinweisEin = $state(ladePwHinweis());
   let pw1 = $state('');
   let pw2 = $state('');
   let zeigen = $state(false);
@@ -58,7 +60,8 @@
     sichereLaeuft = true;
     try {
       const roh = await alleKartenRoh();
-      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben());
+      const text = await verschluessle(roh, pw1, undefined, undefined, await alleRubrikenRoh(), await meineFarben(), hinweisEin);
+      speicherePwHinweis(hinweisEin);
       const name = backupDateiname(new Date(), sicherungsText);
       if (modus === 'drive') {
         if (!hub) {
@@ -196,6 +199,7 @@
   let liestLaeuft = $state(false);
   let leseFehler = $state('');
   let leseOk = $state('');
+  let dateiHinweis = $state('');
   // $state.raw: Der Plan geht unverändert in die Datenbank. Ein Svelte-Proxy liesse sich dort nicht speichern (DataCloneError).
   let plan = $state.raw<Plan | null>(null);
   let fremdeFarben: string[] = [];
@@ -328,6 +332,11 @@
       <span>Name der Sicherung (freiwillig, kommt in den Dateinamen)</span>
       <input type="text" bind:value={sicherungsText} maxlength="60" autocomplete="off" placeholder="z. B. vor Ferien" />
     </label>
+    <label>
+      <span>Passwort-Hinweis (freiwillig)</span>
+      <input type="text" bind:value={hinweisEin} maxlength={MAX_HINWEIS} autocomplete="off" data-pwhinweis placeholder="z. B. Strasse der Kindheit plus Jahr" />
+    </label>
+    <p class="klein" data-pwhinweis-info>Der Hinweis steht <strong>lesbar</strong> im Kopf der Sicherungsdatei und wird auf diesem Gerät gemerkt, nicht im Backup-Hub. Schreib nie das Passwort selbst oder Teile davon hinein, nur eine Erinnerungshilfe.</p>
     <label class="reihe"><input type="checkbox" bind:checked={zeigen} /> <span>Passwort anzeigen</span></label>
     <div class="aktionen">
       <button class="knopf haupt" type="submit" disabled={sichereLaeuft}>{sichereLaeuft ? 'Verschlüsselt …' : 'Als Datei speichern'}</button>
@@ -375,12 +384,17 @@
       bind:this={eingabe}
       onchange={(e) => {
         datei = e.currentTarget.files?.[0] ?? null;
+        dateiHinweis = '';
+        if (datei && datei.size <= MAX_BYTES) void datei.text().then((t) => (dateiHinweis = t ? leseHinweis(t) : '')).catch(() => (dateiHinweis = ''));
         plan = null;
         rplan = null;
         leseOk = '';
       }}
     />
   </label>
+  {#if dateiHinweis || ladePwHinweis()}
+    <p class="hinweisbox" data-hinweisanzeige>Passwort-Hinweis: <strong>{dateiHinweis || ladePwHinweis()}</strong>{dateiHinweis ? ' (aus der Datei)' : ' (von diesem Gerät)'}</p>
+  {/if}
   <label>
     <span>Passwort der Datei</span>
     <input type="password" bind:value={pwI} autocomplete="off" autocapitalize="off" spellcheck="false" />

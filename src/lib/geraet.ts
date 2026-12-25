@@ -1,3 +1,4 @@
+import { bereinigeHinweis } from './backup';
 import { TESTVERSION } from './variante';
 
 /**
@@ -6,6 +7,7 @@ import { TESTVERSION } from './variante';
  */
 export const KEY_NAME = TESTVERSION ? 'kb-name-test' : 'kb-name';
 export const KEY_START = TESTVERSION ? 'kb-start-test' : 'kb-start';
+export const KEY_PWHINWEIS = TESTVERSION ? 'kb-pwhinweis-test' : 'kb-pwhinweis';
 export const STANDARD_NAME = "Wänus'";
 export const MAX_NAME = 30;
 /** Startoption: die Kacheln (Standard), alle Karten oder die Kennung einer Rubrik */
@@ -65,4 +67,20 @@ export function naechsterStart(aktuell: string, rubrikIds: readonly string[]): s
   const reihe = [START_KACHELN, START_ALLE, ...rubrikIds];
   const i = reihe.indexOf(aktuell);
   return reihe[(i + 1) % reihe.length] ?? START_KACHELN;
+}
+
+/** Passwort-Hinweis zur Sicherung: nur auf diesem Gerät (zusätzlich steht er lesbar im Kopf der Sicherungsdatei). */
+export function ladePwHinweis(s: Speicher | null = standardSpeicher()): string {
+  try {
+    return bereinigeHinweis(s?.getItem(KEY_PWHINWEIS) ?? '');
+  } catch {
+    return '';
+  }
+}
+export function speicherePwHinweis(t: string, s: Speicher | null = standardSpeicher()): void {
+  try {
+    s?.setItem(KEY_PWHINWEIS, bereinigeHinweis(t));
+  } catch {
+    // siehe oben
+  }
 }

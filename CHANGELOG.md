@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.14.0.0 (2026-12-25): Passwort-Hinweis für die Sicherung
+
+Art: neue Funktion (Wänu: «mache es», «pushe übernimm»: direkt in der normalen App)
+
+- Beim Sichern gibt es das freiwillige Feld «Passwort-Hinweis» (höchstens 120 Zeichen). Er wird auf diesem Gerät gemerkt und steht **lesbar** im Kopf der Sicherungsdatei, die Karten bleiben verschlüsselt. Ans Backup-Hub geht er nicht.
+- Enthält der Hinweis das Passwort selbst, verweigert die App das Sichern. Unter dem Feld steht eine Warnung, dass der Hinweis lesbar ist.
+- Beim Wiederherstellen zeigt die App den Hinweis, sobald du die Datei wählst (aus der Datei, sonst von diesem Gerät), auch auf einem anderen Gerät.
+- Dateiformat: nur ein optionales Feld `hinweis` im äusseren Dateikopf, ausserhalb der Prüfsumme. Der verschlüsselte Inhalt bleibt Schema 4, ältere Dateien und ältere App-Versionen lesen weiter (sie ignorieren den Hinweis).
+
+Geprüft: Typprüfung, 166 Unit-Tests (Hinweis im Kopf, kein Feld ohne Hinweis, Bereinigung, Ablehnung bei Passwort im Hinweis, verfälschter Hinweis stört nicht), Browser (Sichern, Datei enthält Hinweis aber kein Passwort, Hinweis nach Neuladen, zweites Gerät zeigt ihn aus der Datei, Datei ohne Hinweis), alle älteren Suiten.
+
+Nicht geprüft: Samsung Internet, Teilen-Knopf mit Hinweis, Fremde können den lesbaren Hinweis ändern (er ist nicht beglaubigt, schadet aber der Verschlüsselung nicht).
+
 ## 0.13.0.0 (2026-12-24): Schriftgrösse in Prozent, Reiter «Startseite», alles in die normale App übernommen
 
 Art: neue Funktion und Übernahme (Wänu: «baue alles und übernimm»)
