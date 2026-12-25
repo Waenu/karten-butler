@@ -44,3 +44,6 @@ export const ALLE_RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (
 
 /** Suchfeld wahlweise unten (0.25.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const SUCHE_UNTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
+
+/** Handy-Sperre automatisch anbieten und beim Öffnen sofort fragen (0.27.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const KOMFORT_AUTO_SICHTBAR: boolean = TESTVERSION;

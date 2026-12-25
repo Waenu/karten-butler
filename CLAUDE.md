@@ -64,6 +64,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.24.0.0 | Verwischtes Vorschaubild gesperrter Karten (24 × 15 Punkte, unverschlüsselt, Sicherung Format 7 nur bei Bedarf), Sortierung «Alle Rubriken» (fertig, Testversion). Die Lupe gibt es schon (Einstellungen → Knöpfe → Suche) |
 | 0.25.0.0 | Suchfeld wahlweise unten, ein Knopf mit vier Möglichkeiten (Feld oben, Feld unten, Lupe mit Feld oben, Lupe mit Feld unten; fertig, Testversion) |
 | 0.26.0.0 | Häufig, Miniaturen, Alle Rubriken, Vorschaubild und Suche unten in die normale App übernommen (Wänu 2026-12-25), `ohneFotos()` entfernt (fertig, normale App) |
+| 0.27.0.0 | Handy-Sperre automatisch: nach dem ersten Passwort anbieten, danach beim Öffnen sofort fragen (Passwort als Ausweg; fertig, Testversion). Noch geplant (Wänu 2026-12-25 «ja»): Reiter «Kacheln» wie Zeit Butler, Kartenvorlagen (Krankenkasse, ID, Führerausweis, Kreditkarte mit freiwilligem CVC, Shopping, Diverses mit eigenen Feldern, Schloss pro Feld in den Einstellungen), Einzelansicht und Seiten mit Titel. Screenshot-Sperre: nicht wichtig |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Hub-Code (`src/lib/hub/`) ist am 2026-12-25 auf Wänus Ja gelöscht (0.21.0.1).
 

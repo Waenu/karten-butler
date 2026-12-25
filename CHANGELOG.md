@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.27.0.0 (2026-12-25): Handy-Sperre automatisch
+
+Art: neue Funktion (nur Testversion, Schalter `KOMFORT_AUTO_SICHTBAR` in `variante.ts`; Wänu: «einmalig ein PW eingeben, danach Fingerprint oder Gesicht, beim Anlegen wie beim Öffnen», Ja am 2026-12-25)
+
+- Nach dem ersten Passwort (Tresor einrichten) und nach jedem Öffnen mit Passwort fragt die App einmal: «Mit der Handy-Sperre öffnen?» mit **Einschalten**, **Später**, **Nicht mehr fragen**. Danach ist das Passwort nur noch für Wiederherstellen, ein neues Handy, gelöschte Browserdaten und «Passwort ändern» nötig.
+- Ist die Handy-Sperre an, fragt die App sofort beim Öffnen einer gesperrten Karte (und beim Anlegen einer gesperrten Karte, wenn der Tresor zu ist), ohne zusätzlichen Knopf. Klappt es nicht oder wird abgebrochen, steht das Passwortfeld darunter bereit.
+- Wer die Handy-Sperre in Einstellungen → Info ausschaltet, wird nicht gleich wieder gefragt. Einschalten dort stellt die Frage wieder scharf.
+- Technisch unverändert: Die Handy-Sperre ist eine Türsperre, das Passwort bleibt der echte Schlüssel (PRF fehlt auf deinem Handy).
+- Fehler beim Bau gefunden und behoben: Das Öffnen des Tresors löste in `App.svelte` eine Bereinigung aus, die die neue Frage sofort wieder schloss.
+
+Geprüft: Typprüfung, 193 Unit-Tests, Browser (virtueller Fingerabdruck-Leser): Frage nach dem ersten Passwort, Einschalten, sofortiges Entsperren ohne Knopf, nicht bestätigt mit Passwort als Ausweg, Später, Nicht mehr fragen, normale App ohne die Frage, keine Nummer im Seitentext vor dem Entsperren; alle bisherigen Suiten.
+
+Nicht geprüft: auf deinem Handy mit Samsung Internet (ob die Handy-Sperre ohne Tippen von selbst aufgeht oder erst nach einem Tipp erlaubt wird; dann bleibt der bekannte Knopf).
+
 ## 0.26.0.0 (2026-12-25): Übernommen in die normale App
 
 Art: Übernahme (Wänu 2026-12-25: «7 ja, 8 ja»)

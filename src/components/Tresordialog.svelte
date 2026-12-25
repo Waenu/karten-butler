@@ -22,7 +22,8 @@
   function los(e: Event) {
     e.preventDefault();
     if (!d || d.laeuft) return;
-    if (d.modus === 'einrichten') void tresor.einrichten(pw, pw2, hinweis);
+    if (d.modus === 'komfortfrage') void tresor.komfortJa();
+    else if (d.modus === 'einrichten') void tresor.einrichten(pw, pw2, hinweis);
     else void tresor.entsperren(pw);
   }
   function taste(e: KeyboardEvent) {
@@ -33,9 +34,16 @@
 <svelte:window onkeydown={taste} />
 
 {#if d}
-  <div class="hintergrund" role="dialog" aria-modal="true" aria-label={d.modus === 'einrichten' ? 'Tresor einrichten' : 'Tresor entsperren'} data-tresordialog>
+  <div class="hintergrund" role="dialog" aria-modal="true" aria-label={d.modus === 'einrichten' ? 'Tresor einrichten' : d.modus === 'komfortfrage' ? 'Handy-Sperre einschalten' : 'Tresor entsperren'} data-tresordialog>
     <form class="karte" onsubmit={los}>
-      {#if d.modus === 'einrichten'}
+      {#if d.modus === 'komfortfrage'}
+        <h2>Mit der Handy-Sperre öffnen?</h2>
+        <p class="klein">
+          Das Passwort musst du nur noch dieses eine Mal eintippen. Danach öffnet dein Fingerabdruck, Gesicht, PIN oder Muster den Tresor, beim
+          Anlegen wie beim Öffnen einer gesperrten Karte. Das Passwort brauchst du weiter für «Wiederherstellen», ein neues Handy, gelöschte
+          Browserdaten und «Passwort ändern».
+        </p>
+      {:else if d.modus === 'einrichten'}
         <h2>Tresor einrichten</h2>
         <p class="klein">
           Gesperrte Karten werden mit einem gemeinsamen Passwort verschlüsselt (AES-256). Name und Rubrik bleiben lesbar, Nummer, Notiz und
@@ -67,8 +75,14 @@
       {/if}
       {#if d.fehler}<p class="fehler" role="alert">{d.fehler}</p>{/if}
       <div class="aktionen">
-        <button class="knopf haupt" type="submit" data-tresor-ok disabled={d.laeuft}>{d.laeuft ? 'Prüft …' : d.modus === 'einrichten' ? 'Einrichten' : 'Entsperren'}</button>
-        <button class="knopf" type="button" data-tresor-abbrechen onclick={() => tresor.abbrechen()}>Abbrechen</button>
+        {#if d.modus === 'komfortfrage'}
+          <button class="knopf haupt" type="submit" data-komfortfrage-ja disabled={d.laeuft}>{d.laeuft ? 'Wartet auf die Handy-Sperre …' : 'Einschalten'}</button>
+          <button class="knopf" type="button" data-komfortfrage-spaeter disabled={d.laeuft} onclick={() => tresor.komfortSpaeter()}>Später</button>
+          <button class="knopf" type="button" data-komfortfrage-nie disabled={d.laeuft} onclick={() => tresor.komfortNie()}>Nicht mehr fragen</button>
+        {:else}
+          <button class="knopf haupt" type="submit" data-tresor-ok disabled={d.laeuft}>{d.laeuft ? 'Prüft …' : d.modus === 'einrichten' ? 'Einrichten' : 'Entsperren'}</button>
+          <button class="knopf" type="button" data-tresor-abbrechen onclick={() => tresor.abbrechen()}>Abbrechen</button>
+        {/if}
       </div>
     </form>
   </div>

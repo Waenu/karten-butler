@@ -69,6 +69,26 @@ export function naechsterStart(aktuell: string, rubrikIds: readonly string[]): s
   return reihe[(i + 1) % reihe.length] ?? START_KACHELN;
 }
 
+/**
+ * Handy-Sperre anbieten (0.27.0.0): «nein» = nicht mehr fragen. Nur auf diesem Gerät.
+ */
+export const KEY_KOMFORTFRAGE = TESTVERSION ? 'kb-komfortfrage-test' : 'kb-komfortfrage';
+export function ladeKomfortNichtMehr(s: Speicher | null = standardSpeicher()): boolean {
+  try {
+    return s?.getItem(KEY_KOMFORTFRAGE) === 'nein';
+  } catch {
+    return false;
+  }
+}
+export function speichereKomfortNichtMehr(nein: boolean, s: Speicher | null = standardSpeicher()): void {
+  try {
+    if (nein) s?.setItem(KEY_KOMFORTFRAGE, 'nein');
+    else s?.setItem(KEY_KOMFORTFRAGE, 'ja');
+  } catch {
+    // bleibt nur bis zum Schliessen der App
+  }
+}
+
 /** Passwort-Hinweis zur Sicherung: nur auf diesem Gerät (zusätzlich steht er lesbar im Kopf der Sicherungsdatei). */
 export function ladePwHinweis(s: Speicher | null = standardSpeicher()): string {
   try {

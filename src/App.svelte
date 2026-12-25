@@ -183,7 +183,8 @@
     return () => {
       abgebrochen = true;
       // Verlässt man die Karte (zurück, andere Karte), schliesst sich auch ihr Dialog.
-      tresor.abbrechen();
+      // Die Frage «Handy-Sperre einschalten?» bleibt stehen: der Tresor ist dann schon offen und löst diese Bereinigung selbst aus.
+      if (!tresor.fragt) tresor.abbrechen();
     };
   });
   /** Was angezeigt und bearbeitet wird: bei gesperrten Karten die entschlüsselte Fassung, sobald sie da ist */
