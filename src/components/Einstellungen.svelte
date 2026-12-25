@@ -243,7 +243,7 @@
   {/snippet}
 {#snippet inhaltKacheln()}
   {#if KACHELREITER_SICHTBAR}
-    <p class="hilfe">Kachel antippen, dann Name, Sichtbarkeit und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>
+    {#if !MAXSTIL}<p class="hilfe">Kachel antippen, dann Name, Sichtbarkeit und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>{/if}
     <Kachelreiter {rubriken} {zahlen} {meineFarben} {onMerken} {onVergessen} onSpeichern={onKachelSpeichern} onLoeschen={onKachelLoeschen} />
   {:else}
     <p class="hilfe">Tippen: Name und Farbe ändern. Reihenfolge: auf der Startseite eine Kachel 1 Sekunde halten und verschieben.</p>

@@ -2,7 +2,7 @@
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, STANDARD_RUBRIK_ID, type KartenEntwurf, type Karte, type Rubrik } from '../lib/db';
   import { ARTEN_SICHTBAR, FOTOS_SICHTBAR, KATEGORIEN_KOMPAKT, RUBRIKWAHL_VERSTECKEN, TRESOR_SICHTBAR } from '../lib/variante';
-  import { FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
+  import { artFuerRubrik, FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
   import Infoknopf from './Infoknopf.svelte';
   import Fuehrerliste from './Fuehrerliste.svelte';
   import { verkleinere } from '../lib/foto';
@@ -36,7 +36,9 @@
   let farbe = $state<string>(start?.farbe ?? FARBEN[0]);
   let notiz = $state(start?.notiz ?? '');
   let sperren = $state(!!start?.gesperrt);
-  let art = $state<KartenArt | ''>(start?.art ?? '');
+  /** Neue Karte aus einer Rubrik: Rubrik und Kartenart stehen fest (0.33.0.0) */
+  const festeRubrik = RUBRIKWAHL_VERSTECKEN && !start && !!rubrikId && rubriken.some((r) => r.id === rubrikId);
+  let art = $state<KartenArt | ''>(start?.art ?? (festeRubrik ? artFuerRubrik(rubriken.find((r) => r.id === rubrikId)?.name ?? '') : ''));
   let bank = $state<Bankdaten>({ ...LEERE_BANKDATEN, ...(start?.bank ?? {}) });
   let kategorien = $state<string[]>([...(start?.kategorien ?? [])]);
   let alleKat = $state(!KATEGORIEN_KOMPAKT);
@@ -219,7 +221,7 @@
 {/if}
 
 <form onsubmit={speichern} novalidate>
-  {#if ARTEN_SICHTBAR || art}
+  {#if (ARTEN_SICHTBAR || art) && !festeRubrik}
     <div class="artwahl" role="group" aria-label="Kartenart">
       <button type="button" class="knopf klein" class:aktiv={art === ''} aria-pressed={art === ''} onclick={() => (art = '')} data-art="normal">Karte</button>
       <button type="button" class="knopf klein" class:aktiv={art === 'bank'} aria-pressed={art === 'bank'} onclick={() => (art = 'bank')} data-art="bank">Bankkarte</button>
@@ -343,7 +345,7 @@
   {/if}
 
   <!-- Neue Karte aus einer Rubrik heraus: die Rubrik steht fest, keine Auswahl (0.31.0.0) -->
-  {#if rubriken.length > 0 && !(RUBRIKWAHL_VERSTECKEN && !start && rubrikId && rubriken.some((r) => r.id === rubrikId))}
+  {#if rubriken.length > 0 && !festeRubrik}
     <div class="rubrikzeile">
       <span class="etikett">Rubrik</span>
       <button class="knopf rubrikwahl" type="button" onclick={naechsteRubrik} aria-label={'Rubrik: ' + rubrikName + '. Tippen für die nächste Rubrik.'}>

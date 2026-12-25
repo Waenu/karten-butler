@@ -2,6 +2,8 @@
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex, kachelStil, type Hsv } from '../lib/farben';
   import Farbmischer from './Farbmischer.svelte';
+  import KachelSymbol, { symbolFuerRubrik } from './KachelSymbol.svelte';
+  import { MAXSTIL } from '../lib/variante';
 
   // Reiter «Kacheln» wie in Zeit Butler (0.29.0.0): oben alle Kacheln zum Auswählen, darunter Name, Sichtbarkeit und Farbe der gewählten Kachel.
   let {
@@ -123,12 +125,14 @@
       data-kachel-id={r.id}
       onclick={() => (gewaehlt = r.id)}
     >
+      {#if MAXSTIL}<KachelSymbol name={symbolFuerRubrik(aktuell?.id === r.id ? name || r.name : r.name)} />{/if}
       <span class="mn">{aktuell?.id === r.id ? name || r.name : r.name}</span>
       {#if r.versteckt}<span class="mv">versteckt</span>{/if}
     </button>
   {/each}
 </div>
-<button class="knopf haupt voll" type="button" data-rubrik-neu onclick={() => void neu()} disabled={laeuft}>＋ Neue Rubrik</button>
+<button class="knopf haupt voll" type="button" data-rubrik-neu onclick={() => void neu()} disabled={laeuft}>{MAXSTIL ? 'Neue Kachel hinzufügen' : '＋ Neue Rubrik'}</button>
+{#if MAXSTIL}<p class="maxhinweis">Tippe eine Kachel an, dann änderst du sie hier. Auf der Startseite hält man eine Kachel nur noch zum Verschieben.</p>{/if}
 
 {#if aktuell}
   <section class="bearbeiten" data-kachelbearbeiten>

@@ -125,3 +125,15 @@ export function bereinigeKategorien(x: unknown): string[] {
   const g = new Set(Array.isArray(x) ? x.filter((e): e is string => typeof e === 'string') : []);
   return FUEHRER_IDS.filter((id) => g.has(id));
 }
+
+/**
+ * Kartenart, die zu einer Rubrik gehört (0.33.0.0), nach dem Namen der Rubrik.
+ * Bank, Kredit, Zahlkarten: Bankkarte. Führerausweis, Ausweis, ID, Pass: Führerausweis (die einzige Ausweisart bisher).
+ * Alles andere: gewöhnliche Karte (leer).
+ */
+export function artFuerRubrik(name: string): KartenArt | '' {
+  const n = name.toLowerCase();
+  if (/kredit|debit|bank|zahl|visa|master|twint|postfinance/.test(n)) return 'bank';
+  if (/führer|fuehrer|ausweis|\bid\b|\bpass\b|reisepass/.test(n)) return 'fuehrer';
+  return '';
+}

@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.33.0.0 (2026-12-25): Kartenart folgt der Rubrik
+
+Art: neue Funktion (nur Testversion, Schalter `RUBRIKWAHL_VERSTECKEN` in `variante.ts`; Wänu: «Art an Rubrik binden, ja»)
+
+- Neue Karte aus einer Rubrik: **keine Rubrik-Auswahl und keine Art-Knöpfe**. Die Art ergibt sich aus dem Namen der Rubrik: Kredit, Bank, Debit, Zahl, Visa, Master, Twint, Postfinance ergibt Bankkarte. Führerausweis, Ausweis, ID, Pass ergibt Führerausweis (die einzige Ausweisart bisher). Alles andere ist eine gewöhnliche Karte.
+- Reiter «Kacheln» wie in Max Butler (Bild von Wänu): Kacheln als Reihe kleiner Quadrate mit Symbol, die gewählte mit hellem Rand, Knopf «Neue Kachel hinzufügen», Zwischentitel in Grossbuchstaben.
+- Von der Startseite (Knopf «Neue Karte») bleiben Rubrik- und Art-Auswahl, dort steht keine Rubrik fest.
+- Bestehende Karten ändern sich nicht. Beim Bearbeiten bleibt die Art wählbar.
+- Folge: In einer Rubrik wie «Einkaufen» lässt sich keine Bankkarte anlegen. Dafür den Weg über die Startseite oder eine passend benannte Rubrik nehmen.
+
+Geprüft: Typprüfung, Unit-Tests (neu: Zuordnung Rubrikname zu Art), Browser (siehe Antwort an Wänu).
+
+Nicht geprüft: auf dem Handy. Die Namenszuordnung ist eine Vermutung, solange es keine eigene Einstellung «Art pro Rubrik» gibt.
+
 ## 0.32.0.0 (2026-12-25): Oberfläche im Max-Butler-Stil
 
 Art: neue Funktion und Layout (nur Testversion, Schalter `MAXSTIL` in `variante.ts`; Wänu: «Max-Butler-Stil bauen, Reiter gold gefüllt muss jede Farbe sein können», Vorlage `Waenu/max-butler`, `docs/einstellungen-vorlage`)
