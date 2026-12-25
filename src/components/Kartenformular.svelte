@@ -291,7 +291,7 @@
   {#if FOTOS_SICHTBAR}
     <fieldset class="fotos">
       <legend>Fotos der Karte (freiwillig)</legend>
-      <p class="tipp">Die Fotos bleiben auf diesem Handy und kommen in die verschlüsselte Sicherungsdatei, nie ins Drive-Hub.</p>
+      <p class="tipp">Die Fotos bleiben auf diesem Handy und kommen in die verschlüsselte Sicherungsdatei.</p>
       <div class="fotoknoepfe">
         <button class="knopf fotoknopf" type="button" data-kamera onclick={() => (kameraOffen = true)}>Kamera</button>
         <label class="knopf fotoknopf">

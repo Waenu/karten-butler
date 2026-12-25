@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.18.0.0 (2026-12-25): Drive-Hub entfernt, echte Grösse übernommen
+
+Art: funktionelle Änderung (Wänu: «Hub-Knopf ganz entfernen, echte Grösse übernehmen»)
+
+- **Der Knopf «In Drive sichern» und der Abschnitt «Drive-Hub» sind aus der App entfernt** (Wänu verzichtet aus Sicherheitsgründen). Es gibt nur noch «Als Datei speichern» und «Teilen». Beim Öffnen der Sicherungsseite löscht die App die früher gespeicherte Hub-Adresse und den Schlüssel von diesem Gerät. Die Sicherungen, die schon im Drive liegen, bleiben dort (bitte selbst löschen).
+- Der Code des Hub (`src/lib/hub/`) liegt noch im Repo, wird aber nirgends mehr benutzt. Entfernen nur auf Wänus Ja.
+- **«Echte Grösse» für Kartenfotos ist in der normalen App** (Eichschieber, siehe 0.17.0.0).
+
+Geprüft: Typprüfung, 190 Unit-Tests, Browser-Suiten (Sicherung, Abgleich, Fotos, Tresor, normale App).
+
+Nicht geprüft: Samsung Internet, das Löschen der alten Hub-Daten auf deinem Handy (im Test nur mit einem erfundenen Eintrag).
+
 ## 0.17.0.0 (2026-12-25): Kartenfotos in echter Grösse
 
 Art: neue Funktion (Wänu: «echte Grösse im Querformat»), nur Testversion (Schalter ECHT_SICHTBAR) bis zu deinem «übernehmen»

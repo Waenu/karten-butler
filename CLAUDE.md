@@ -54,9 +54,10 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.14.1.0 | Passwortfeld mit Auge und kurzer Anzeige jedes Buchstabens (fertig, in der normalen App) |
 | 0.15.0.0 | Strichcode mit der Kamera scannen (BarcodeDetector, sonst ZXing; fertig, in der normalen App) |
 | 0.16.0.0 | Sperre pro Karte (Schalter), ein gemeinsames Passwort, Name bleibt in der Liste sichtbar, Tresor bleibt 2 Minuten im Hintergrund offen, Sicherung Format 5. Fingerabdruck-Test (PRF) unter Einstellungen → Info (fertig, nur Testversion). Fingerabdruck-Entsperren erst nach Wänus Testergebnis. Mastercard ohne CVC, ID-Kopie |
-| 0.17.0.0 | Kartenfotos in echter Grösse mit Eichschieber (fertig, Testversion) |
+| 0.17.0.0 | Kartenfotos in echter Grösse mit Eichschieber (fertig, normale App) |
+| 0.18.0.0 | Drive-Hub-Knopf und Abschnitt entfernt, Hub-Daten werden vom Gerät gelöscht (fertig, normale App) |
 
-0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), zuerst nur Testversion (Schalter ECHT_SICHTBAR). Wänu verzichtet auf automatisches Sichern in Drive (Sicherheitsgründe, App nicht sehr wichtig); die Hub-Funktion bleibt nur auf Knopfdruck, bis er etwas anderes sagt.
+0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Code in `src/lib/hub/` ist ungenutzt.
 
 Entscheid 2026-12-24 (Wänu): Bedienung wie Zeit Butler (`BEDIENKONZEPT.md`, Nachbau-Paket), aber keine zweite Zeit-Butler-App. Kein Spruch unter den Kacheln. Keine Stufen «heller/satter». «Meine Farben» im Backup. Zwei Seiten auf der Startseite, kein Scrollen.
 
@@ -72,5 +73,5 @@ Wänu gibt seine Karten (etwa 10 bis 50) selbst von Hand ein, sobald 0.2.0.0 mit
 - Eine Screenshot-Sperre ist als PWA nicht machbar (nur native Apps).
 - Ob der Abgleich später direkt per WLAN (WebRTC) laufen soll, ist offen. Zuerst Datei.
 
-## Backup (Standard «Backup-Hub»)
-Diese App kann ihr verschlüsseltes Backup ans gemeinsame Backup-Hub schicken (Standard v1, Repo Waenu/app-backup, docs/STANDARD.md). Der Hub-Schlüssel und die Adresse stehen nie im Code, im Repo, im Chat oder im Backup. Bei jeder Änderung des Datenformats die Schema-Nummer erhöhen und ältere Stände weiter lesen. Echte Karten, Exporte und Backups nie hochladen oder lesen. Vor dem Bauen nachfragen, wenn etwas unklar ist.
+## Backup (Standard «Backup-Hub»), seit 0.18.0.0 in dieser App abgeschaltet
+Früher konnte diese App ihr verschlüsseltes Backup ans gemeinsame Backup-Hub schicken (Standard v1, Repo Waenu/app-backup, docs/STANDARD.md). Der Hub-Schlüssel und die Adresse stehen nie im Code, im Repo, im Chat oder im Backup. Bei jeder Änderung des Datenformats die Schema-Nummer erhöhen und ältere Stände weiter lesen. Echte Karten, Exporte und Backups nie hochladen oder lesen. Vor dem Bauen nachfragen, wenn etwas unklar ist.
