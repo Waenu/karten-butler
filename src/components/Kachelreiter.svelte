@@ -2,7 +2,8 @@
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex, kachelStil, type Hsv } from '../lib/farben';
   import Farbmischer from './Farbmischer.svelte';
-  import KachelSymbol, { symbolFuerRubrik } from './KachelSymbol.svelte';
+  import KachelSymbol, { symbolDerRubrik, symbolFuerRubrik } from './KachelSymbol.svelte';
+  import { KACHEL_SYMBOLE } from '../lib/kachelSymbole';
   import { MAXSTIL } from '../lib/variante';
 
   // Reiter «Kacheln» wie in Zeit Butler (0.29.0.0): oben alle Kacheln zum Auswählen, darunter Name, Sichtbarkeit und Farbe der gewählten Kachel.
@@ -57,7 +58,7 @@
     laeuft = true;
     meldung = '';
     try {
-      await onSpeichern({ name: r.name, farbe: r.farbe, versteckt: r.versteckt, ...teil }, r.id);
+      await onSpeichern({ name: r.name, farbe: r.farbe, versteckt: r.versteckt, symbol: r.symbol, ...teil }, r.id);
     } catch (e) {
       meldung = e instanceof Error ? e.message : String(e);
     } finally {
@@ -125,7 +126,7 @@
       data-kachel-id={r.id}
       onclick={() => (gewaehlt = r.id)}
     >
-      {#if MAXSTIL}<KachelSymbol name={symbolFuerRubrik(aktuell?.id === r.id ? name || r.name : r.name)} />{/if}
+      {#if MAXSTIL}<KachelSymbol name={symbolDerRubrik(aktuell?.id === r.id ? { name: name || r.name, symbol: r.symbol } : r)} />{/if}
       <span class="mn">{aktuell?.id === r.id ? name || r.name : r.name}</span>
       {#if r.versteckt}<span class="mv">versteckt</span>{/if}
     </button>
@@ -144,6 +145,15 @@
       <div class="text"><strong>Auf der Startseite</strong><span>Versteckte Kacheln fehlen dort, ihre Karten bleiben unter «Alle Karten» und «Alle Rubriken» erreichbar.</span></div>
       <button class="wertknopf" type="button" data-kachel-sichtbar onclick={() => void speichere({ versteckt: !aktuell.versteckt })}>{aktuell.versteckt ? 'Versteckt' : 'Sichtbar'}</button>
     </div>
+    {#if MAXSTIL}
+      <p class="titel">Symbol</p>
+      <div class="symbole" data-kachel-symbole>
+        <button type="button" class="symbolwahl" class:an={!aktuell.symbol} data-symbol="" aria-label="Symbol automatisch, passend zum Namen" aria-pressed={!aktuell.symbol} onclick={() => void speichere({ symbol: '' })}>Auto</button>
+        {#each KACHEL_SYMBOLE as s (s)}
+          <button type="button" class="symbolwahl" class:an={aktuell.symbol === s} data-symbol={s} aria-label={'Symbol ' + s} aria-pressed={aktuell.symbol === s} onclick={() => void speichere({ symbol: s })}><KachelSymbol name={s} /></button>
+        {/each}
+      </div>
+    {/if}
     <p class="titel">Farbe</p>
     <div class="farben">
       {#each FARBEN as f (f)}
@@ -182,6 +192,33 @@
 {/if}
 
 <style>
+  .symbole {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .symbolwahl {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 1.5px solid var(--linie);
+    border-radius: 12px;
+    background: var(--flaeche);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: grid;
+    place-items: center;
+  }
+  .symbolwahl.an {
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 18%, var(--flaeche));
+  }
+  .symbolwahl :global(svg.ksym) {
+    width: 24px;
+    height: 24px;
+  }
   .raster {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

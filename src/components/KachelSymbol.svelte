@@ -1,5 +1,11 @@
 <script lang="ts" module>
-  export type KachelSymbolName = 'warenkorb' | 'kreditkarte' | 'ausweis' | 'pass' | 'krankenkasse' | 'tanken' | 'koffer' | 'ticket' | 'geschenk' | 'schild' | 'raster' | 'karten';
+  import { istKachelSymbol, type KachelSymbolName } from '../lib/kachelSymbole';
+  export type { KachelSymbolName };
+
+  /** Das Symbol der Kachel: von Hand gewählt oder passend zum Namen */
+  export function symbolDerRubrik(r: { name: string; symbol?: string }): KachelSymbolName {
+    return istKachelSymbol(r.symbol) ? r.symbol : symbolFuerRubrik(r.name);
+  }
 
   /** Passendes Symbol zum Rubriknamen (0.32.0.0). Unbekannte Namen bekommen den Kartenstapel. */
   export function symbolFuerRubrik(name: string): KachelSymbolName {

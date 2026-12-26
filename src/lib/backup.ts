@@ -1,6 +1,7 @@
 import { bereinigeKategorien, istKartenArt } from './arten';
 import { MAX_FOTO_BLOCK, istBlock, pruefeTresorDaten, type TresorDaten } from './tresor';
 import { CODE_TYPEN } from './codes';
+import { istKachelSymbol } from './kachelSymbole';
 import { STANDARD_RUBRIK_ID, type Karte, type Rubrik } from './db';
 
 /**
@@ -18,12 +19,16 @@ const MAX_ITER = 5_000_000;
 const KENNUNG = 'Karten Butler Backup';
 /** Schema-Nummer des Inhalts (`format` im verschlüsselten Teil). Bei jeder Änderung des Datenformats erhöhen, ältere bleiben lesbar. */
 /** Neuestes Format. Geschrieben wird 7 nur, wenn eine Karte ein Vorschaubild trägt, sonst 6 (ältere App-Stände bleiben lesefähig). */
-export const BACKUP_SCHEMA = 8;
+export const BACKUP_SCHEMA = 9;
+/** Format 9 (0.35.0.0): nur wenn eine Rubrik ein von Hand gewähltes Kachel-Symbol hat */
+export const BACKUP_SCHEMA_MIT_SYMBOL = 9;
+export const BACKUP_SCHEMA_MIT_VERSTECKT = 8;
 export const BACKUP_SCHEMA_MIT_VORSCHAU = 7;
 export const BACKUP_SCHEMA_OHNE_VORSCHAU = 6;
 /** Format 8 (0.29.0.0): nur wenn eine Rubrik versteckt ist. Format 7: nur wenn eine Karte ein Vorschaubild trägt. Sonst 6. */
 export function schemaFuer(karten: readonly Karte[], rubriken: readonly Rubrik[] = []): number {
-  if (rubriken.some((r) => r.versteckt)) return BACKUP_SCHEMA;
+  if (rubriken.some((r) => r.symbol)) return BACKUP_SCHEMA_MIT_SYMBOL;
+  if (rubriken.some((r) => r.versteckt)) return BACKUP_SCHEMA_MIT_VERSTECKT;
   return karten.some((k) => k.vorschau) ? BACKUP_SCHEMA_MIT_VORSCHAU : BACKUP_SCHEMA_OHNE_VORSCHAU;
 }
 
@@ -259,6 +264,7 @@ export function pruefeRubrik(x: unknown): Rubrik {
   }
   const rubrik: Rubrik = { id: r.id, name: r.name, farbe: r.farbe, position: r.position, erstellt: r.erstellt, geaendert: r.geaendert, geloescht: r.geloescht };
   if (r.versteckt === true) rubrik.versteckt = true;
+  if (typeof r.symbol === 'string' && istKachelSymbol(r.symbol)) rubrik.symbol = r.symbol;
   return rubrik;
 }
 
@@ -293,13 +299,13 @@ export async function entschluessle(text: string, passwort: string): Promise<Inh
     throw new BackupFehler('Die Datei ist beschädigt.');
   }
   // Format 1 (Version 0.2) hat keine Rubriken, Format 2 (ab 0.3.0.0) hat sie, Format 3 (ab 0.7.0.0) auch «Meine Farben», Format 4 (ab 0.10.0.0) Fotos der Karten.
-  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4 && inhalt.format !== 5 && inhalt.format !== 6 && inhalt.format !== 7 && inhalt.format !== 8) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
+  if (inhalt.format !== 1 && inhalt.format !== 2 && inhalt.format !== 3 && inhalt.format !== 4 && inhalt.format !== 5 && inhalt.format !== 6 && inhalt.format !== 7 && inhalt.format !== 8 && inhalt.format !== 9) throw new BackupFehler('Diese Sicherungsdatei stammt von einer neueren Version. Bitte die App aktualisieren.');
   if (!istZahl(inhalt.exportiertAm) || !Array.isArray(inhalt.karten)) throw new BackupFehler('Die Datei ist beschädigt.');
   if (inhalt.format !== 1 && !Array.isArray(inhalt.rubriken)) throw new BackupFehler('Die Datei ist beschädigt.');
-  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4 || inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7 || inhalt.format === 8) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
+  if (inhalt.format !== undefined && (inhalt.format === 3 || inhalt.format === 4 || inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7 || inhalt.format === 8 || inhalt.format === 9) && !Array.isArray(inhalt.farben)) throw new BackupFehler('Die Datei ist beschädigt.');
   let tresor: TresorDaten | null;
   try {
-    tresor = inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7 || inhalt.format === 8 ? pruefeTresorDaten(inhalt.tresor) : null;
+    tresor = inhalt.format === 5 || inhalt.format === 6 || inhalt.format === 7 || inhalt.format === 8 || inhalt.format === 9 ? pruefeTresorDaten(inhalt.tresor) : null;
   } catch {
     throw new BackupFehler('Die Datei ist beschädigt.');
   }

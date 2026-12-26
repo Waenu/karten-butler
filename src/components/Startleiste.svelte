@@ -14,6 +14,8 @@
     schrift,
     spalten,
     sucheOffen,
+    sucheAus = false,
+    eintragVon,
     onLayout,
     onNeu,
     onSuche,
@@ -28,6 +30,9 @@
     schrift: Schrift;
     spalten: 2 | 3;
     sucheOffen: boolean;
+    sucheAus?: boolean;
+    /** Eigene Zuordnung Nummer → Knopf (Knopfleiste in den Rubriken) statt der Knöpfe der Startseite */
+    eintragVon?: (id: number) => { symbol: SymbolName; label: string; aktiv?: boolean; tu: () => void } | undefined;
     onLayout: (slots: number[]) => void;
     onNeu: () => void;
     onSuche: () => void;
@@ -44,10 +49,12 @@
     tu: () => void;
   }
   const eintrag = (id: number): Eintrag | undefined => {
+    if (eintragVon) return eintragVon(id);
     switch (id) {
       case SL.neu:
         return { symbol: 'plus', label: 'Neue Karte', tu: onNeu };
       case SL.suche:
+        if (sucheAus) return undefined;
         return { symbol: 'suche', label: `Suche ${sucheOffen ? 'ausblenden' : 'einblenden'}`, aktiv: sucheOffen, tu: onSuche };
       case SL.thema:
         return { symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond', label: `Darstellung: ${THEMEN.find((x) => x.id === thema)?.name}. Tippen zum Wechseln`, tu: onThema };

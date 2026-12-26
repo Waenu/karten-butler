@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.35.0.0 (2026-12-26): Knopfleiste in Rubriken verschiebbar, Suchfeld «Aus», Reiter-Reihenfolge, Kachel-Symbol von Hand
+
+Art: neue Funktion (Wänu: «langes drücken eines knopfs soll diesen umplatzieren können … zweite zeile», «suchfeld ein aus oder lupe», «M machen», «N … bitte alles übernehmen»)
+
+- **Knopfleiste in den Rubriken** wie auf der Startseite: Knopf etwa 1 Sekunde halten, dann auf einen anderen Platz oder in eine Lücke ziehen. Bis zu 8 Knöpfe, ab dem 5. erscheint die zweite Reihe von selbst. Das Layout liegt nur auf diesem Gerät. «Neue Karte» rutscht über die zweite Reihe.
+- **Suchfeld «Aus»:** Der Suchknopf in Einstellungen → Startseite hat eine fünfte Möglichkeit «Aus» (kein Feld, keine Lupe).
+- **Reihenfolge der Einstellungen:** In Einstellungen → Allgemein ordnen ▲ und ▼ die Reiter. Nur auf diesem Gerät.
+- **Kachel-Symbol von Hand:** Im Reiter Kacheln unter «Symbol»: Auto (passend zum Namen) oder eines von zwölf. Sicherung Format 9, nur wenn eine Kachel ein eigenes Symbol hat. Ältere Stände bleiben lesbar. Ein ungültiges Symbol in einer Datei wird verworfen.
+
+Geprüft: Typprüfung, 215 Unit-Tests (neu: Format 9, Reiterordnung), Browser (neue Suiten rubrikleiste und neu35, alle anderen Suiten).
+
+Nicht geprüft: auf dem Handy (Halten und Ziehen mit dem Finger, nur mit der Maus im emulierten Handy), Sicherung mit eigenem Symbol über zwei Installationen, Schriftarten auf allen Ansichten.
+
 ## 0.34.0.0 (2026-12-26): Schrift pro Texttyp mit drei Stufen, Sortier-Symbole, Knöpfe-Seite
 
 Art: neue Funktion (Wänu: «ich will migros cumulus anklicken können … für das erste A das zweite etc.», Sortier-Symbole, Reiter, Knöpfe-Seite)

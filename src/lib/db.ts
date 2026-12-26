@@ -65,9 +65,11 @@ export interface Rubrik {
   geloescht: number | null;
   /** Kachel auf der Startseite ausgeblendet (0.29.0.0). Die Karten bleiben erreichbar. */
   versteckt?: boolean;
+  /** Von Hand gewähltes Kachel-Symbol (0.35.0.0), leer = passend zum Namen */
+  symbol?: string;
 }
 
-export type RubrikEntwurf = Pick<Rubrik, 'name' | 'farbe' | 'versteckt'>;
+export type RubrikEntwurf = Pick<Rubrik, 'name' | 'farbe' | 'versteckt' | 'symbol'>;
 
 /** Feste Kennungen: Auf jedem Gerät dieselben, damit der Abgleich keine doppelten Rubriken erzeugt. */
 export const STANDARD_RUBRIKEN: readonly Pick<Rubrik, 'id' | 'name' | 'farbe'>[] = [
@@ -90,6 +92,8 @@ export const META_SCHRIFT = 'schrift';
 export const META_KNOEPFE = 'knoepfe';
 /** Plätze der Leiste auf der Startseite (0.8.0.0), siehe startleiste.ts. Fehlt der Eintrag, gilt die Standardordnung. */
 export const META_LEISTE_LAYOUT = 'leisteLayout';
+/** Layout der Knopfleiste in den Rubriken (0.35.0.0), gleiche Kodierung wie das der Startseite */
+export const META_RUBRIK_LEISTE = 'rubrikLeiste';
 /** 1 = Leiste oben unter dem Kopf, sonst unten */
 export const META_LEISTE_OBEN = 'leisteOben';
 /** Suchfeld unten statt oben (0.25.0.0): 1 = unten */
@@ -355,6 +359,9 @@ export async function rubrikSpeichern(entwurf: RubrikEntwurf, id?: string, d: Ka
   };
   const versteckt = entwurf.versteckt ?? bisher?.versteckt;
   if (versteckt) rubrik.versteckt = true;
+  // leerer Text = zurück zu «automatisch», undefined = unverändert
+  const symbol = entwurf.symbol !== undefined ? entwurf.symbol : bisher?.symbol;
+  if (symbol) rubrik.symbol = symbol;
   await d.rubriken.put(rubrik);
   return rubrik;
 }

@@ -17,6 +17,9 @@
     schrift,
     spalten,
     sucheUnten = false,
+    sucheAus = false,
+    rubrikLeiste,
+    onRubrikLeiste,
     onZurueck,
     onEinstellungen,
     onOeffne,
@@ -40,6 +43,9 @@
     spalten: 2 | 3;
     /** Suchfeld über der Knopfzeile statt unter dem Titel */
     sucheUnten?: boolean;
+    sucheAus?: boolean;
+    rubrikLeiste?: number;
+    onRubrikLeiste?: (plaetze: number[]) => void;
     onZurueck: () => void;
     /** Öffnet die Einstellungen gleich bei den Kacheln (hier wird auch die Rubrik bearbeitet) */
     onEinstellungen: () => void;
@@ -57,7 +63,7 @@
   let begriff = $state('');
   let sucheOffen = $state(false);
   const sucheKnopf = $derived(knopfAn(knoepfe, 'suche'));
-  const feldSichtbar = $derived(karten.length > 0 && (!sucheKnopf || sucheOffen));
+  const feldSichtbar = $derived(!sucheAus && karten.length > 0 && (!sucheKnopf || sucheOffen));
   const gefiltert = $derived(suchTreffer(karten, begriff));
   const angezeigt = $derived(sortiereKarten(gefiltert, sortierung));
   const sucht = $derived(begriff.trim() !== '');
@@ -77,6 +83,7 @@
   {schrift}
   {spalten}
   {sucheOffen}
+  {sucheAus}
   zeigeHaus={true}
   zeigeKartenKnoepfe={true}
   onSuche={() => {
@@ -89,6 +96,8 @@
   {onSchrift}
   {onSpalten}
   {onHaus}
+  layout={rubrikLeiste}
+  onLayout={onRubrikLeiste}
 />
 
 {#if feldSichtbar}
@@ -176,6 +185,12 @@
   }
   .neu.hoch {
     bottom: calc(164px + env(safe-area-inset-bottom));
+  }
+  :global(html[data-leiste2='1']) .neu {
+    bottom: calc(170px + env(safe-area-inset-bottom));
+  }
+  :global(html[data-leiste2='1']) .neu.hoch {
+    bottom: calc(234px + env(safe-area-inset-bottom));
   }
   .neu {
     position: fixed;

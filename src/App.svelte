@@ -14,6 +14,7 @@
     META_KNOEPFE,
     META_LEISTE_LAYOUT,
     META_LEISTE_OBEN,
+    META_RUBRIK_LEISTE,
     META_SUCHE_UNTEN,
     META_LETZTES_BACKUP,
     META_SCHRIFT,
@@ -76,7 +77,7 @@
   import Rubrikansicht from './components/Rubrikansicht.svelte';
   import { installiereRueckmeldung, ladeRueckmeldung, setzeRueckmeldung, speichereRueckmeldung, type Rueckmeldung } from './lib/rueckmeldung';
   import { ladeVorschauStufe } from './lib/sicherheitEinst';
-  import { bereinigeRahmen, ladeRahmen, speichereRahmen } from './lib/geraet';
+  import { bereinigeRahmen, ladeRahmen, speichereRahmen, ladeSucheAus, speichereSucheAus } from './lib/geraet';
   import { START_ALLE, START_KACHELN, bereinigeName, ladeName, ladeStart, speichereName, speichereStart } from './lib/geraet';
   import Info from './components/Info.svelte';
   import Sicherung from './components/Sicherung.svelte';
@@ -124,6 +125,16 @@
   let leisteGespeichert = $state<number | undefined>(undefined);
   let leisteOben = $state(false);
   let sucheUnten = $state(false);
+  let rubrikLeiste = $state<number | undefined>(undefined);
+  async function setzeRubrikLeiste(neu: number[]) {
+    rubrikLeiste = kodiere(neu);
+    await metaSchreiben(META_RUBRIK_LEISTE, rubrikLeiste);
+  }
+  let sucheAus = $state(SCHRIFTTYPEN_SICHTBAR && ladeSucheAus());
+  function setzeSucheAus(aus: boolean) {
+    sucheAus = aus;
+    speichereSucheAus(aus);
+  }
   let spalten = $state<2 | 3>(2);
   // Einstellungen (0.4.0.0): nur auf diesem Gerät gespeichert
   let knoepfe = $state(STANDARD_KNOEPFE);
@@ -247,6 +258,7 @@
     spalten = (await metaLesen(META_SPALTEN)) === 3 ? 3 : 2;
     knoepfe = (await metaLesen(META_KNOEPFE)) ?? STANDARD_KNOEPFE;
     leisteGespeichert = await metaLesen(META_LEISTE_LAYOUT);
+    rubrikLeiste = await metaLesen(META_RUBRIK_LEISTE);
     leisteOben = (await metaLesen(META_LEISTE_OBEN)) === 1;
     sucheUnten = SUCHE_UNTEN_SICHTBAR && (await metaLesen(META_SUCHE_UNTEN)) === 1;
     sortierung = waehle(SORTIERUNGEN.map((s) => s.id) as Sortierung[], await metaLesen(META_SORTIERUNG), 0);
@@ -501,6 +513,9 @@
   {:else if RUBRIKEN_SICHTBAR && ansicht.art === 'alle'}
     <Rubrikansicht
       {sucheUnten}
+      {sucheAus}
+      {rubrikLeiste}
+      onRubrikLeiste={setzeRubrikLeiste}
       titel="Alle Karten"
       {karten}
       {knoepfe}
@@ -528,6 +543,9 @@
     {@const rid = aktuelleRubrik.id}
     <Rubrikansicht
       {sucheUnten}
+      {sucheAus}
+      {rubrikLeiste}
+      onRubrikLeiste={setzeRubrikLeiste}
       titel={sortierung === SORT_ALLE_RUBRIKEN ? `${aktuelleRubrik.name} · alle Rubriken` : aktuelleRubrik.name}
       karten={sortierung === SORT_ALLE_RUBRIKEN ? karten : karten.filter((k) => rubrikVon(k) === rid)}
       {knoepfe}
@@ -563,6 +581,7 @@
       {leistePlaetze}
       {leisteOben}
       {sucheUnten}
+      {sucheAus}
       onLeisteLayout={setzeLeisteLayout}
       {sortierung}
       ansicht={kartenAnsicht}
@@ -613,6 +632,8 @@
         belegt={leistePlaetze.filter((x) => x !== 0).length}
         onLeisteOben={setzeLeisteOben}
         {sucheUnten}
+        {sucheAus}
+        onSucheAus={setzeSucheAus}
         onSucheUnten={setzeSucheUnten}
         name={kopfName}
         onName={setzeName}

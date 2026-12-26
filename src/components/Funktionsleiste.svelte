@@ -1,5 +1,8 @@
 <script lang="ts">
   import Symbol, { type SymbolName } from './Symbol.svelte';
+  import Startleiste from './Startleiste.svelte';
+  import { plaetzeAus, reihen } from '../lib/startleiste';
+  import { onDestroy } from 'svelte';
   import { SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
   /** Sortier-Symbole ohne Text (0.34.0.0): A–Z, Zuletzt = Stern, Frei = Vogel, Häufig, Alle Rubriken = Kartenstapel */
   const SORT_SYMBOL: Record<number, SymbolName> = { 0: 'az', 1: 'stern', 2: 'vogel', 3: 'stern', 4: 'stapel' };
@@ -25,6 +28,7 @@
     schrift,
     spalten,
     sucheOffen,
+    sucheAus = false,
     zeigeHaus,
     zeigeKartenKnoepfe,
     onEinstellungen,
@@ -35,6 +39,8 @@
     onSchrift,
     onSpalten,
     onHaus,
+    layout,
+    onLayout,
   }: {
     knoepfe: number;
     sortierung: Sortierung;
@@ -43,6 +49,7 @@
     schrift: Schrift;
     spalten: 2 | 3;
     sucheOffen: boolean;
+    sucheAus?: boolean;
     /** Haus nur ausserhalb der Startseite */
     zeigeHaus: boolean;
     /** Sortieren und Ansicht betreffen Karten und gehören nur in eine Rubrik */
@@ -56,6 +63,9 @@
     onSchrift: () => void;
     onSpalten: () => void;
     onHaus: () => void;
+    /** Gespeichertes Layout der Leiste (Rubrik), mit Halten und Ziehen änderbar (0.35.0.0) */
+    layout?: number;
+    onLayout?: (plaetze: number[]) => void;
   } = $props();
 
   interface Eintrag {
@@ -69,7 +79,7 @@
 
   const alle: Record<KnopfId, () => Eintrag | undefined> = {
     haus: () => (zeigeHaus ? { id: 'haus', symbol: 'haus', label: 'Zur Startseite', tu: onHaus } : undefined),
-    suche: () => ({ id: 'suche', symbol: 'suche', label: `Suche ${sucheOffen ? 'ausblenden' : 'einblenden'}`, aktiv: sucheOffen, tu: onSuche }),
+    suche: () => (sucheAus ? undefined : { id: 'suche', symbol: 'suche', label: `Suche ${sucheOffen ? 'ausblenden' : 'einblenden'}`, aktiv: sucheOffen, tu: onSuche }),
     sortieren: () => {
       if (!zeigeKartenKnoepfe) return undefined;
       const s = SORTIERUNGEN.find((x) => x.id === sortierung);
@@ -99,8 +109,48 @@
     // Mit Einstellungen-Knopf bleiben drei Plätze für die übrigen.
     return liste.slice(0, onEinstellungen ? MAX_KNOEPFE - 1 : MAX_KNOEPFE);
   });
+
+  // Rubrik-Leiste wie die der Startseite (0.35.0.0): bis acht Knöpfe, ab dem fünften eine zweite Reihe, Halten und Ziehen.
+  const RK: Partial<Record<KnopfId, number>> = { haus: 1, suche: 2, sortieren: 3, ansicht: 4, schrift: 5, thema: 6, spalten: 7 };
+  const verschiebbar = $derived(SCHRIFTTYPEN_SICHTBAR && onLayout !== undefined);
+  const rkSlots = $derived(
+    plaetzeAus(
+      LEISTE_REIHENFOLGE.filter((id) => RK[id] !== undefined && knopfAn(knoepfe, id) && alle[id]() !== undefined).map((id) => RK[id] as number),
+      layout,
+    ),
+  );
+  // Rubrikansicht schiebt «Neue Karte» über die zweite Reihe
+  $effect(() => {
+    if (verschiebbar) document.documentElement.dataset.leiste2 = reihen(rkSlots) === 2 ? '1' : '';
+  });
+  onDestroy(() => {
+    delete document.documentElement.dataset.leiste2;
+  });
+  const rkEintrag = (n: number) => {
+    const id = (Object.keys(RK) as KnopfId[]).find((k) => RK[k] === n);
+    return id ? alle[id]() : undefined;
+  };
 </script>
 
+{#if verschiebbar}
+  <Startleiste
+    slots={rkSlots}
+    oben={false}
+    {thema}
+    {schrift}
+    {spalten}
+    {sucheOffen}
+    {sucheAus}
+    eintragVon={rkEintrag}
+    onLayout={(s) => onLayout?.(s)}
+    onNeu={() => {}}
+    onSuche={onSuche}
+    onThema={onThema}
+    onSchrift={onSchrift}
+    onSpalten={onSpalten}
+    onEinstellungen={() => onEinstellungen?.()}
+  />
+{:else}
 <div class="leiste" role="toolbar" aria-label="Funktionen">
   <div class="reihe">
     {#each eintraege as e (e.id)}
@@ -114,6 +164,7 @@
     {/if}
   </div>
 </div>
+{/if}
 
 <style>
   /* Wie in Zeit Butler (aus dem Code): vier Knöpfe so breit wie die Kachelreihe, Höhe 56, Abstand 12, Radius 16, Fläche ohne Rand, Symbol 32 */

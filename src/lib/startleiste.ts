@@ -47,12 +47,17 @@ export function kodiere(slots: readonly number[]): number {
  * Ohne gespeichertes Layout kommen alle der Reihe nach auf die Plätze.
  */
 export function plaetze(maske: number, gespeichert: number | undefined, einstellungenImmer = false): number[] {
-  const offen = gewollt(maske, einstellungenImmer);
+  return plaetzeAus(gewollt(maske, einstellungenImmer), gespeichert);
+}
+
+/** Wie `plaetze`, aber mit beliebiger Liste gewollter Knöpfe (Knopfleiste in den Rubriken, 0.35.0.0). */
+export function plaetzeAus(gewolltListe: readonly number[], gespeichert: number | undefined): number[] {
+  const offen: number[] = [...gewolltListe].slice(0, PLAETZE);
   const slots = gespeichert === undefined ? new Array<number>(PLAETZE).fill(LUECKE) : dekodiere(gespeichert);
   for (let i = 0; i < PLAETZE; i++) {
     const was = slots[i] as number;
     if (was === LUECKE) continue;
-    const k = offen.indexOf(was as StartKnopf);
+    const k = offen.indexOf(was);
     if (k < 0 || slots.indexOf(was) !== i) slots[i] = LUECKE;
     else offen.splice(k, 1);
   }

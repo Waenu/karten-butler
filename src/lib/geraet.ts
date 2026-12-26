@@ -153,3 +153,20 @@ export function speicherePxMm(v: number, s: Speicher | null = standardSpeicher()
     // bleibt nur bis zum Schliessen der App
   }
 }
+
+/** Suchfeld ganz ausschalten (0.35.0.0): kein Feld und keine Lupe. Nur auf diesem Gerät. */
+export const KEY_SUCHEAUS = TESTVERSION ? 'kb-sucheaus-test' : 'kb-sucheaus';
+export function ladeSucheAus(s: Speicher | null = standardSpeicher()): boolean {
+  try {
+    return s?.getItem(KEY_SUCHEAUS) === '1';
+  } catch {
+    return false;
+  }
+}
+export function speichereSucheAus(aus: boolean, s: Speicher | null = standardSpeicher()): void {
+  try {
+    s?.setItem(KEY_SUCHEAUS, aus ? '1' : '0');
+  } catch {
+    // Ohne Speicher gilt die Einstellung nur bis zum Schliessen der App.
+  }
+}

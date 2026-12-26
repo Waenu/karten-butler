@@ -1,5 +1,6 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
+  import { ladeReiterOrdnung, ordneReiter, speichereReiterOrdnung, verschiebeReiter } from '../lib/reiterOrdnung';
   import { ARTEN, GROESSE_MAX, GROESSE_MIN, TYPEN, artName, naechsteArt, setzeArt, setzeGroesse, setzeStufe, type SchriftTypen, type Stufe, type TypId } from '../lib/schriftTypen';
   import { MAXSTIL, KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR, SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
@@ -24,6 +25,8 @@
     onLeisteOben,
     sucheUnten,
     onSucheUnten,
+    sucheAus = false,
+    onSucheAus = () => {},
     name,
     onName,
     start,
@@ -74,6 +77,8 @@
     /** Suchfeld unten statt oben (nur wenn der Schalter sichtbar ist) */
     sucheUnten: boolean;
     onSucheUnten: (unten: boolean) => void;
+    sucheAus?: boolean;
+    onSucheAus?: (aus: boolean) => void;
     /** Name über «Karten Butler» (Gerät, nicht in der Sicherung) */
     name: string;
     onName: (n: string) => void;
@@ -137,19 +142,36 @@
   const SUCHE_MODI = ['Feld oben', 'Feld unten', 'Lupe, Feld oben', 'Lupe, Feld unten'];
   /** Ein Knopf, vier Möglichkeiten: Bit 1 = unten, Bit 2 = Lupe-Knopf in der Leiste */
   function weiterSuche() {
+    if (SCHRIFTTYPEN_SICHTBAR && sucheAus) {
+      // Aus → wieder Feld oben (Modus 0)
+      onSucheAus(false);
+      if (knopfAn(knoepfe, 'suche')) onKnopf('suche');
+      if (sucheUnten) onSucheUnten(false);
+      return;
+    }
     const jetzt = (sucheUnten ? 1 : 0) + (knopfAn(knoepfe, 'suche') ? 2 : 0);
+    if (SCHRIFTTYPEN_SICHTBAR && jetzt === 3) {
+      onSucheAus(true);
+      return;
+    }
     const neu = (jetzt + 1) % 4;
     if (((neu & 2) !== 0) !== ((jetzt & 2) !== 0)) onKnopf('suche');
     if (((neu & 1) !== 0) !== ((jetzt & 1) !== 0)) onSucheUnten((neu & 1) !== 0);
   }
 
-  const alleReiter = $derived([
+  let reiterOrdnung = $state<string[]>(SCHRIFTTYPEN_SICHTBAR ? ladeReiterOrdnung() : []);
+  const standardReiter = $derived([
     { id: 'allgemein', name: 'Allgemein' },
     ...(SCHRIFTTYPEN_SICHTBAR ? [{ id: 'knoepfe', name: 'Startseite' }, { id: 'kacheln', name: 'Kacheln' }] : [{ id: 'kacheln', name: 'Kacheln' }, { id: 'knoepfe', name: 'Startseite' }]),
     ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Sicherung' }] : []),
     ...(SICHERHEIT_SICHTBAR && TRESOR_SICHTBAR ? [{ id: 'sicherheit', name: 'Sicherheit' }] : []),
     { id: 'info', name: 'Info' },
   ]);
+  const alleReiter = $derived(SCHRIFTTYPEN_SICHTBAR ? ordneReiter(standardReiter, reiterOrdnung) : standardReiter);
+  function schiebeReiter(id: string, r: -1 | 1) {
+    reiterOrdnung = verschiebeReiter(alleReiter.map((x) => x.id), id, r);
+    speichereReiterOrdnung(reiterOrdnung);
+  }
   const aktiv = $derived(alleReiter.some((r) => r.id === reiter) ? reiter : 'allgemein');
 
   // Übersicht aller Bereiche (wie «Alle Bereiche» in Zeit Butler) und Suche über alle Einstellungen
@@ -275,6 +297,18 @@
       </div>
     </div>
     {/if}
+    {#if SCHRIFTTYPEN_SICHTBAR}
+      <div class="reiterordnung" data-reiterordnung>
+        <div class="text"><strong>Reihenfolge der Einstellungen</strong><span>Mit ▲ und ▼ legst du fest, in welcher Reihenfolge die Reiter oben stehen.</span></div>
+        {#each alleReiter as r, i (r.id)}
+          <div class="ordnungszeile" data-reiter-id={r.id}>
+            <span>{r.name}</span>
+            <button type="button" class="wertknopf klein" aria-label={`${r.name} nach oben`} disabled={i === 0} onclick={() => schiebeReiter(r.id, -1)}>▲</button>
+            <button type="button" class="wertknopf klein" aria-label={`${r.name} nach unten`} disabled={i === alleReiter.length - 1} onclick={() => schiebeReiter(r.id, 1)}>▼</button>
+          </div>
+        {/each}
+      </div>
+    {/if}
     <div class="zeile">
       <div class="text"><strong>Sortierung</strong><span>Reihenfolge der Karten in einer Rubrik. «Frei»: Karte 1 Sekunde halten und verschieben.</span></div>
       <button class="wertknopf" onclick={() => onSortierung(weiter(SORTIERUNGEN, sortierung) as Sortierung)}>{(SORTIERUNGEN.find((s) => s.id === sortierung) ?? SORTIERUNGEN[0])?.name}</button>
@@ -320,8 +354,8 @@
     {/each}
     {#if SUCHE_UNTEN_SICHTBAR}
       <div class="zeile">
-        <div class="text"><strong>Suche</strong><span>Jedes Tippen wechselt: Feld oben, Feld unten (über der Knopfzeile, näher am Daumen), Lupe mit Feld oben, Lupe mit Feld unten. Beim Lupen-Knopf erscheint das Feld erst nach Tippen.</span></div>
-        <button class="wertknopf" data-suche-modus onclick={weiterSuche}>{SUCHE_MODI[(sucheUnten ? 1 : 0) + (knopfAn(knoepfe, 'suche') ? 2 : 0)]}</button>
+        <div class="text"><strong>Suche</strong><span>Jedes Tippen wechselt: Feld oben, Feld unten (über der Knopfzeile, näher am Daumen), Lupe mit Feld oben, Lupe mit Feld unten{SCHRIFTTYPEN_SICHTBAR ? ', Aus (kein Suchfeld, keine Lupe)' : ''}. Beim Lupen-Knopf erscheint das Feld erst nach Tippen.</span></div>
+        <button class="wertknopf" data-suche-modus onclick={weiterSuche}>{sucheAus && SCHRIFTTYPEN_SICHTBAR ? 'Aus' : SUCHE_MODI[(sucheUnten ? 1 : 0) + (knopfAn(knoepfe, 'suche') ? 2 : 0)]}</button>
       </div>
     {/if}
     <div class="zeile">
@@ -597,6 +631,20 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .reiterordnung {
+    display: grid;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .ordnungszeile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .ordnungszeile span {
+    flex: 1;
   }
   .schrifttypen {
     display: grid;

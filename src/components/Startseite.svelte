@@ -9,7 +9,7 @@
   import Startleiste from './Startleiste.svelte';
   import Kartenzeilen from './Kartenzeilen.svelte';
   import Butler from './Butler.svelte';
-  import KachelSymbol, { symbolFuerRubrik } from './KachelSymbol.svelte';
+  import KachelSymbol, { symbolDerRubrik } from './KachelSymbol.svelte';
   import { MAXSTIL } from '../lib/variante';
 
   let {
@@ -23,6 +23,7 @@
     leistePlaetze,
     leisteOben,
     sucheUnten = false,
+    sucheAus = false,
     sortierung,
     ansicht,
     thema,
@@ -56,6 +57,7 @@
     leisteOben: boolean;
     /** Suchfeld über der Knopfzeile statt über den Kacheln */
     sucheUnten?: boolean;
+    sucheAus?: boolean;
     sortierung: Sortierung;
     ansicht: KartenAnsicht;
     thema: Thema;
@@ -82,7 +84,7 @@
 
   let begriff = $state('');
   let sucheOffen = $state(false);
-  const feldSichtbar = $derived(karten.length > 0 && (!knopfAn(knoepfe, 'suche') || sucheOffen));
+  const feldSichtbar = $derived(!sucheAus && karten.length > 0 && (!knopfAn(knoepfe, 'suche') || sucheOffen));
   const treffer = $derived(filtere(karten, begriff));
   const rubrikName = $derived(new Map(rubriken.map((r) => [r.id, r.name] as const)));
 
@@ -174,6 +176,7 @@
     {schrift}
     spalten={spalten}
     {sucheOffen}
+    {sucheAus}
     onLayout={onLeisteLayout}
     onNeu={onNeueKarte}
     onSuche={() => {
@@ -220,7 +223,7 @@
     oncontextmenu={(e) => e.preventDefault()}
     aria-label="{r.name}, {zahlText(n)}. 1 Sekunde halten zum Bearbeiten oder Verschieben"
   >
-    {#if MAXSTIL}<KachelSymbol name={symbolFuerRubrik(r.name)} />{/if}
+    {#if MAXSTIL}<KachelSymbol name={symbolDerRubrik(r)} />{/if}
     <span class="kt"><span class="kn">{r.name}</span>
     <span class="kz">{zahlText(n)}</span></span>
   </button>

@@ -245,7 +245,7 @@ describe('Rubriken im Backup', () => {
     expect(zurueck.karten[0]!.rubrikId).toBe('rubrik-einkaufen');
   });
   it('ein unbekanntes neueres Format wird nicht still geschluckt', async () => {
-    const datei = await verschluesseleInhalt({ format: 9, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
+    const datei = await verschluesseleInhalt({ format: 10, exportiertAm: 7, karten: [], rubriken: [] }, PW, ITER);
     await expect(entschluessle(datei, PW)).rejects.toThrow(/neueren Version/);
   });
   it('lehnt ungültige Rubriken ab', () => {
@@ -448,6 +448,16 @@ describe('Vorschaubild gesperrter Karten (Format 7)', () => {
     const z = await entschluessle(text, PW);
     expect(z.rubriken.find((x) => x.id === 'rubrik-xx1')?.versteckt).toBe(true);
     expect('versteckt' in z.rubriken.find((x) => x.id === 'rubrik-xx2')!).toBe(false);
+  });
+  it('Format 9 nur mit von Hand gewähltem Kachel-Symbol, ein ungültiges Symbol wird verworfen', async () => {
+    const r = { id: 'rubrik-xx1', name: 'Reisen', farbe: '#112233', position: 0, erstellt: 1, geaendert: 1, geloescht: null };
+    expect(schemaFuer([], [{ ...r, symbol: 'koffer' }])).toBe(9);
+    expect(schemaFuer([], [{ ...r, symbol: 'koffer', versteckt: true }])).toBe(9);
+    const text = await verschluessle([], PW, ITER, 1, [{ ...r, symbol: 'koffer' }, { ...r, id: 'rubrik-xx2', symbol: 'boese<script>' }, { ...r, id: 'rubrik-xx3' }]);
+    const z = await entschluessle(text, PW);
+    expect(z.rubriken.find((x) => x.id === 'rubrik-xx1')?.symbol).toBe('koffer');
+    expect('symbol' in z.rubriken.find((x) => x.id === 'rubrik-xx2')!).toBe(false);
+    expect('symbol' in z.rubriken.find((x) => x.id === 'rubrik-xx3')!).toBe(false);
   });
   it('Format 7 wird nur mit Vorschaubild geschrieben, sonst bleibt es Format 6', async () => {
     const mit = [pruefeKarte({ ...basis, vorschau: vor })];
