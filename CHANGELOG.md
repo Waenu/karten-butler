@@ -2,6 +2,18 @@
 
 Neueste Version oben.
 
+## 0.36.1.0 (2026-12-26): Namen nicht mehr mitten im Wort trennen, Ansicht-Knopf zeigt das Ziel, Ansicht «Miniaturen» weggelassen
+
+Art: funktionelle Änderung (Wänu: «der Name wird falsch getrennt», «der button unten rechts soll das anzeigen was oben gerade nicht ist. Liste bei Miniatur Ansicht und umgekehrt», «Diese Ansicht brauch ich nicht»)
+
+- **Namen in den Kacheln** («Karten»-Ansicht, Name in der Kachel): Ein langes Wort wie «Raiffeisenbank» wird nicht mehr als «RAIFFEISENBA / NK» getrennt. Die Schrift dieser einen Kachel wird kleiner (bis 60 %), bis das Wort passt. Nur wenn auch das nicht reicht, wird noch getrennt. Neue Datei `src/lib/passeWort.ts`.
+- **Ansicht-Knopf:** zeigt das Symbol der Ansicht, zu der er wechselt: in der Liste vier Kacheln, in der Kachel-Ansicht die Liste. Er wechselt nur noch zwischen Liste und Karten (Name in der Kachel).
+- **Ansicht «Miniaturen»** (Name ausserhalb der Karte) ist weggelassen, nicht gelöscht: Schalter `MINIATUR_NAME_AUSSEN_SICHTBAR` in `variante.ts` (aus). Eine gespeicherte Wahl «Miniaturen» springt auf «Karten». Neue Geräte starten mit «Karten».
+
+Geprüft: Typprüfung, Unit-Tests, Browser-Suiten (siehe unten).
+
+Nicht geprüft: auf dem Handy, sehr lange Wörter in der 3-Spalten-Ansicht bei der grössten Schrift.
+
 ## 0.36.0.0 (2026-12-26): Alles aus der Testversion in die normale App übernommen
 
 Art: neue Funktion (Wänu 2026-12-26: «übernimm alles in die normale App»)

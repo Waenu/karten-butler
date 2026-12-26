@@ -88,7 +88,7 @@
     },
     ansicht: () =>
       zeigeKartenKnoepfe
-        ? { id: 'ansicht', symbol: ansicht === 0 ? 'liste' : 'karten', label: `Ansicht: ${ANSICHTEN.find((x) => x.id === ansicht)?.name}. Tippen zum Wechseln`, tu: onAnsicht }
+        ? { id: 'ansicht', symbol: ansicht === 0 ? 'kacheln' : 'liste', label: `Ansicht: ${ANSICHTEN.find((x) => x.id === ansicht)?.name}. Tippen zum Wechseln`, tu: onAnsicht }
         : undefined,
     schrift: () => ({ id: 'schrift', symbol: SCHRIFTTYPEN_SICHTBAR ? 'schrift3' : 'schrift', label: SCHRIFTTYPEN_SICHTBAR ? `Schriftgrösse: Stufe ${schrift} von 3. Tippen zum Wechseln` : `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift }),
     thema: () => ({

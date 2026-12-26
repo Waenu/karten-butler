@@ -168,7 +168,7 @@ html[data-st] .st-text {
 html[data-st] .st-name,
 html[data-st] .st-nr,
 html[data-st] .st-text {
-  font-size: calc(var(--sb) * var(--st-name, 1));
+  font-size: calc(var(--sb) * var(--st-name, 1) * var(--wf, 1));
   font-family: var(--st-fam-name, inherit);
 }
 html[data-st] .st-nr {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Karte } from '../lib/db';
   import { typInfo } from '../lib/codes';
+  import { passeWort } from '../lib/passeWort';
   import { kachelStil } from '../lib/farben';
   import { Ziehen } from '../lib/ziehen.svelte';
 
@@ -41,7 +42,7 @@
       <span class="typ st-text">{[k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
     </span>
   {:else if ansicht === 1}
-    <span class="mname st-name">{k.name}</span>
+    <span class="mname st-name" use:passeWort={k.name}>{k.name}</span>
   {:else}
     <span class="titel st-name" style:--sb="0.95rem">{k.name}</span>
     {#if k.gesperrt}
@@ -253,7 +254,7 @@
   }
   .mname {
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: calc(1.05rem * var(--wf, 1));
     line-height: 1.15;
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -263,6 +264,6 @@
     overflow: hidden;
   }
   .drei .mname {
-    font-size: 0.85rem;
+    font-size: calc(0.85rem * var(--wf, 1));
   }
 </style>

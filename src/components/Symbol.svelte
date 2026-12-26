@@ -1,5 +1,5 @@
 <script lang="ts">
-  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu' | 'haken' | 'schrift3' | 'vogel' | 'stern' | 'stapel' | 'az';
+  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu' | 'haken' | 'schrift3' | 'vogel' | 'stern' | 'stapel' | 'az' | 'kacheln';
   let { name }: { name: SymbolName } = $props();
 </script>
 
@@ -34,6 +34,8 @@
     <path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" />
   {:else if name === 'karten'}
     <rect x="3.5" y="4" width="17" height="7" rx="2" /><rect x="3.5" y="13" width="17" height="7" rx="2" />
+  {:else if name === 'kacheln'}
+    <rect x="3.5" y="4" width="7.5" height="7" rx="2" /><rect x="13" y="4" width="7.5" height="7" rx="2" /><rect x="3.5" y="13" width="7.5" height="7" rx="2" /><rect x="13" y="13" width="7.5" height="7" rx="2" />
   {:else if name === 'schrift'}
     <path d="M3 19l4.5-11L12 19M4.7 15h5.6" /><path d="M14 19l3.5-8.5L21 19M15.3 16h4.4" />
   {:else if name === 'haus'}

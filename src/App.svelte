@@ -262,7 +262,7 @@
     leisteOben = (await metaLesen(META_LEISTE_OBEN)) === 1;
     sucheUnten = SUCHE_UNTEN_SICHTBAR && (await metaLesen(META_SUCHE_UNTEN)) === 1;
     sortierung = waehle(SORTIERUNGEN.map((s) => s.id) as Sortierung[], await metaLesen(META_SORTIERUNG), 0);
-    kartenAnsicht = waehle(ANSICHTEN.map((a) => a.id) as KartenAnsicht[], await metaLesen(META_ANSICHT), (MINIATUR_SICHTBAR ? 2 : 0) as KartenAnsicht);
+    kartenAnsicht = waehle(ANSICHTEN.map((a) => a.id) as KartenAnsicht[], await metaLesen(META_ANSICHT), (MINIATUR_SICHTBAR ? 1 : 0) as KartenAnsicht);
     thema = waehle([0, 1, 2] as const, await metaLesen(META_THEMA), 0);
     schrift = schriftAusMeta(await metaLesen(META_SCHRIFT));
     letztesBackup = await metaLesen(META_LETZTES_BACKUP);
