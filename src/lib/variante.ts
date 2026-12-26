@@ -34,7 +34,7 @@ export const VERSCHIEBEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (W�
 export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 
 /** Sortierung «Häufig» mit Aufrufzähler (0.22.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const HAEUFIG_SICHTBAR: boolean = !TESTVERSION; // in der normalen App übernommen 2026-12-25 (Wänu: «8 ja»); in der Testversion weggelassen (Wänu 2026-12-26: «häufig weglassen»)
+export const HAEUFIG_SICHTBAR: boolean = false; // «Häufig» weggelassen (Wänu 2026-12-26: «häufig weglassen», «übernimm alles in die normale App»)
 
 /** Miniatur-Ansicht der Karten mit Foto und Titel (0.23.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const MINIATUR_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
@@ -46,28 +46,28 @@ export const ALLE_RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (
 export const SUCHE_UNTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
 
 /** Handy-Sperre automatisch anbieten und beim Öffnen sofort fragen (0.27.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const KOMFORT_AUTO_SICHTBAR: boolean = TESTVERSION;
+export const KOMFORT_AUTO_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Schalter «Rückmeldung beim Antippen» (Aus, Vibration, Ton, beides) (0.28.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const RUECKMELDUNG_SICHTBAR: boolean = TESTVERSION;
+export const RUECKMELDUNG_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Reiter «Kacheln» wie Zeit Butler mit Auswahl, Farbe inline und «Auf der Startseite: Sichtbar» (0.29.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const KACHELREITER_SICHTBAR: boolean = TESTVERSION;
+export const KACHELREITER_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Reiter «Sicherheit», kompakte Reiterleiste mit Rahmen und wählbarer Rahmenfarbe (0.30.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const SICHERHEIT_SICHTBAR: boolean = TESTVERSION;
+export const SICHERHEIT_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Vorschau-Schärfe gesperrter Karten und «Handy-Sperre sofort anbieten» als Option (0.31.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const SICHERHEIT_OPTIONEN_SICHTBAR: boolean = TESTVERSION;
+export const SICHERHEIT_OPTIONEN_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Neue Karte aus einer Rubrik heraus: keine Rubrik-Auswahl im Formular (0.31.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const RUBRIKWAHL_VERSTECKEN: boolean = TESTVERSION;
+export const RUBRIKWAHL_VERSTECKEN: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Kategorien im Führerausweis-Formular zugeklappt: nur die gewählten, Rest auf Tippen (0.31.0.0): nur Testversion */
-export const KATEGORIEN_KOMPAKT: boolean = TESTVERSION;
+export const KATEGORIEN_KOMPAKT: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Oberfläche im Max-Butler-Stil (0.32.0.0): Schriften, Kacheln mit Symbol, Einstellungen als Fenster von unten, Akzentfarbe frei wählbar: nur Testversion, bis Wänu «übernehmen» sagt */
-export const MAXSTIL: boolean = TESTVERSION;
+export const MAXSTIL: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Schrift pro Texttyp mit drei Stufen und Schriftarten, Sortier-Symbole ohne Text (0.34.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const SCHRIFTTYPEN_SICHTBAR: boolean = TESTVERSION;
+export const SCHRIFTTYPEN_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)

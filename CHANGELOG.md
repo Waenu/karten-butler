@@ -2,6 +2,19 @@
 
 Neueste Version oben.
 
+## 0.36.0.0 (2026-12-26): Alles aus der Testversion in die normale App übernommen
+
+Art: neue Funktion (Wänu 2026-12-26: «übernimm alles in die normale App»)
+
+- Übernommen sind alle bisherigen Testfunktionen: Handy-Sperre automatisch (0.27), Tasten-Rückmeldung (0.28), Reiter «Kacheln» (0.29), Reiter «Sicherheit» mit Akzentfarbe (0.30), Vorschau-Stufen und Rubrikwahl-Verhalten (0.31), Max-Butler-Stil (0.32), Kartenart nach Rubrik (0.33), Querformat und Kachelnamen ohne Umbruch (0.33.1/2), Schrift pro Texttyp mit drei Stufen, Sortier-Symbole, Knöpfe-Seite (0.34), verschiebbare Rubrik-Leiste, Suchfeld «Aus», Reiter-Reihenfolge, Kachel-Symbol von Hand (0.35).
+- «Häufig» ist weggelassen (Wänu: «häufig weglassen»), auch in der normalen App. Eine gespeicherte Sortierung «Häufig» springt auf Alphabet zurück.
+- Die normale App behält ihre Daten und ihre eigenen Geräteeinstellungen (Schlüssel ohne «-test»). Neue Einstellungen (Schrift, Akzentfarbe, Reiter-Reihenfolge) beginnen mit den Vorgaben.
+- Die Testversion hat weiter ihre eigenen Daten.
+
+Geprüft: Typprüfung, Unit-Tests, alle Browser-Suiten gegen die Testversion und die normale App.
+
+Nicht geprüft: auf dem Handy, Update der installierten PWA (Seite einmal neu laden oder die App schliessen und neu öffnen), Sicherung mit eigenem Symbol über zwei Installationen.
+
 ## 0.35.0.0 (2026-12-26): Knopfleiste in Rubriken verschiebbar, Suchfeld «Aus», Reiter-Reihenfolge, Kachel-Symbol von Hand
 
 Art: neue Funktion (Wänu: «langes drücken eines knopfs soll diesen umplatzieren können … zweite zeile», «suchfeld ein aus oder lupe», «M machen», «N … bitte alles übernehmen»)
