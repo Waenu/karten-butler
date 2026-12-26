@@ -77,6 +77,7 @@ Offlinefähige Web-App (PWA) für das Handy mit allen Karten: Kundenkarten (Cumu
 | 0.35.0.0 | Knopfleiste in Rubriken verschiebbar mit zweiter Reihe, Suchfeld «Aus», Reihenfolge der Reiter (▲▼), Kachel-Symbol von Hand wählbar (Sicherung Format 9 nur dann; fertig, Testversion) |
 | 0.36.0.0 | Alles aus der Testversion in die normale App übernommen (Wänu 2026-12-26 «übernimm alles in die normale App»), «Häufig» weggelassen (fertig, normale App) |
 | 0.36.1.0 | Namen nicht mehr mitten im Wort trennen (Schrift pro Kachel kleiner), Ansicht-Knopf zeigt das Ziel, Ansicht «Miniaturen» weggelassen (fertig, normale App) |
+| 0.36.2.0 | Ansicht mit Name ausserhalb wieder eingeschaltet, drei Ansichten, Knopf zeigt die nächste (fertig, normale App) |
 
 0.17.0.0: Kartenfotos in echter Grösse mit Eichschieber (Wänu, 2026-12-25), übernommen 2026-12-25. **Wänu verzichtet auf das Sichern in Drive (Sicherheitsgründe, 2026-12-25): der Hub-Knopf ist entfernt, nichts mehr ans Hub senden.** Der Hub-Code (`src/lib/hub/`) ist am 2026-12-25 auf Wänus Ja gelöscht (0.21.0.1).
 

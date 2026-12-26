@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.36.2.0 (2026-12-26): Ansicht mit dem Namen ausserhalb wieder eingeschaltet
+
+Art: funktionelle Änderung (Wänu: «Ansicht mit Namen ausserhalb wieder einschalten, ich kann ja Trennung erzwingen …»)
+
+- Der Ansicht-Knopf läuft wieder durch drei Ansichten: Liste → Kacheln (Name in der Kachel) → Karten mit Name darüber → Liste. Sein Symbol zeigt immer die nächste Ansicht (Liste: vier Kacheln, Kacheln: zwei Karten, Karten: Liste).
+- Die Verkleinerung langer Wörter aus 0.36.1.0 bleibt. Wer eine Trennung will, setzt im Namen ein Leerzeichen («Raiffeisen bank»).
+
+Geprüft: Typprüfung, Unit-Tests, Browser-Suiten inklusive der wieder aktiven Miniaturen-Suiten.
+
+Nicht geprüft: auf dem Handy.
+
 ## 0.36.1.0 (2026-12-26): Namen nicht mehr mitten im Wort trennen, Ansicht-Knopf zeigt das Ziel, Ansicht «Miniaturen» weggelassen
 
 Art: funktionelle Änderung (Wänu: «der Name wird falsch getrennt», «der button unten rechts soll das anzeigen was oben gerade nicht ist. Liste bei Miniatur Ansicht und umgekehrt», «Diese Ansicht brauch ich nicht»)

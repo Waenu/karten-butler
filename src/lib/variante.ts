@@ -73,4 +73,4 @@ export const MAXSTIL: boolean = true; // übernommen 2026-12-26 (Wänu: «übern
 export const SCHRIFTTYPEN_SICHTBAR: boolean = true; // übernommen 2026-12-26 (Wänu: «übernimm alles in die normale App»)
 
 /** Ansicht «Miniaturen» (Name ausserhalb der Karte): weggelassen (Wänu 2026-12-26: «Diese Ansicht brauch ich nicht»). Der Knopf wechselt nur noch zwischen Liste und Karten (Name in der Kachel). */
-export const MINIATUR_NAME_AUSSEN_SICHTBAR: boolean = false;
+export const MINIATUR_NAME_AUSSEN_SICHTBAR: boolean = true; // wieder eingeschaltet 0.36.2.0 (Wänu 2026-12-26)
