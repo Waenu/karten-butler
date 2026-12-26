@@ -154,3 +154,28 @@ textarea:focus-visible,
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Schrift pro Texttyp (0.34.0.0): Grösse und Schriftart je Kartenname, Kartennummer und Nebentext. Nur mit html[data-st] (Testversion). */
+html[data-st] .st-name {
+  --sb: 1.05rem;
+}
+html[data-st] .st-nr {
+  --sb: 1.25rem;
+}
+html[data-st] .st-text {
+  --sb: 0.9rem;
+}
+html[data-st] .st-name,
+html[data-st] .st-nr,
+html[data-st] .st-text {
+  font-size: calc(var(--sb) * var(--st-name, 1));
+  font-family: var(--st-fam-name, inherit);
+}
+html[data-st] .st-nr {
+  font-size: calc(var(--sb) * var(--st-nr, 1));
+  font-family: var(--st-fam-nr, inherit);
+}
+html[data-st] .st-text {
+  font-size: calc(var(--sb) * var(--st-text, 1));
+  font-family: var(--st-fam-text, inherit);
+}

@@ -57,11 +57,11 @@
   <button class="knopf zurueck" onclick={onZurueck} aria-label="Zurück zur Liste">‹ Zurück</button>
 </header>
 
-<h1 style:--farbe={karte.farbe}><span class="punkt" aria-hidden="true"></span>{karte.name}</h1>
+<h1 class="st-name" style:--sb="1.5rem" style:--farbe={karte.farbe}><span class="punkt" aria-hidden="true"></span>{karte.name}</h1>
 
 {#if karte.art === 'bank'}
   <dl class="bank" data-bankdaten>
-    {#if karte.nummer}<dt>Kartennummer</dt><dd class="gross" data-bank-nr>{gruppiere(karte.nummer)}</dd>{/if}
+    {#if karte.nummer}<dt>Kartennummer</dt><dd class="gross st-nr" style:--sb="1.25rem" data-bank-nr>{gruppiere(karte.nummer)}</dd>{/if}
     {#if karte.bank?.inhaber}<dt>Name auf der Karte</dt><dd>{karte.bank.inhaber}</dd>{/if}
     {#if karte.bank?.bank}<dt>Bank</dt><dd>{karte.bank.bank}</dd>{/if}
     {#if karte.bank?.zahlart}
@@ -88,12 +88,12 @@
 {:else if karte.nummer}
   <Barcode typ={karte.typ} nummer={karte.nummer} gross />
 
-  <p class="nummer" aria-label="Nummer">{karte.nummer}</p>
-  <p class="typ">{typInfo(karte.typ).name}</p>
+  <p class="nummer st-nr" style:--sb="1.25rem" aria-label="Nummer">{karte.nummer}</p>
+  <p class="typ st-text">{typInfo(karte.typ).name}</p>
 {:else}
   <p class="ohne" role="note">Diese Karte hat keine Nummer und keinen Strichcode.</p>
 {/if}
-{#if karte.notiz}<p class="notiz">{karte.notiz}</p>{/if}
+{#if karte.notiz}<p class="notiz st-text">{karte.notiz}</p>{/if}
 
 {#if FOTOS_SICHTBAR && (karte.foto1 || karte.foto2)}
   {#if ECHT_SICHTBAR}<div class="echtleiste">

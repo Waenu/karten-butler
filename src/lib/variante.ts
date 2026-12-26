@@ -34,7 +34,7 @@ export const VERSCHIEBEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (W�
 export const KOMFORT_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «übernimm»)
 
 /** Sortierung «Häufig» mit Aufrufzähler (0.22.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const HAEUFIG_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
+export const HAEUFIG_SICHTBAR: boolean = !TESTVERSION; // in der normalen App übernommen 2026-12-25 (Wänu: «8 ja»); in der Testversion weggelassen (Wänu 2026-12-26: «häufig weglassen»)
 
 /** Miniatur-Ansicht der Karten mit Foto und Titel (0.23.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const MINIATUR_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
@@ -68,3 +68,6 @@ export const KATEGORIEN_KOMPAKT: boolean = TESTVERSION;
 
 /** Oberfläche im Max-Butler-Stil (0.32.0.0): Schriften, Kacheln mit Symbol, Einstellungen als Fenster von unten, Akzentfarbe frei wählbar: nur Testversion, bis Wänu «übernehmen» sagt */
 export const MAXSTIL: boolean = TESTVERSION;
+
+/** Schrift pro Texttyp mit drei Stufen und Schriftarten, Sortier-Symbole ohne Text (0.34.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
+export const SCHRIFTTYPEN_SICHTBAR: boolean = TESTVERSION;

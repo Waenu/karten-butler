@@ -64,7 +64,8 @@
     type Thema,
   } from './lib/einstellungen';
   import { kodiere, plaetze } from './lib/startleiste';
-  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR, MAXSTIL } from './lib/variante';
+  import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR, MAXSTIL, SCHRIFTTYPEN_SICHTBAR } from './lib/variante';
+  import { cssVariablen, ladeSchriftTypen, naechsteStufe, speichereSchriftTypen, type SchriftTypen } from './lib/schriftTypen';
   import { textfarbe } from './lib/farben';
   import Kartenliste from './components/Kartenliste.svelte';
   import Startseite from './components/Startseite.svelte';
@@ -130,6 +131,23 @@
   let kartenAnsicht = $state<KartenAnsicht>(0);
   let thema = $state<Thema>(0);
   let schrift = $state<Schrift>(SCHRIFT_STANDARD);
+  // Schrift pro Texttyp mit drei Stufen (0.34.0.0, nur Testversion)
+  let schriftTyp = $state<SchriftTypen>(ladeSchriftTypen());
+  const schriftAnzeige = $derived(SCHRIFTTYPEN_SICHTBAR ? schriftTyp.stufe + 1 : schrift);
+  function waehleSchriftTyp(s: SchriftTypen) {
+    schriftTyp = s;
+    speichereSchriftTypen(s);
+  }
+  function schrittSchrift() {
+    if (SCHRIFTTYPEN_SICHTBAR) waehleSchriftTyp(naechsteStufe(schriftTyp));
+    else void waehleSchrift(naechsteSchriftStufe(schrift));
+  }
+  $effect(() => {
+    if (!SCHRIFTTYPEN_SICHTBAR) return;
+    const w = document.documentElement;
+    w.dataset.st = '1';
+    for (const [k, v] of Object.entries(cssVariablen(schriftTyp))) w.style.setProperty(k, v);
+  });
   let reiter = $state('allgemein');
   let backupTage = $state(BACKUP_TAGE_STANDARD);
   let spaeterBis = $state<number | undefined>(undefined);
@@ -262,7 +280,7 @@
     const wurzel = document.documentElement;
     if (thema === 0) delete wurzel.dataset.thema;
     else wurzel.dataset.thema = thema === 1 ? 'hell' : 'dunkel';
-    wurzel.style.fontSize = `${(17 * schrift) / 100}px`;
+    wurzel.style.fontSize = `${(17 * (SCHRIFTTYPEN_SICHTBAR ? 100 : schrift)) / 100}px`;
   });
 
   // Der Zurück-Knopf von Android soll in der App zurückgehen und nicht die App schliessen: jede Ansicht ist ein Verlaufseintrag.
@@ -489,7 +507,7 @@
       {sortierung}
       ansicht={kartenAnsicht}
       {thema}
-      {schrift}
+      schrift={schriftAnzeige}
       {spalten}
       onZurueck={zurueck}
       onEinstellungen={() => {
@@ -502,7 +520,7 @@
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
       onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
       onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
-      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
+      onSchrift={schrittSchrift}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onHaus={() => gehe({ art: 'liste' })}
     />
@@ -516,7 +534,7 @@
       {sortierung}
       ansicht={kartenAnsicht}
       {thema}
-      {schrift}
+      schrift={schriftAnzeige}
       {spalten}
       onZurueck={zurueck}
       onEinstellungen={() => {
@@ -529,7 +547,7 @@
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
       onSortieren={() => waehleSortierung(naechste(SORTIERUNGEN, sortierung).id as Sortierung)}
       onAnsicht={() => waehleAnsicht(naechste(ANSICHTEN, kartenAnsicht).id as KartenAnsicht)}
-      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
+      onSchrift={schrittSchrift}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onHaus={() => gehe({ art: 'liste' })}
     />
@@ -549,7 +567,7 @@
       {sortierung}
       ansicht={kartenAnsicht}
       {thema}
-      {schrift}
+      schrift={schriftAnzeige}
       {offen}
       {hinweis}
       {tageSeit}
@@ -561,7 +579,7 @@
       onOrdnen={ordnen}
       onEinstellungen={() => gehe({ art: 'einstellungen' })}
       onThema={() => waehleThema(naechste(THEMEN, thema).id as Thema)}
-      onSchrift={() => waehleSchrift(naechsteSchriftStufe(schrift))}
+      onSchrift={schrittSchrift}
       onSpalten={() => setzeSpalten(spalten === 2 ? 3 : 2)}
       onSicherung={() => gehe({ art: 'sicherung' })}
     />
@@ -585,6 +603,8 @@
         onReiter={(id) => (reiter = id)}
         onThema={waehleThema}
         onSchrift={waehleSchrift}
+        {schriftTyp}
+        onSchriftTyp={waehleSchriftTyp}
         onSortierung={waehleSortierung}
         onAnsicht={waehleAnsicht}
         onSpalten={setzeSpalten}

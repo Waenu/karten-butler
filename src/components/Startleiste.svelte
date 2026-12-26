@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
   import { vibriere } from '../lib/rueckmeldung';
   import Symbol, { type SymbolName } from './Symbol.svelte';
   import { THEMEN, type Schrift, type Thema } from '../lib/einstellungen';
@@ -51,7 +52,9 @@
       case SL.thema:
         return { symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond', label: `Darstellung: ${THEMEN.find((x) => x.id === thema)?.name}. Tippen zum Wechseln`, tu: onThema };
       case SL.schrift:
-        return { symbol: 'schrift', label: `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift };
+        return SCHRIFTTYPEN_SICHTBAR
+          ? { symbol: 'schrift3', label: `Schriftgrösse: Stufe ${schrift} von 3. Tippen zum Wechseln`, tu: onSchrift }
+          : { symbol: 'schrift', label: `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift };
       case SL.spalten:
         return { symbol: spalten === 2 ? 'spalten2' : 'spalten3', label: `${spalten} Spalten. Tippen zum Wechseln`, tu: onSpalten };
       case SL.einstellungen:

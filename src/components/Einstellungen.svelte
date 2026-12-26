@@ -1,6 +1,7 @@
 <script lang="ts">
   import Tresorbereich from './Tresorbereich.svelte';
-  import { MAXSTIL, KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR } from '../lib/variante';
+  import { ARTEN, GROESSE_MAX, GROESSE_MIN, TYPEN, artName, naechsteArt, setzeArt, setzeGroesse, setzeStufe, type SchriftTypen, type Stufe, type TypId } from '../lib/schriftTypen';
+  import { MAXSTIL, KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR, SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex } from '../lib/farben';
@@ -13,7 +14,7 @@
   import { START_ALLE, START_KACHELN, naechsterStart } from '../lib/geraet';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
-  import Symbol from './Symbol.svelte';
+  import Symbol, { type SymbolName } from './Symbol.svelte';
   import { tick } from 'svelte';
 
   let {
@@ -46,6 +47,8 @@
     onWiederherstellen,
     onReiter,
     onThema,
+    schriftTyp,
+    onSchriftTyp,
     onSchrift,
     onSortierung,
     onAnsicht,
@@ -101,6 +104,8 @@
     onReiter: (id: string) => void;
     onThema: (t: Thema) => void;
     onSchrift: (s: Schrift) => void;
+    schriftTyp: SchriftTypen;
+    onSchriftTyp: (s: SchriftTypen) => void;
     onSortierung: (s: Sortierung) => void;
     onAnsicht: (a: KartenAnsicht) => void;
     onSpalten: (n: 2 | 3) => void;
@@ -119,6 +124,16 @@
     onSchliessen: () => void;
   } = $props();
 
+  // Schrift pro Texttyp: Stufe wählen, Text antippen (Rahmen), Grösse in 1-%-Schritten und Schriftart einstellen
+  let gewaehlt = $state<TypId | ''>('');
+  const typIndex = $derived(TYPEN.findIndex((t) => t.id === gewaehlt));
+  const gewaehltGroesse = $derived(typIndex >= 0 ? (schriftTyp.groessen[schriftTyp.stufe]?.[typIndex] ?? 100) : 100);
+  const BASIS: Record<TypId, number> = { name: 1.05, nr: 1.25, text: 0.9 };
+  const typFamilie = (i: number) => ARTEN.find((a) => a.id === schriftTyp.arten[i])?.css || 'inherit';
+  const aendereGroesse = (w: number) => onSchriftTyp(setzeGroesse(schriftTyp, schriftTyp.stufe, typIndex, w));
+
+  const KNOPF_SYMBOL: Record<KnopfId, SymbolName> = { suche: 'suche', thema: 'mond', sortieren: 'az', ansicht: 'liste', schrift: 'schrift3', haus: 'haus', spalten: 'spalten3', einstellungen: 'regler' };
+
   const SUCHE_MODI = ['Feld oben', 'Feld unten', 'Lupe, Feld oben', 'Lupe, Feld unten'];
   /** Ein Knopf, vier Möglichkeiten: Bit 1 = unten, Bit 2 = Lupe-Knopf in der Leiste */
   function weiterSuche() {
@@ -130,8 +145,7 @@
 
   const alleReiter = $derived([
     { id: 'allgemein', name: 'Allgemein' },
-    { id: 'kacheln', name: 'Kacheln' },
-    { id: 'knoepfe', name: 'Startseite' },
+    ...(SCHRIFTTYPEN_SICHTBAR ? [{ id: 'knoepfe', name: 'Startseite' }, { id: 'kacheln', name: 'Kacheln' }] : [{ id: 'kacheln', name: 'Kacheln' }, { id: 'knoepfe', name: 'Startseite' }]),
     ...(BACKUP_SICHTBAR ? [{ id: 'backup', name: 'Sicherung' }] : []),
     ...(SICHERHEIT_SICHTBAR && TRESOR_SICHTBAR ? [{ id: 'sicherheit', name: 'Sicherheit' }] : []),
     { id: 'info', name: 'Info' },
@@ -211,6 +225,38 @@
       <div class="text"><strong>Darstellung</strong><span>Hell, Dunkel oder wie das Handy.</span></div>
       <button class="wertknopf" onclick={() => onThema(weiter(THEMEN, thema) as Thema)}>{THEMEN[thema].name}</button>
     </div>
+    {#if SCHRIFTTYPEN_SICHTBAR}
+      <div class="schrifttypen" data-schrifttypen>
+        <div class="text"><strong>Schriftgrösse und Schriftart</strong><span>Der Knopf «AAA» wechselt zwischen drei Stufen. Wähle eine Stufe, tippe dann auf einen Text und stelle Grösse und Schriftart ein. Jede Stufe hat eigene Grössen.</span></div>
+        <div class="stufenwahl" role="radiogroup" aria-label="Stufe">
+          {#each [0, 1, 2] as i (i)}
+            <button type="button" class="wertknopf stufe" role="radio" aria-checked={schriftTyp.stufe === i} data-stufe={i} aria-label={`Stufe ${i + 1}`} onclick={() => onSchriftTyp(setzeStufe(schriftTyp, i as Stufe))}>
+              <span style:font-size={`${0.9 + i * 0.3}rem`}>A</span>
+            </button>
+          {/each}
+        </div>
+        <div class="typvorschau" data-schriftvorschau>
+          {#each TYPEN as t, i (t.id)}
+            <button type="button" class="typzeile" class:gewaehlt={gewaehlt === t.id} data-typ={t.id} aria-pressed={gewaehlt === t.id} onclick={() => (gewaehlt = gewaehlt === t.id ? '' : t.id)} style:font-size={`${(BASIS[t.id] * (schriftTyp.groessen[schriftTyp.stufe]?.[i] ?? 100)) / 100}rem`} style:font-family={typFamilie(i)}>{t.beispiel}</button>
+          {/each}
+        </div>
+        {#if gewaehlt}
+          <div class="typsteuerung" data-typsteuerung>
+            <strong>{TYPEN[typIndex]?.name}, Stufe {schriftTyp.stufe + 1}</strong>
+            <div class="schriftwahl">
+              <button class="wertknopf klein" type="button" data-gr-minus aria-label="1 Prozent kleiner" disabled={gewaehltGroesse <= GROESSE_MIN} onclick={() => aendereGroesse(gewaehltGroesse - 1)}>−</button>
+              <output class="schriftwert" data-gr-wert aria-live="polite">{gewaehltGroesse} %</output>
+              <button class="wertknopf klein" type="button" data-gr-plus aria-label="1 Prozent grösser" disabled={gewaehltGroesse >= GROESSE_MAX} onclick={() => aendereGroesse(gewaehltGroesse + 1)}>+</button>
+            </div>
+            <input class="regler" type="range" min={GROESSE_MIN} max={GROESSE_MAX} step="1" value={gewaehltGroesse} data-gr-regler aria-label="Grösse in Prozent" oninput={(e) => aendereGroesse(Number(e.currentTarget.value))} />
+            <div class="zeile artzeile">
+              <div class="text"><strong>Schriftart</strong><span>Gilt für alle drei Stufen.</span></div>
+              <button class="wertknopf" type="button" data-art onclick={() => onSchriftTyp(setzeArt(schriftTyp, typIndex, naechsteArt(schriftTyp.arten[typIndex] ?? '')))} style:font-family={typFamilie(typIndex)}>{artName(schriftTyp.arten[typIndex] ?? '')}</button>
+            </div>
+          </div>
+        {/if}
+      </div>
+    {:else}
     <div class="zeile schriftzeile">
       <div class="text"><strong>Schriftgrösse</strong><span>Gilt für die ganze App, in 5-%-Schritten von {SCHRIFT_MIN} bis {SCHRIFT_MAX} %.</span></div>
       <div class="schriftwahl">
@@ -228,6 +274,7 @@
         <span class="vorschau-klein">Beispieltext: Kasse, Rubrik, Einstellungen</span>
       </div>
     </div>
+    {/if}
     <div class="zeile">
       <div class="text"><strong>Sortierung</strong><span>Reihenfolge der Karten in einer Rubrik. «Frei»: Karte 1 Sekunde halten und verschieben.</span></div>
       <button class="wertknopf" onclick={() => onSortierung(weiter(SORTIERUNGEN, sortierung) as Sortierung)}>{(SORTIERUNGEN.find((s) => s.id === sortierung) ?? SORTIERUNGEN[0])?.name}</button>
@@ -261,12 +308,13 @@
   {/if}
   {/snippet}
 {#snippet inhaltKnoepfe()}
-    <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. Neben jedem Schalter steht ein Home-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht. «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Home, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
+    <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. {SCHRIFTTYPEN_SICHTBAR ? 'Ein: Der Knopf liegt auf der Startseite. Aus: nicht.' : 'Neben jedem Schalter steht ein Home-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht.'} «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Home, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
     {#each [...KNOEPFE].sort((a, b) => LEISTE_REIHENFOLGE.indexOf(a.id) - LEISTE_REIHENFOLGE.indexOf(b.id)) as k (k.id)}
       <div class="zeile">
+        {#if SCHRIFTTYPEN_SICHTBAR}<span class="knopfsymbol" aria-hidden="true"><Symbol name={KNOPF_SYMBOL[k.id]} /></span>{/if}
         <div class="text"><strong>{k.name}</strong><span>{k.info}</span></div>
-        <button class="wertknopf hausschalter" type="button" role="switch" aria-checked={knopfAn(knoepfe, k.id)} aria-label={`${k.name} ${knopfAn(knoepfe, k.id) ? 'liegt auf der Startseite' : 'liegt nicht auf der Startseite'}`} onclick={() => onKnopf(k.id)}>
-          <Symbol name="haus" />
+        <button class="wertknopf hausschalter" class:ein-aus={SCHRIFTTYPEN_SICHTBAR} type="button" role="switch" aria-checked={knopfAn(knoepfe, k.id)} aria-label={`${k.name} ${knopfAn(knoepfe, k.id) ? 'liegt auf der Startseite' : 'liegt nicht auf der Startseite'}`} onclick={() => onKnopf(k.id)}>
+          {#if SCHRIFTTYPEN_SICHTBAR}{knopfAn(knoepfe, k.id) ? 'Ein' : 'Aus'}{:else}<Symbol name="haus" />{/if}
         </button>
       </div>
     {/each}
@@ -398,6 +446,8 @@
     box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold);
   }
   .namenfeld {
+    font: inherit;
+    font-size: 0.88rem;
     flex: 0 1 150px;
     min-width: 0;
     height: 44px;
@@ -509,6 +559,26 @@
     font-size: 0.88rem;
     font-weight: 700;
   }
+  .knopfsymbol {
+    flex: 0 0 auto;
+    width: 28px;
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+  }
+  .knopfsymbol :global(svg) {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hausschalter.ein-aus {
+    min-width: 72px;
+    opacity: 1;
+  }
   .hausschalter {
     min-width: 56px;
     padding: 0;
@@ -527,6 +597,61 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .schrifttypen {
+    display: grid;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .stufenwahl {
+    display: flex;
+    gap: 8px;
+  }
+  .wertknopf.stufe {
+    min-width: 56px;
+    display: grid;
+    place-items: center;
+  }
+  .wertknopf.stufe span {
+    line-height: 1;
+  }
+  .typvorschau {
+    display: grid;
+    gap: 6px;
+    border: 1.5px solid var(--linie, #888);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    padding: 10px;
+    overflow: hidden;
+  }
+  .typzeile {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .typzeile.gewaehlt {
+    border-color: var(--gold);
+  }
+  .typsteuerung {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius);
+  }
+  .regler {
+    width: 100%;
+    accent-color: var(--gold);
+  }
+  .artzeile {
+    padding: 0;
   }
   .schriftzeile {
     flex-wrap: wrap;

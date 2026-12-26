@@ -14,8 +14,13 @@
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^6.0.0",
     "@fontsource-variable/fraunces": "^6.0.0",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/roboto-slab": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/bebas-neue": "^6.0.0",
+    "@fontsource/space-mono": "^6.0.0",
     "@zxing/library": "^0.21.3",
     "bwip-js": "^4.8.0",
     "dexie": "^4.4.7"

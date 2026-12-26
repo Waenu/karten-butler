@@ -1,11 +1,21 @@
 <script lang="ts">
-  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu' | 'haken';
+  export type SymbolName = 'suche' | 'sonne' | 'mond' | 'auto' | 'sortieren' | 'liste' | 'karten' | 'schrift' | 'haus' | 'regler' | 'schliessen' | 'links' | 'rechts' | 'spalten2' | 'spalten3' | 'plus' | 'auge' | 'augezu' | 'haken' | 'schrift3' | 'vogel' | 'stern' | 'stapel' | 'az';
   let { name }: { name: SymbolName } = $props();
 </script>
 
 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   {#if name === 'haken'}
     <path d="M5 12.5l4.5 4.5L19 7.5" />
+  {:else if name === 'schrift3'}
+    <path d="M1.5 19l2.2-5.5L5.9 19M2.4 17h2.6" /><path d="M8 19l3-8 3 8M9.2 16h3.6" /><path d="M15.5 19l3.7-11 3.8 11M16.9 15.5h4.6" />
+  {:else if name === 'vogel'}
+    <path d="M3 8.5l3.3 1.1C7.4 6.9 10 5.5 12.5 5.5c3.3 0 5.7 2.3 5.9 5.4l2.6 3.1-3.6.2c-1.2 3.2-3.8 5-7.2 5-4 0-6.7-2.6-6.9-6.2z" /><circle cx="15.4" cy="9.6" r=".6" fill="currentColor" /><path d="M10 20.2L8.6 22M13 20.3l.4 1.7" />
+  {:else if name === 'stern'}
+    <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.8 6.7 19.6l1.1-5.8L3.5 9.7l5.9-.8z" />
+  {:else if name === 'stapel'}
+    <rect x="3" y="10" width="14" height="9.5" rx="2" /><path d="M6 10V8.2c0-1.1.9-2 2-2h11c1.1 0 2 .9 2 2v6.1c0 1.1-.9 2-2 2h-2" /><path d="M9.5 6.2V5.5c0-1 .8-1.8 1.8-1.8H21" />
+  {:else if name === 'az'}
+    <path d="M3 11l3-7 3 7M4.2 8.5h3.6" /><path d="M3 14.5h6l-6 6.5h6" /><path d="M17 4v16M17 20l-3-3M17 20l3-3" />
   {:else if name === 'auge'}
     <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
   {:else if name === 'augezu'}

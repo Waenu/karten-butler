@@ -37,13 +37,13 @@
   {#if ansicht === 0}
     <span class="streifen" aria-hidden="true"></span>
     <span class="text">
-      <span class="name">{k.name}</span>
-      <span class="typ">{[k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
+      <span class="name st-name">{k.name}</span>
+      <span class="typ st-text">{[k.gesperrt ? '🔒 gesperrt' : k.art === 'fuehrer' ? (k.kategorien ?? []).join(' ') : k.nummer ? typInfo(k.typ).name : '', k.notiz].filter(Boolean).join(' · ')}</span>
     </span>
   {:else if ansicht === 1}
-    <span class="mname">{k.name}</span>
+    <span class="mname st-name">{k.name}</span>
   {:else}
-    <span class="titel">{k.name}</span>
+    <span class="titel st-name" style:--sb="0.95rem">{k.name}</span>
     {#if k.gesperrt}
       <span class="bild sperr" style={`--farbe:${k.farbe}`} data-sperr-mini>
         {#if k.vorschau}<img class="verwischt" src={k.vorschau} alt="" draggable="false" data-vorschau />{/if}

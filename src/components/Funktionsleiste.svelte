@@ -1,5 +1,8 @@
 <script lang="ts">
   import Symbol, { type SymbolName } from './Symbol.svelte';
+  import { SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
+  /** Sortier-Symbole ohne Text (0.34.0.0): A–Z, Zuletzt = Stern, Frei = Vogel, Häufig, Alle Rubriken = Kartenstapel */
+  const SORT_SYMBOL: Record<number, SymbolName> = { 0: 'az', 1: 'stern', 2: 'vogel', 3: 'stern', 4: 'stapel' };
   import {
     ANSICHTEN,
     LEISTE_REIHENFOLGE,
@@ -70,13 +73,14 @@
     sortieren: () => {
       if (!zeigeKartenKnoepfe) return undefined;
       const s = SORTIERUNGEN.find((x) => x.id === sortierung);
+      if (SCHRIFTTYPEN_SICHTBAR) return { id: 'sortieren', symbol: SORT_SYMBOL[sortierung] ?? 'az', label: `Sortierung: ${s?.name}. Tippen für die nächste`, tu: onSortieren };
       return { id: 'sortieren', symbol: 'sortieren', text: s?.kurz, label: `Sortierung: ${s?.name}. Tippen für die nächste`, tu: onSortieren };
     },
     ansicht: () =>
       zeigeKartenKnoepfe
         ? { id: 'ansicht', symbol: ansicht === 0 ? 'liste' : 'karten', label: `Ansicht: ${ANSICHTEN.find((x) => x.id === ansicht)?.name}. Tippen zum Wechseln`, tu: onAnsicht }
         : undefined,
-    schrift: () => ({ id: 'schrift', symbol: 'schrift', label: `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift }),
+    schrift: () => ({ id: 'schrift', symbol: SCHRIFTTYPEN_SICHTBAR ? 'schrift3' : 'schrift', label: SCHRIFTTYPEN_SICHTBAR ? `Schriftgrösse: Stufe ${schrift} von 3. Tippen zum Wechseln` : `Schriftgrösse: ${schrift} %. Tippen zum Wechseln`, tu: onSchrift }),
     thema: () => ({
       id: 'thema',
       symbol: thema === 0 ? 'auto' : thema === 1 ? 'sonne' : 'mond',

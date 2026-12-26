@@ -2,6 +2,20 @@
 
 Neueste Version oben.
 
+## 0.34.0.0 (2026-12-26): Schrift pro Texttyp mit drei Stufen, Sortier-Symbole, Knöpfe-Seite
+
+Art: neue Funktion (Wänu: «ich will migros cumulus anklicken können … für das erste A das zweite etc.», Sortier-Symbole, Reiter, Knöpfe-Seite)
+
+- **Drei Schriftstufen (AAA):** Der Schriftknopf zeigt drei A und springt durch die Stufen 1, 2, 3. Jede Stufe hat eigene Grössen für **Kartenname**, **Kartennummer** und **Beispieltext/Nebentext** (Vorgabe 85 / 100 / 115 %, je 50 bis 200 % in 1-%-Schritten mit − / + und Regler). In Einstellungen → Allgemein tippt man einen Text an (Rahmen), dann erscheint die Steuerung. Die Schriftart (Standard, Fraunces, Roboto Slab, Space Mono, Atkinson Hyperlegible, Caveat, Bebas Neue) gilt pro Texttyp für alle Stufen. Kacheln, Knöpfe und Menüs bleiben fest. Nur auf diesem Gerät gespeichert, nicht in der Sicherung.
+- **Sortier-Symbole ohne Text:** A–Z (Buchstaben mit Pfeil), Zuletzt = Stern, Frei = Vogel, Alle Rubriken = Karten hintereinander. «Häufig» ist in der Testversion weggelassen (normale App unverändert).
+- **Reiter:** «Startseite» steht direkt nach «Allgemein».
+- **Seite «Startseite»:** Jeder Knopf mit Symbol, Name und Ein/Aus-Schalter.
+- **Layout:** «Neue Kachel hinzufügen» nur mit Rahmen. Das Namensfeld hat dieselbe Schrift wie alle Knöpfe.
+
+Geprüft: Typprüfung, 210 Unit-Tests, Browser (neue Suite schrifttyp, alle anderen Suiten, angepasst: Sortier-Symbole, Reiterfolge, ohne Häufig).
+
+Nicht geprüft: auf dem Handy. Schriftarten nur in der Vorschau angesehen, nicht auf allen Kartenansichten. Noch offen aus Wänus Liste: Knopfleiste in Rubriken verschiebbar mit zweiter Zeile, Suchfeld «Aus», Reihenfolge der Reiter (▲▼), Kachel-Symbol von Hand.
+
 ## 0.33.2.0 (2026-12-26): Kachelnamen ohne Umbruch
 
 Art: Layout (Wänu: «wenn 3er Spalte stimmt es mit den Grössen der Kacheln nicht mehr. die Schrift müsste automatisch klein genug sein damit es keinen Umbruch gibt»)

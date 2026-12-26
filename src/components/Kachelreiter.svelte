@@ -131,7 +131,7 @@
     </button>
   {/each}
 </div>
-<button class="knopf haupt voll" type="button" data-rubrik-neu onclick={() => void neu()} disabled={laeuft}>{MAXSTIL ? 'Neue Kachel hinzufügen' : '＋ Neue Rubrik'}</button>
+<button class={["knopf", "voll", !MAXSTIL && "haupt"]} type="button" data-rubrik-neu onclick={() => void neu()} disabled={laeuft}>{MAXSTIL ? 'Neue Kachel hinzufügen' : '＋ Neue Rubrik'}</button>
 {#if MAXSTIL}<p class="maxhinweis">Tippe eine Kachel an, dann änderst du sie hier. Auf der Startseite hält man eine Kachel nur noch zum Verschieben.</p>{/if}
 
 {#if aktuell}
