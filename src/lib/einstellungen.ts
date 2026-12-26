@@ -74,7 +74,7 @@ export const KNOEPFE = [
   { id: 'sortieren', bit: 4, name: 'Sortieren', info: 'Alphabet, zuletzt benutzt oder frei: ein Knopf, mehrmals tippen.', standard: true },
   { id: 'ansicht', bit: 8, name: 'Ansicht', info: 'Karten als Liste oder als kleine Karten.', standard: true },
   { id: 'schrift', bit: 16, name: 'Schriftgrösse', info: 'Springt durch die Stufen 92, 100, 115, 130 und 150 %. Genau einstellen: Allgemein.', standard: true },
-  { id: 'haus', bit: 32, name: 'Haus', info: 'Springt von jeder Rubrik zurück auf die Startseite.', standard: true },
+  { id: 'haus', bit: 32, name: 'Home', info: 'Springt von jeder Rubrik zurück auf die Startseite.', standard: true },
   { id: 'spalten', bit: 64, name: 'Spalten', info: 'Wechselt zwischen 2 und 3 Spalten.', standard: true },
   { id: 'einstellungen', bit: 128, name: 'Einstellungen', info: 'Knopf in der Leiste der Startseite. Aus: Die Einstellungen öffnest du in einer Rubrik oben rechts.', standard: false },
 ] as const;

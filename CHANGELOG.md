@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.33.1.0 (2026-12-26): Querformat, «Haus» heisst «Home»
+
+Art: Layout und Text (Wänu: «Querformat geht nicht. Haus soll Home heissen»)
+
+- **Querformat** (Testversion, Max-Butler-Stil): Die Startseite zeigt in niedrigem Querformat drei kleinere Kacheln je Reihe statt zwei grosser, die unter der Knopfleiste verschwanden. Die Einstellungen nehmen fast die ganze Höhe, «Alle Bereiche» und die Versionszeile entfallen dort, damit der Inhalt Platz hat.
+- **«Haus» heisst «Home»:** Name des Knopfs in den Einstellungen (Reiter Startseite) und im Hilfetext. Das Symbol bleibt das Haus. Die unsichtbare Beschriftung des Symbols in der Rubrik bleibt «Zur Startseite».
+
+Geprüft: Typprüfung, Unit-Tests, Browser Querformat (Bildschirmfotos angesehen), alle Suiten.
+
+Nicht geprüft: auf dem Handy. Rubrik- und Kartenansicht im Querformat habe ich nur angesehen, nicht verändert.
+
 ## 0.33.0.0 (2026-12-25): Kartenart folgt der Rubrik
 
 Art: neue Funktion (nur Testversion, Schalter `RUBRIKWAHL_VERSTECKEN` in `variante.ts`; Wänu: «Art an Rubrik binden, ja»)

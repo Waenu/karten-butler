@@ -98,7 +98,10 @@
   // Seiten ohne Scrollen: Wie viele Reihen auf eine Seite passen, wird nach der Höhe gemessen. Der Rest kommt auf die nächste Seite.
   // Neue Rubriken legt man in den Einstellungen an (Entscheid Wänu), nicht auf der Startseite. Verschoben wird innerhalb einer Seite.
   let reihenSeite = $state(3);
-  const proSeite = $derived(spalten * reihenSeite);
+  // Querformat (Handy gedreht, niedrig): drei Spalten, sonst passt keine ganze Kachel auf den Bildschirm (0.33.1.0)
+  let quer = $state(false);
+  const spaltenEff = $derived(quer ? 3 : spalten);
+  const proSeite = $derived(spaltenEff * reihenSeite);
   const seitenListe = $derived.by(() => {
     const alle = [...ids, ...(ohneRubrik > 0 ? [OHNE_RUBRIK] : [])];
     const aus: string[][] = [];
@@ -118,8 +121,10 @@
     const oben = seitenEl.getBoundingClientRect().top;
     // Unten: die feste Leiste (Abstand 12, Knöpfe 56 oder 2 x 44 + 12, Abstand 14) und die Punkte
     const leiste = (leisteOben ? 0 : 12 + (reihen(leistePlaetze) === 1 ? 56 : 100) + 14 + 8) + (sucheUnten && feldSichtbar ? 64 : 0);
+    quer = MAXSTIL && window.innerWidth > window.innerHeight && window.innerHeight < 560;
+    const sp = quer ? 3 : spalten;
     const frei = window.innerHeight - oben - leiste - 34;
-    const seite = (seitenEl.clientWidth - 12 - 12 * (spalten - 1)) / spalten;
+    const seite = (seitenEl.clientWidth - 12 - 12 * (sp - 1)) / sp;
     const n = reihenProSeite(frei, seite);
     if (n !== reihenSeite) reihenSeite = n;
   }
@@ -215,7 +220,7 @@
   <div class="seiten" bind:this={seitenEl} onscroll={seitenScroll}>
     {#each seitenListe as seitenIds, si (si)}
       <div class="seitenblatt">
-        <div class="grid" class:drei={spalten === 3}>
+        <div class="grid" class:drei={spalten === 3 && !quer} class:quer>
           {#each seitenIds as id (id)}
             {#if id === OHNE_RUBRIK}
               <button class="kachel ohne" style="order:999" onclick={() => onOeffneRubrik(OHNE_RUBRIK)}>

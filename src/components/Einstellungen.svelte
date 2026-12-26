@@ -261,7 +261,7 @@
   {/if}
   {/snippet}
 {#snippet inhaltKnoepfe()}
-    <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. Neben jedem Schalter steht ein Haus-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht. «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Haus, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
+    <p class="hilfe" data-belegt>{belegt} von 8 Plätzen belegt. Neben jedem Schalter steht ein Home-Symbol: leuchtet es, liegt der Schalter auf der Startseite, ist es blass, nicht. «Neue Karte» ist immer da. Die Plätze ordnest du auf der Startseite: einen Knopf 1 Sekunde halten und verschieben. In den Rubriken liegen höchstens vier Knöpfe unten, in dieser Reihenfolge: Home, Suche, Sortieren, Ansicht, Schrift, Hell/Dunkel, Spalten.</p>
     {#each [...KNOEPFE].sort((a, b) => LEISTE_REIHENFOLGE.indexOf(a.id) - LEISTE_REIHENFOLGE.indexOf(b.id)) as k (k.id)}
       <div class="zeile">
         <div class="text"><strong>{k.name}</strong><span>{k.info}</span></div>

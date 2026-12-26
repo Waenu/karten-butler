@@ -269,3 +269,34 @@ html[data-stil='max'] [data-kachelbearbeiten] .titel {
   font-weight: 700;
   color: var(--text-leise);
 }
+
+/* Querformat (niedriger Bildschirm): drei Kacheln je Reihe */
+html[data-stil='max'] .grid.quer {
+  grid-template-columns: repeat(3, calc((100% - 24px) / 3));
+  justify-content: center;
+}
+html[data-stil='max'] .grid.quer .kachel {
+  padding: 8px 10px;
+  border-radius: 16px;
+}
+html[data-stil='max'] .grid.quer .kachel .ksym {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+html[data-stil='max'] .grid.quer .kachel .kn {
+  font-size: 0.85rem;
+}
+html[data-stil='max'] .grid.quer .kachel .kz {
+  font-size: 0.7rem;
+}
+/* Einstellungen im Querformat: Platz für den Inhalt, «Alle Bereiche» und Version entfallen */
+@media (max-height: 560px) {
+  html[data-stil='max'] .seite-einst {
+    max-height: calc(100dvh - 8px);
+    padding-top: 10px;
+  }
+  html[data-stil='max'] .seite-einst .alle-bereiche,
+  html[data-stil='max'] .seite-einst .version {
+    display: none;
+  }
+}
