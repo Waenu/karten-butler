@@ -128,13 +128,32 @@
     const n = reihenProSeite(frei, seite);
     if (n !== reihenSeite) reihenSeite = n;
   }
+  // Kachelnamen ohne Umbruch: Die Schrift wird für alle Kacheln gemeinsam so klein, dass der längste Name in eine Zeile passt (0.33.2.0)
+  function passeNamen() {
+    if (!seitenEl) return;
+    seitenEl.style.removeProperty('--kn-size');
+    let faktor = 1;
+    let basis = 0;
+    for (const el of seitenEl.querySelectorAll<HTMLElement>('.kn')) {
+      basis = parseFloat(getComputedStyle(el).fontSize) || basis;
+      if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth) faktor = Math.min(faktor, el.clientWidth / el.scrollWidth);
+    }
+    if (faktor < 1 && basis > 0) seitenEl.style.setProperty('--kn-size', `${Math.max(basis * 0.55, Math.floor(basis * faktor * 10) / 10 - 0.3)}px`);
+  }
+  $effect(() => {
+    void [rubriken.map((r) => r.name).join('|'), seitenListe.length, quer];
+    void [spalten, schrift];
+    void tick().then(passeNamen);
+  });
   $effect(() => {
     void [spalten, schrift, hinweis, feldSichtbar, sucheUnten, leisteOben, reihen(leistePlaetze), begriff === ''];
     void tick().then(messe);
   });
   onMount(() => {
     messe();
-    void document.fonts?.ready.then(messe);
+    void document.fonts?.ready.then(() => { messe(); passeNamen(); });
+    window.addEventListener('resize', passeNamen);
+    return () => window.removeEventListener('resize', passeNamen);
   });
   const zahlText = (n: number) => (n === 0 ? 'Noch leer' : n === 1 ? '1 Karte' : `${n} Karten`);
 </script>
@@ -380,19 +399,15 @@
   }
   .kn {
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: var(--kn-size, 1.05rem);
     line-height: 1.15;
-    overflow-wrap: break-word;
-    hyphens: auto;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
   .drei .kn {
     /* Schmale Kachel (3 Spalten): Schrift so, dass «Kreditkarten» in einer Zeile bleibt */
-    font-size: 0.82rem;
+    font-size: var(--kn-size, 0.82rem);
   }
   .kz {
     font-size: 0.85rem;

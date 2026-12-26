@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.33.2.0 (2026-12-26): Kachelnamen ohne Umbruch
+
+Art: Layout (Wänu: «wenn 3er Spalte stimmt es mit den Grössen der Kacheln nicht mehr. die Schrift müsste automatisch klein genug sein damit es keinen Umbruch gibt»)
+
+- Die Namen der Kacheln stehen immer in einer Zeile. Die App misst den längsten Namen und macht die Schrift aller Kacheln gemeinsam gerade so klein, dass er passt (nicht kleiner als 55 %). So bleiben alle Kacheln gleich hoch und gleich beschriftet. Gilt für 2 und 3 Spalten und im Querformat, und neu bei Schriftgrösse, Drehen und Umbenennen.
+- Gilt nur im Max-Butler-Stil der Testversion für das Layout, die Schrift passt sich auch im alten Stil an.
+
+Geprüft: Typprüfung, Unit-Tests, Browser (3 Spalten, Kacheln gleich hoch, kein Umbruch), alle Suiten.
+
+Nicht geprüft: auf dem Handy, sehr lange Namen (über 25 Zeichen werden mit «…» gekürzt), 3 Spalten mit Schriftgrösse 150 %.
+
 ## 0.33.1.0 (2026-12-26): Querformat, «Haus» heisst «Home»
 
 Art: Layout und Text (Wänu: «Querformat geht nicht. Haus soll Home heissen»)

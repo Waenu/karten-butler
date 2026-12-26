@@ -103,12 +103,13 @@ html[data-stil='max'] .kachel .kt {
 }
 html[data-stil='max'] .kachel .kn {
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: var(--kn-size, 1.2rem);
   line-height: 1.1;
   hyphens: manual;
   overflow-wrap: normal;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 html[data-stil='max'] .kachel .kz {
   font-size: calc(0.85rem * 0.9);
@@ -284,7 +285,7 @@ html[data-stil='max'] .grid.quer .kachel .ksym {
   height: 1.6rem;
 }
 html[data-stil='max'] .grid.quer .kachel .kn {
-  font-size: 0.85rem;
+  font-size: var(--kn-size, 0.85rem);
 }
 html[data-stil='max'] .grid.quer .kachel .kz {
   font-size: 0.7rem;
