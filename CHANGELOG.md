@@ -2,6 +2,17 @@
 
 Neueste Version oben.
 
+## 0.36.3.0 (2026-12-27): AAA wirkt wieder bei langen Namen und bei 3 Spalten
+
+Art: Fehlerbehebung (Wänu: «AAA bewirkt nichts»)
+
+- **Lange Namen** (seit 0.36.1.0): Die Verkleinerung gegen das Trennen mitten im Wort glich jede AAA-Stufe wieder aus. Jetzt wird bei der grössten Stufe gemessen und derselbe Faktor auf alle drei Stufen angewendet. Die Stufen bleiben so verschieden gross.
+- **3 Spalten:** Der Name in der Kachel hatte eine feste Grösse, AAA änderte nichts. Jetzt rechnet er die gewählte Grösse ein.
+
+Geprüft: Typprüfung, Unit-Tests, Browser-Suiten (neu: aaa, misst die Schriftgrösse je Stufe bei 2 und 3 Spalten).
+
+Nicht geprüft: auf dem Handy.
+
 ## 0.36.2.0 (2026-12-26): Ansicht mit dem Namen ausserhalb wieder eingeschaltet
 
 Art: funktionelle Änderung (Wänu: «Ansicht mit Namen ausserhalb wieder einschalten, ich kann ja Trennung erzwingen …»)

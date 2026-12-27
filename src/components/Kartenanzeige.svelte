@@ -264,6 +264,6 @@
     overflow: hidden;
   }
   .drei .mname {
-    font-size: calc(0.85rem * var(--wf, 1));
+    font-size: calc(0.85rem * var(--st-name, 1) * var(--wf, 1));
   }
 </style>

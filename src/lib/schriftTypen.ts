@@ -112,6 +112,8 @@ export function cssVariablen(s: SchriftTypen): Record<string, string> {
     const css = ARTEN.find((e) => e.id === s.arten[i])?.css ?? '';
     v[`--st-fam-${t.id}`] = css || 'inherit';
   });
+  // grösste Stufe des Namens: daran misst passeWort.ts, wie stark lange Namen verkleinert werden
+  v['--st-name-max'] = String(Math.max(...s.groessen.map((g) => g[0] ?? 100)) / 100);
   return v;
 }
 
