@@ -90,7 +90,7 @@
 
   <p class="nummer st-nr" style:--sb="1.25rem" aria-label="Nummer">{karte.nummer}</p>
   <p class="typ st-text">{typInfo(karte.typ).name}</p>
-{:else}
+{:else if !(FOTOS_SICHTBAR && (karte.foto1 || karte.foto2))}
   <p class="ohne" role="note">Diese Karte hat keine Nummer und keinen Strichcode.</p>
 {/if}
 {#if karte.notiz}<p class="notiz st-text">{karte.notiz}</p>{/if}

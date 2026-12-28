@@ -36,15 +36,20 @@ describe('Kartenarten', () => {
   });
 });
 
-import { artFuerRubrik } from './arten';
+import { artFuerRubrik, fuehrerWaehlbar } from './arten';
 describe('Kartenart nach Rubrik', () => {
   it('ordnet Namen der Art zu', () => {
     expect(artFuerRubrik('Kreditkarten')).toBe('bank');
     expect(artFuerRubrik('Bankkarten')).toBe('bank');
-    expect(artFuerRubrik('Ausweise')).toBe('fuehrer');
-    expect(artFuerRubrik('ID und Pass')).toBe('fuehrer');
+    expect(artFuerRubrik('Ausweise')).toBe('');
+    expect(artFuerRubrik('ID und Pass')).toBe('');
+    expect(artFuerRubrik('Fahrausweis')).toBe('fuehrer');
     expect(artFuerRubrik('Führerausweis')).toBe('fuehrer');
     expect(artFuerRubrik('Einkaufen')).toBe('');
     expect(artFuerRubrik('Krankenkasse')).toBe('');
+  });
+  it('bietet den Führerausweis in Ausweis-Rubriken zur Wahl an', () => {
+    expect(['ID und Pass', 'Ausweise', 'Reisepass'].every(fuehrerWaehlbar)).toBe(true);
+    expect(['Einkaufen', 'Kreditkarten', 'Führerausweis'].some(fuehrerWaehlbar)).toBe(false);
   });
 });

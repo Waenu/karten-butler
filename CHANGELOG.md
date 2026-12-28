@@ -2,6 +2,26 @@
 
 Neueste Version oben.
 
+## 0.37.0.0 (2026-12-28): Zurück-Taste, ID und Pass mit Nummer, Kartentyp folgt der Rubrik, Papierkorb (Testversion)
+
+Art: neue Funktion und Fehlerbehebung (Wänu 2026-12-28: «willst du mal den Ablauf auf logische Mängel prüfen?», dann «alles bauen»)
+
+In der normalen App:
+
+- **Zurück-Taste** schliesst zuerst nur das oberste Fenster (Strichcode-Scanner, Kamera, Foto-Editor, Tresor-Dialog). Bei einem geänderten Formular fragt die App «Eingaben verwerfen?», auch beim Knopf «Abbrechen». Neue Datei `src/lib/wache.ts`.
+- **ID und Pass, Ausweise:** wieder gewöhnliche Karte mit Nummer und Scanner. Der Führerausweis lässt sich dort wählen. Die Führerausweis-Felder kommen von selbst nur, wenn die Rubrik «Führerausweis» oder «Fahrausweis» heisst. Vorhandene Karten bleiben, wie sie sind.
+- **Kartentyp folgt der Rubrik** auch beim Umschalten der Rubrik im Formular (Knopf «+» der Startseite, «Alle Karten»), bis man den Typ selbst wählt. Vorher blieb eine Karte für «Kreditkarten» eine gewöhnliche Karte mit unverschlüsselter Nummer.
+- **Karten nur mit Fotos** melden nicht mehr «keine Nummer und keinen Strichcode».
+
+Nur in der Testversion (Übernehmen wartet auf Wänus Ja):
+
+- **Papierkorb** unter Einstellungen → Sicherung: gelöschte Karten zurückholen.
+- **«Alle Rubriken»** ist aus dem Sortierknopf genommen. Die Suche auf der Startseite findet alle Karten.
+
+Geprüft: Typprüfung, Unit-Tests (neu: Zurück-Wache, Zurückholen), Browser-Suiten (neu: neu37).
+
+Nicht geprüft: auf dem Handy, vor allem die Zurück-Taste/Wischgeste in Samsung Internet.
+
 ## 0.36.3.0 (2026-12-27): AAA wirkt wieder bei langen Namen und bei 3 Spalten
 
 Art: Fehlerbehebung (Wänu: «AAA bewirkt nichts»)

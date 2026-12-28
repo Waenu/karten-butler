@@ -22,6 +22,7 @@ import {
   ungesichert,
   karteLaden,
   karteLoeschen,
+  karteZurueckholen,
   karteSpeichern,
   kartenInRubrik,
   rubrikLoeschen,
@@ -75,6 +76,16 @@ describe('Datenbank', () => {
     expect(await karteLaden(k.id, d)).toBeUndefined();
     const roh = await d.karten.get(k.id);
     expect(roh?.geloescht).not.toBeNull();
+  });
+
+  it('holt eine gelöschte Karte samt Nummer zurück, neuer als die Löschung', async () => {
+    const k = await karteSpeichern(e('Zurück', '123'), undefined, d);
+    await karteLoeschen(k.id, d);
+    const weg = await d.karten.get(k.id);
+    await karteZurueckholen(k.id, d);
+    const da = await karteLaden(k.id, d);
+    expect(da?.nummer).toBe('123');
+    expect(da!.geaendert).toBeGreaterThan(weg!.geaendert);
   });
 });
 

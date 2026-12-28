@@ -316,6 +316,13 @@ export async function karteLoeschen(id: string, d: KartenDb = db): Promise<void>
   await d.karten.put({ ...k, geloescht: jetzt, geaendert: jetzt });
 }
 
+/** Papierkorb (0.37.0.0): eine gelöschte Karte zurückholen. Die neue Änderungszeit sorgt dafür, dass sie auch beim Abgleich gewinnt. */
+export async function karteZurueckholen(id: string, d: KartenDb = db): Promise<void> {
+  const k = await d.karten.get(id);
+  if (!k || k.geloescht === null) return;
+  await d.karten.put({ ...k, geloescht: null, geaendert: Math.max(Date.now(), k.geaendert + 1) });
+}
+
 // ---- Rubriken ----
 
 /** Reihenfolge auf der Startseite: nach Platz, bei Gleichstand nach Name. */

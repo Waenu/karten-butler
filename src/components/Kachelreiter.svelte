@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ALLE_RUBRIKEN_SICHTBAR } from '../lib/variante';
   import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex, kachelStil, type Hsv } from '../lib/farben';
   import Farbmischer from './Farbmischer.svelte';
@@ -142,7 +143,7 @@
       <input type="text" bind:value={name} maxlength="60" autocomplete="off" aria-label="Name der Kachel" data-kachelname onchange={nameFertig} onblur={nameFertig} />
     </label>
     <div class="zeile">
-      <div class="text"><strong>Auf der Startseite</strong><span>Versteckte Kacheln fehlen dort, ihre Karten bleiben unter «Alle Karten» und «Alle Rubriken» erreichbar.</span></div>
+      <div class="text"><strong>Auf der Startseite</strong><span>{ALLE_RUBRIKEN_SICHTBAR ? 'Versteckte Kacheln fehlen dort, ihre Karten bleiben unter «Alle Karten» und «Alle Rubriken» erreichbar.' : 'Versteckte Kacheln fehlen dort, ihre Karten findest du über die Suche auf der Startseite.'}</span></div>
       <button class="wertknopf" type="button" data-kachel-sichtbar onclick={() => void speichere({ versteckt: !aktuell.versteckt })}>{aktuell.versteckt ? 'Versteckt' : 'Sichtbar'}</button>
     </div>
     {#if MAXSTIL}

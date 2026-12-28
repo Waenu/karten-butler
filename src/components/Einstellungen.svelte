@@ -4,14 +4,14 @@
   import { ARTEN, GROESSE_MAX, GROESSE_MIN, TYPEN, artName, naechsteArt, setzeArt, setzeGroesse, setzeStufe, type SchriftTypen, type Stufe, type TypId } from '../lib/schriftTypen';
   import { MAXSTIL, KACHELREITER_SICHTBAR, SICHERHEIT_OPTIONEN_SICHTBAR, SICHERHEIT_SICHTBAR, RUECKMELDUNG_SICHTBAR, SUCHE_UNTEN_SICHTBAR, TRESOR_SICHTBAR, SCHRIFTTYPEN_SICHTBAR } from '../lib/variante';
   import { RUECKMELDUNGEN, naechsteRueckmeldung, type Rueckmeldung } from '../lib/rueckmeldung';
-  import { FARBEN, type Rubrik, type RubrikEntwurf } from '../lib/db';
+  import { FARBEN, type Karte, type Rubrik, type RubrikEntwurf } from '../lib/db';
   import { hexZuHsv, hsvZuHex } from '../lib/farben';
   import Farbmischer from './Farbmischer.svelte';
   import Kachelreiter from './Kachelreiter.svelte';
   import Sicherheitsoptionen from './Sicherheitsoptionen.svelte';
   import { ANSICHTEN, KNOEPFE, LEISTE_REIHENFOLGE, SCHRIFT_MAX, SCHRIFT_MIN, SCHRIFT_SCHRITT, SCHRIFT_STANDARD, begrenzeSchrift, SORTIERUNGEN, THEMEN, knopfAn, naechste, type KnopfId, type KartenAnsicht, type Schrift, type Sortierung, type Thema } from '../lib/einstellungen';
   import { BACKUP_TAGE_WAHL } from '../lib/einstellungen';
-  import { BACKUP_SICHTBAR } from '../lib/variante';
+  import { BACKUP_SICHTBAR, PAPIERKORB_SICHTBAR } from '../lib/variante';
   import { START_ALLE, START_KACHELN, naechsterStart } from '../lib/geraet';
   import { VERSION } from '../lib/version';
   import ReiterLeiste from './ReiterLeiste.svelte';
@@ -48,6 +48,8 @@
     letzter,
     onBackupTage,
     onWiederherstellen,
+    geloescht = [],
+    onZurueckholen,
     onReiter,
     onThema,
     schriftTyp,
@@ -106,6 +108,9 @@
     letzter: { erstellt: number; karten: number } | null;
     onBackupTage: (t: number) => void;
     onWiederherstellen: () => void;
+    /** Papierkorb (0.37.0.0) */
+    geloescht?: Karte[];
+    onZurueckholen?: (id: string) => void | Promise<void>;
     onReiter: (id: string) => void;
     onThema: (t: Thema) => void;
     onSchrift: (s: Schrift) => void;
@@ -382,6 +387,17 @@
         : 'Vor jedem Abgleich legt die App den alten Stand ab, damit du ihn zurückholen kannst.'}
       Das ersetzt keine Sicherung: Löschst du die Websitedaten des Browsers, ist auch dieser Stand weg.
     </p>
+    {#if PAPIERKORB_SICHTBAR}
+      <div data-papierkorb>
+        <p class="hilfe"><strong>Papierkorb</strong><br />{geloescht.length === 0 ? 'Keine gelöschten Karten.' : 'Gelöschte Karten samt Nummer und Fotos. «Zurückholen» legt die Karte wieder an ihren Platz.'}</p>
+        {#each [...geloescht].sort((a, b) => (b.geloescht ?? 0) - (a.geloescht ?? 0)) as k (k.id)}
+          <div class="zeile" data-papierkorb-karte={k.name}>
+            <div class="text"><strong>{k.name}</strong><span>{rubriken.find((r) => r.id === k.rubrikId)?.name ?? 'Ohne Rubrik'}, gelöscht {datum(k.geloescht ?? 0)}</span></div>
+            <button class="wertknopf" type="button" data-zurueckholen onclick={() => void onZurueckholen?.(k.id)}>Zurückholen</button>
+          </div>
+        {/each}
+      </div>
+    {/if}
   {/snippet}
 {#snippet inhaltInfo()}
     <p class="hilfe">Karten Butler {VERSION}. Alle Daten bleiben nur auf diesem Handy.</p>

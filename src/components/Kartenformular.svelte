@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { wache } from '../lib/wache';
   import { CODE_TYPEN, bereinige, pruefe, typInfo, vorschlag, type CodeTyp } from '../lib/codes';
   import { FARBEN, STANDARD_RUBRIK_ID, type KartenEntwurf, type Karte, type Rubrik } from '../lib/db';
   import { ARTEN_SICHTBAR, FOTOS_SICHTBAR, KATEGORIEN_KOMPAKT, RUBRIKWAHL_VERSTECKEN, TRESOR_SICHTBAR } from '../lib/variante';
-  import { artFuerRubrik, FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
+  import { artFuerRubrik, fuehrerWaehlbar, FUEHRER_KATEGORIEN, LEERE_BANKDATEN, bereinigeKategorien, ZAHLART_TEXT, bereinigeKartennummer, pruefeBankdaten, pruefeKartennummer, type Bankdaten, type KartenArt } from '../lib/arten';
   import Infoknopf from './Infoknopf.svelte';
   import Fuehrerliste from './Fuehrerliste.svelte';
   import { verkleinere } from '../lib/foto';
@@ -38,16 +40,22 @@
   let sperren = $state(!!start?.gesperrt);
   /** Neue Karte aus einer Rubrik: Rubrik und Kartenart stehen fest (0.33.0.0) */
   const festeRubrik = RUBRIKWAHL_VERSTECKEN && !start && !!rubrikId && rubriken.some((r) => r.id === rubrikId);
-  let art = $state<KartenArt | ''>(start?.art ?? (festeRubrik ? artFuerRubrik(rubriken.find((r) => r.id === rubrikId)?.name ?? '') : ''));
+  // Neue Karte: Der Typ folgt der Rubrik (auch beim Umschalten), bis man ihn selbst wählt (0.37.0.0).
+  // svelte-ignore state_referenced_locally
+  const ersteRubrik = rubriken.find((r) => r.id === rubrikId) ?? rubriken[0];
+  let art = $state<KartenArt | ''>(start ? (start.art ?? '') : artFuerRubrik(ersteRubrik?.name ?? ''));
+  let artGewaehlt = false;
+  /** Feste Rubrik mit Wahl «Karte oder Führerausweis» (ID, Pass, Ausweise) */
+  const fuehrerWahl = festeRubrik && fuehrerWaehlbar(ersteRubrik?.name ?? '');
+  function waehleArt(a: KartenArt | '') {
+    art = a;
+    artGewaehlt = true;
+  }
   let bank = $state<Bankdaten>({ ...LEERE_BANKDATEN, ...(start?.bank ?? {}) });
   let kategorien = $state<string[]>([...(start?.kategorien ?? [])]);
   let alleKat = $state(!KATEGORIEN_KOMPAKT);
   const istBank = $derived(art === 'bank');
   const istFuehrer = $derived(art === 'fuehrer');
-  // Bankdaten gehören immer in den Tresor.
-  $effect(() => {
-    if (istBank) sperren = true;
-  });
   const kategorieSchalten = (id: string) => (kategorien = bereinigeKategorien(kategorien.includes(id) ? kategorien.filter((k) => k !== id) : [...kategorien, id]));
   // svelte-ignore state_referenced_locally
   let wahlRubrik = $state<string>(start?.rubrikId ?? rubrikId ?? rubriken[0]?.id ?? STANDARD_RUBRIK_ID);
@@ -149,7 +157,9 @@
   function naechsteRubrik() {
     if (rubriken.length < 2) return;
     const i = rubriken.findIndex((r) => r.id === wahlRubrik);
-    wahlRubrik = rubriken[(i + 1) % rubriken.length]!.id;
+    const neu = rubriken[(i + 1) % rubriken.length]!;
+    wahlRubrik = neu.id;
+    if (!start && !artGewaehlt) art = artFuerRubrik(neu.name);
   }
   let nameFeld = $state<HTMLInputElement>();
   let nummerFeld = $state<HTMLInputElement>();
@@ -171,6 +181,38 @@
   const bankFehler = $derived(istBank ? (pruefeKartennummer(nummer) ?? pruefeBankdaten(bank)) : null);
   const fehler = $derived(istBank ? bankFehler : hatNummer ? pruefe(typ, nummer) : null);
   const nameFehlt = $derived(name.trim() === '');
+
+  // Zurück-Taste (0.37.0.0): zuerst das offene Fenster schliessen, bei geänderten Angaben nachfragen.
+  const abbild = () => JSON.stringify([name, nummer, typGewaehlt ? typ : '', farbe, notiz, sperren, art, bank, kategorien, wahlRubrik]);
+  const anfang = untrack(abbild);
+  // svelte-ignore state_referenced_locally
+  const geaendert = $derived(abbild() !== anfang || foto1 !== start?.foto1 || foto2 !== start?.foto2 || ablage.length > 0);
+  let frage = $state(false);
+  $effect(() => {
+    if (!geaendert || frage) return;
+    return untrack(() => wache.anmelden(() => (frage = true), true));
+  });
+  $effect(() => {
+    if (!frage) return;
+    return untrack(() => wache.anmelden(() => (frage = false)));
+  });
+  $effect(() => {
+    if (!scanner) return;
+    return untrack(() => wache.anmelden(() => (scanner = false)));
+  });
+  $effect(() => {
+    if (!kameraOffen) return;
+    return untrack(() => wache.anmelden(() => (kameraOffen = false)));
+  });
+  const editorOffen = $derived(editor !== null);
+  $effect(() => {
+    if (!editorOffen) return;
+    return untrack(() => wache.anmelden(() => (editor = null)));
+  });
+  function abbrechen() {
+    if (geaendert) frage = true;
+    else onAbbrechen();
+  }
 
   async function speichern(e: SubmitEvent) {
     e.preventDefault();
@@ -199,10 +241,20 @@
 </script>
 
 <header class="kopf">
-  <button class="knopf" type="button" onclick={onAbbrechen} aria-label="Abbrechen">‹ Abbrechen</button>
+  <button class="knopf" type="button" onclick={abbrechen} aria-label="Abbrechen">‹ Abbrechen</button>
 </header>
 
 <h1>{karte ? 'Karte ändern' : 'Neue Karte'}</h1>
+
+{#if frage}
+  <div class="frage" role="dialog" aria-modal="true" aria-label="Eingaben verwerfen?" data-verwerfen-frage>
+    <div class="fragekasten">
+      <p><strong>Eingaben verwerfen?</strong><br />Die Karte ist noch nicht gespeichert.</p>
+      <button class="knopf haupt" type="button" onclick={() => (frage = false)} data-weiter>Weiter bearbeiten</button>
+      <button class="knopf gefahr" type="button" onclick={onAbbrechen} data-verwerfen>Verwerfen</button>
+    </div>
+  </div>
+{/if}
 
 {#if scanner}
   <Strichcodescanner onGefunden={scanFertig} onAbbrechen={() => (scanner = false)} />
@@ -221,11 +273,13 @@
 {/if}
 
 <form onsubmit={speichern} novalidate>
-  {#if (ARTEN_SICHTBAR || art) && !festeRubrik}
+  {#if (ARTEN_SICHTBAR || art) && (!festeRubrik || fuehrerWahl)}
     <div class="artwahl" role="group" aria-label="Kartenart">
-      <button type="button" class="knopf klein" class:aktiv={art === ''} aria-pressed={art === ''} onclick={() => (art = '')} data-art="normal">Karte</button>
-      <button type="button" class="knopf klein" class:aktiv={art === 'bank'} aria-pressed={art === 'bank'} onclick={() => (art = 'bank')} data-art="bank">Bankkarte</button>
-      <button type="button" class="knopf klein" class:aktiv={art === 'fuehrer'} aria-pressed={art === 'fuehrer'} onclick={() => (art = 'fuehrer')} data-art="fuehrer">Führerausweis</button>
+      <button type="button" class="knopf klein" class:aktiv={art === ''} aria-pressed={art === ''} onclick={() => waehleArt('')} data-art="normal">Karte</button>
+      {#if !festeRubrik}
+        <button type="button" class="knopf klein" class:aktiv={art === 'bank'} aria-pressed={art === 'bank'} onclick={() => waehleArt('bank')} data-art="bank">Bankkarte</button>
+      {/if}
+      <button type="button" class="knopf klein" class:aktiv={art === 'fuehrer'} aria-pressed={art === 'fuehrer'} onclick={() => waehleArt('fuehrer')} data-art="fuehrer">Führerausweis</button>
     </div>
   {/if}
 
@@ -440,7 +494,7 @@
 
   {#if TRESOR_SICHTBAR || start?.gesperrt}
     <label class="reihe sperre">
-      <input type="checkbox" bind:checked={sperren} disabled={istBank} data-sperren />
+      <input type="checkbox" checked={sperren || istBank} onchange={(e) => (sperren = e.currentTarget.checked)} disabled={istBank} data-sperren />
       <span><strong>Karte sperren (verschlüsseln)</strong><br />Nummer, Notiz und Fotos werden mit dem Tresor-Passwort verschlüsselt. Der Name bleibt lesbar. Zum Anzeigen musst du das Passwort eingeben.</span>
     </label>
   {/if}
@@ -454,6 +508,28 @@
 </form>
 
 <style>
+  .frage {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(0 0 0 / 0.6);
+  }
+  .fragekasten {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 340px);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--linie);
+    background: var(--flaeche, Canvas);
+    color: var(--text);
+  }
+  .fragekasten p {
+    margin: 0;
+  }
   .fotoplatz.ziel .leer,
   .fotoplatz.ziel img {
     outline: 3px solid var(--akzent);

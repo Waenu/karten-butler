@@ -40,7 +40,7 @@ export const HAEUFIG_SICHTBAR: boolean = false; // «Häufig» weggelassen (Wän
 export const MINIATUR_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
 
 /** Sortierung «Alle Rubriken» und Vorschaubild gesperrter Karten (0.24.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
-export const ALLE_RUBRIKEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
+export const ALLE_RUBRIKEN_SICHTBAR: boolean = !TESTVERSION; // in der normalen App übernommen 2026-12-25 (Wänu: «8 ja»); 0.37.0.0: in der Testversion aus dem Sortierknopf genommen (Wänu 2026-12-28 «alles bauen»)
 
 /** Suchfeld wahlweise unten (0.25.0.0): nur Testversion, bis Wänu «übernehmen» sagt */
 export const SUCHE_UNTEN_SICHTBAR: boolean = true; // übernommen 2026-12-25 (Wänu: «8 ja»)
@@ -74,3 +74,6 @@ export const SCHRIFTTYPEN_SICHTBAR: boolean = true; // übernommen 2026-12-26 (W
 
 /** Ansicht «Miniaturen» (Name ausserhalb der Karte): weggelassen (Wänu 2026-12-26: «Diese Ansicht brauch ich nicht»). Der Knopf wechselt nur noch zwischen Liste und Karten (Name in der Kachel). */
 export const MINIATUR_NAME_AUSSEN_SICHTBAR: boolean = true; // wieder eingeschaltet 0.36.2.0 (Wänu 2026-12-26)
+
+/** Papierkorb (0.37.0.0): gelöschte Karten unter Einstellungen → Sicherung zurückholen. Zuerst nur in der Testversion. */
+export const PAPIERKORB_SICHTBAR: boolean = TESTVERSION;

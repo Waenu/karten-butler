@@ -3,6 +3,8 @@
   import { MIN_TRESOR_PASSWORT } from '../lib/tresor';
   import { MAX_HINWEIS } from '../lib/backup';
   import { tresor } from '../lib/tresorSitzung.svelte';
+  import { untrack } from 'svelte';
+  import { wache } from '../lib/wache';
 
   let pw = $state('');
   let pw2 = $state('');
@@ -17,6 +19,13 @@
       hinweis = '';
       zeigen = false;
     }
+  });
+
+  // Zurück-Taste schliesst nur den Dialog (0.37.0.0)
+  const offen = $derived(!!d);
+  $effect(() => {
+    if (!offen) return;
+    return untrack(() => wache.anmelden(() => tresor.abbrechen()));
   });
 
   function los(e: Event) {

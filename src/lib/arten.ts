@@ -128,12 +128,17 @@ export function bereinigeKategorien(x: unknown): string[] {
 
 /**
  * Kartenart, die zu einer Rubrik gehört (0.33.0.0), nach dem Namen der Rubrik.
- * Bank, Kredit, Zahlkarten: Bankkarte. Führerausweis, Ausweis, ID, Pass: Führerausweis (die einzige Ausweisart bisher).
- * Alles andere: gewöhnliche Karte (leer).
+ * Bank, Kredit, Zahlkarten: Bankkarte. Führerausweis: nur wenn die Rubrik so heisst (seit 0.37.0.0; vorher galt auch
+ * «ID und Pass» als Führerausweis und hatte kein Nummernfeld). Alles andere: gewöhnliche Karte (leer).
  */
 export function artFuerRubrik(name: string): KartenArt | '' {
   const n = name.toLowerCase();
   if (/kredit|debit|bank|zahl|visa|master|twint|postfinance/.test(n)) return 'bank';
-  if (/führer|fuehrer|ausweis|\bid\b|\bpass\b|reisepass/.test(n)) return 'fuehrer';
+  if (/führer|fuehrer|fahrausweis/.test(n)) return 'fuehrer';
   return '';
+}
+
+/** Ausweis-Rubriken: gewöhnliche Karte, der Führerausweis lässt sich dort aber wählen (0.37.0.0). */
+export function fuehrerWaehlbar(name: string): boolean {
+  return artFuerRubrik(name) === '' && /ausweis|\bid\b|\bpass\b|reisepass/.test(name.toLowerCase());
 }

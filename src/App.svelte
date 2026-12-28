@@ -29,6 +29,7 @@
     meineFarben,
     karteGeoeffnet,
     karteLoeschen,
+    karteZurueckholen,
     karteSpeichern,
     kartenOrdnen,
     metaLesen,
@@ -66,6 +67,7 @@
   } from './lib/einstellungen';
   import { kodiere, plaetze } from './lib/startleiste';
   import { BACKUP_SICHTBAR, RUBRIKEN_SICHTBAR, TESTVERSION, MINIATUR_SICHTBAR, SUCHE_UNTEN_SICHTBAR, KACHELREITER_SICHTBAR, MAXSTIL, SCHRIFTTYPEN_SICHTBAR } from './lib/variante';
+  import { wache } from './lib/wache';
   import { cssVariablen, ladeSchriftTypen, naechsteStufe, speichereSchriftTypen, type SchriftTypen } from './lib/schriftTypen';
   import { textfarbe } from './lib/farben';
   import Kartenliste from './components/Kartenliste.svelte';
@@ -296,17 +298,22 @@
   });
 
   // Der Zurück-Knopf von Android soll in der App zurückgehen und nicht die App schliessen: jede Ansicht ist ein Verlaufseintrag.
+  // Offene Fenster legen eigene Einträge in den Verlauf (wache.ts): vor jedem Ansichtswechsel wegräumen.
+  const nachAbbau = (weiter: () => void) => void wache.abbauen().then(weiter);
   function gehe(a: Ansicht) {
+    if (wache.aktiv()) return nachAbbau(() => gehe(a));
     history.pushState($state.snapshot(a), '');
     ansicht = a;
     window.scrollTo(0, 0);
   }
   function ersetze(a: Ansicht) {
+    if (wache.aktiv()) return nachAbbau(() => ersetze(a));
     history.replaceState($state.snapshot(a), '');
     ansicht = a;
     window.scrollTo(0, 0);
   }
   function zurueck() {
+    if (wache.aktiv()) return nachAbbau(zurueck);
     if (history.length > 1) history.back();
     else ersetze(startAnsicht);
   }
@@ -318,6 +325,7 @@
     else history.replaceState(startAnsicht, '');
 
     const beiZurueck = (e: PopStateEvent) => {
+      if (wache.popstate()) return;
       const z = e.state as Ansicht | null;
       ansicht = z && typeof z === 'object' && 'art' in z ? z : startAnsicht;
       window.scrollTo(0, 0);
@@ -464,6 +472,10 @@
     if (t !== undefined) roh = roh.map((k) => (k.id === id ? { ...k, zuletzt: t, aufrufe: (k.aufrufe ?? 0) + 1 } : k));
   }
 
+  async function zurueckholen(id: string) {
+    await karteZurueckholen(id);
+    await laden();
+  }
   async function loeschen(id: string) {
     await karteLoeschen(id);
     await laden();
@@ -619,6 +631,8 @@
         {letzter}
         onBackupTage={setzeBackupTage}
         onWiederherstellen={() => gehe({ art: 'sicherung', abschnitt: 'einlesen' })}
+        geloescht={roh.filter((k) => k.geloescht !== null)}
+        onZurueckholen={zurueckholen}
         onReiter={(id) => (reiter = id)}
         onThema={waehleThema}
         onSchrift={waehleSchrift}
